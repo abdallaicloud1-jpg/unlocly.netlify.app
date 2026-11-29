@@ -233,10 +233,15 @@ $("submitBtn")?.addEventListener("click", async () => {
   const serviceId = $("f_service").value;
   const model = $("f_model").value.trim();
   const last4 = $("f_last4").value.trim();
-  const notes = "نوع الجهاز: " + $("f_device").value + "\n" +
-    "اسم العميل: " + $("f_name").value.trim() + "\n" +
-    "رقم التواصل: " + $("f_phone").value.trim() + "\n" +
-    $("f_owner").checked ? "" : "";
+  const customerName = $("f_name").value.trim();
+  const customerPhone = $("f_phone").value.trim();
+  if (!customerName || !customerPhone) {
+    alert("اكتب اسمك ورقم التواصل.");
+    return;
+  }
+  const notes = "اسم العميل: " + customerName + "\\n" +
+    "رقم التواصل: " + customerPhone + "\\n" +
+    "نوع الجهاز: " + $("f_device").value + "\\n";
   if (!serviceId || !model) {
     alert("اختر الخدمة واكتب موديل الجهاز.");
     return;

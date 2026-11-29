@@ -168,6 +168,7 @@ async function showAccount() {
     row.append(title, detail);
     orders.append(row);
   });
+  await loadCustomerWallet();
 }
 $("signOutBtn")?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();
@@ -204,7 +205,7 @@ authForm?.addEventListener("submit", async (event) => {
       if (!displayName) throw new Error("اكتب اسمك أولًا.");
       const { data, error } = await supabase.auth.signUp({
         email, password,
-        options: { data: { display_name: displayName, phone } }
+        options: { data: { display_name: displayName, phone }, emailRedirectTo: window.location.origin + "/" }
       });
       if (error) throw error;
       if (data.session) {
@@ -283,3 +284,271 @@ $("submitBtn")?.addEventListener("click", async () => {
 });
 
 await loadServices();
+
+/* Account recovery */
+$("forgotPasswordBtn")?.addEventListener("click", async () => {
+  const email = $("authEmail").value.trim().toLowerCase();
+  if (!email) { message("اكتب بريدك الإلكتروني أولًا.", "error"); return; }
+  message("جاري إرسال رابط استعادة كلمة المرور...");
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + "/#reset-password"
+  });
+  message(error ? error.message : "إذا كان البريد مسجلًا، ستصلك رسالة لاستعادة كلمة المرور.", error ? "error" : "success");
+});
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    openAuth("login");
+    $("authForm").hidden = false;
+    $("newPasswordRow").hidden = false;
+    $("authPassword").parentElement.hidden = true;
+    $("forgotPasswordBtn").hidden = true;
+    $("authTitle").textContent = "تعيين كلمة مرور جديدة";
+    $("authSubmitBtn").textContent = "حفظ كلمة المرور";
+    message("اكتب كلمة مرور جديدة لحسابك.");
+  }
+});
+const recoveryForm = $("authForm");
+recoveryForm?.addEventListener("submit", async (event) => {
+  if ($("newPasswordRow").hidden) return;
+  event.preventDefault();
+  const password = $("authNewPassword").value;
+  if (password.length < 8) { message("كلمة المرور يجب ألا تقل عن 8 أحرف.", "error"); return; }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) message(error.message, "error");
+  else {
+    message("تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.", "success");
+    $("newPasswordRow").hidden = true;
+    $("authPassword").parentElement.hidden = false;
+    $("forgotPasswordBtn").hidden = false;
+    $("authPassword").value = password;
+  }
+});
+
+/* Customer wallet and deposits */
+async function loadCustomerWallet() {
+  if (!currentUser) return;
+  const wallet = $("myWallet");
+  if (!wallet) return;
+  const [{ data: accounts, error }, { data: methods }, { data: deposits }] = await Promise.all([
+    supabase.from("wallet_accounts").select("currency,balance").eq("customer_id", currentUser.id),
+    supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled", true).order("sort_order"),
+    supabase.from("deposit_requests").select("id,amount,currency,payment_method,status,created_at").eq("customer_id", currentUser.id).order("created_at", {ascending:false}).limit(20)
+  ]);
+  wallet.replaceChildren();
+  if (error) {
+    wallet.textContent = "تعذر تحميل رصيد المحفظة.";
+  } else if (!accounts?.length) {
+    wallet.textContent = "لا يوجد رصيد مسجل حاليًا.";
+  } else {
+    accounts.forEach((account) => {
+      const row = document.createElement("div");
+      row.className = "my-order";
+      row.textContent = new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(account.balance) + " " + account.currency;
+      wallet.append(row);
+    });
+  }
+  const methodSelect = $("depositMethod");
+  if (methodSelect) {
+    methodSelect.replaceChildren(new Option("اختر وسيلة الدفع",""));
+    (methods || []).forEach((method) => {
+      if (method.currency !== $("depositCurrency").value) return;
+      methodSelect.add(new Option(method.name, method.name));
+    });
+    methodSelect.dataset.methods = JSON.stringify(methods || []);
+  }
+  const depositList = $("myDeposits");
+  if (depositList) {
+    depositList.replaceChildren();
+    (deposits || []).forEach((deposit) => {
+      const row = document.createElement("div");
+      row.className = "my-order";
+      row.textContent = deposit.amount + " " + deposit.currency + " · " + deposit.payment_method + " · " + (deposit.status === "pending" ? "قيد المراجعة" : deposit.status === "approved" ? "مقبول" : "مرفوض");
+      depositList.append(row);
+    });
+  }
+}
+$("depositCurrency")?.addEventListener("change", () => {
+  const methods = JSON.parse($("depositMethod")?.dataset.methods || "[]");
+  $("depositMethod").replaceChildren(new Option("اختر وسيلة الدفع",""));
+  methods.filter(m => m.currency === $("depositCurrency").value).forEach(m => $("depositMethod").add(new Option(m.name,m.name)));
+  $("depositInstructions").textContent = "";
+});
+$("depositMethod")?.addEventListener("change", () => {
+  const methods = JSON.parse($("depositMethod").dataset.methods || "[]");
+  const method = methods.find(m => m.name === $("depositMethod").value);
+  $("depositInstructions").textContent = method?.instructions || "";
+});
+$("depositForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!currentUser) return;
+  const amount = Number($("depositAmount").value);
+  const currency = $("depositCurrency").value;
+  const method = $("depositMethod").value;
+  const file = $("depositProof").files?.[0];
+  if (!amount || amount <= 0 || !method || !file) { message("أكمل مبلغ الإيداع ووسيلة الدفع وإثبات الدفع.", "error"); return; }
+  if (file.size > 10 * 1024 * 1024) { message("حجم الملف أكبر من 10 ميجابايت.", "error"); return; }
+  const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+  const { error: uploadError } = await supabase.storage.from("deposit-proofs").upload(path,file,{contentType:file.type,upsert:false});
+  if (uploadError) { message("تعذر رفع إثبات الدفع: " + uploadError.message,"error"); return; }
+  const { error } = await supabase.rpc("create_deposit_request",{
+    p_amount:amount,p_currency:currency,p_payment_method:method,p_proof_path:path
+  });
+  if (error) { message("تعذر إنشاء طلب الإيداع: " + error.message,"error"); return; }
+  message("تم إرسال طلب الإيداع للمراجعة. لن يُضاف الرصيد إلا بعد التحقق.","success");
+  $("depositForm").reset();
+  await loadCustomerWallet();
+});
+
+/* Owner workspace */
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الخدمات والأسعار",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
+function adminNotice(text, error=false) {
+  const el=$("adminNotice"); if(!el) return;
+  el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
+}
+function showAdminPanel(name) {
+  document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("active",p.id==="admin-"+name));
+  document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
+  $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
+}
+document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>showAdminPanel(b.dataset.panel)));
+async function adminCall(fn,args={}) {
+  const {data,error}=await supabase.rpc(fn,args);
+  if(error) throw error;
+  return data;
+}
+async function refreshAdmin() {
+  if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
+  adminNotice("جاري التحقق من الصلاحيات...");
+  try {
+    const summary=await adminCall("admin_dashboard_summary");
+    const stats=$("adminStats"); stats.replaceChildren();
+    [["العملاء",summary.customers],["طلبات جديدة",summary.orders_pending],["طلبات نشطة",summary.orders_active],["إيداعات معلقة",summary.deposits_pending],["خدمات متاحة",summary.services_active]].forEach(([label,value])=>{
+      const card=document.createElement("div");card.className="admin-stat";
+      const n=document.createElement("b");n.textContent=Number(value||0).toLocaleString("ar-EG");
+      const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
+    });
+    adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
+  } catch(error) {
+    adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
+  }
+}
+function table(headers,rows) {
+  const wrap=document.createElement("div");wrap.className="admin-table-wrap";
+  const t=document.createElement("table");t.className="admin-table";
+  const thead=document.createElement("thead"),tr=document.createElement("tr");
+  headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;tr.append(th);});thead.append(tr);t.append(thead);
+  const body=document.createElement("tbody");
+  rows.forEach(cells=>{const row=document.createElement("tr");cells.forEach(cell=>{const td=document.createElement("td");if(cell instanceof Node)td.append(cell);else td.textContent=String(cell??"");row.append(td);});body.append(row);});
+  t.append(body);wrap.append(t);return wrap;
+}
+async function loadAdminOrders() {
+  const root=$("adminOrders");root.replaceChildren();
+  try {
+    const data=await adminCall("admin_list_orders");
+    if(!data.length){root.textContent="لا توجد طلبات حتى الآن.";return;}
+    const rows=data.map(o=>{
+      const status=document.createElement("select");
+      ["pending","confirmed","in_progress","waiting_customer","completed","rejected","cancelled"].forEach(v=>status.add(new Option(statusLabel(v),v)));
+      status.value=o.status;
+      const save=document.createElement("button");save.type="button";save.textContent="حفظ الحالة";
+      save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_order_status",{p_order_id:o.id,p_status:status.value,p_note:"تحديث من لوحة الإدارة"});adminNotice("تم تحديث حالة الطلب.");await loadAdminOrders();}catch(e){adminNotice(e.message,true);save.disabled=false;}});
+      const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save);
+      return [o.order_number,o.customer_name||o.customer_email,o.service_name,o.device_model,o.status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,actions];
+    });
+    root.append(table(["رقم","العميل","الخدمة","الجهاز","الحالة","السعر","إجراء"],rows));
+  }catch(e){root.textContent=e.message;}
+}
+async function loadAdminServices() {
+  const root=$("adminServices");root.replaceChildren();
+  try {
+    const data=await adminCall("admin_list_services");
+    if(!data.length){root.textContent="لا توجد خدمات.";return;}
+    const rows=data.map(s=>{
+      const edit=document.createElement("button");edit.textContent="تعديل";
+      edit.addEventListener("click",()=>{ $("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar;$("adminServiceDescription").value=s.description_ar||"";$("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency;$("adminServiceStatus").value=s.status;showAdminPanel("services");});
+      const img=document.createElement("span");img.textContent=s.image_path?"صورة مضافة":"بدون صورة";
+      return [s.name_ar,s.price==null?"غير محدد":s.price,s.currency,s.status,img,edit];
+    });
+    root.append(table(["الخدمة","السعر","العملة","الحالة","الصورة","إجراء"],rows));
+  }catch(e){root.textContent=e.message;}
+}
+$("adminServiceClear")?.addEventListener("click",()=>{$("adminServiceForm").reset();$("adminServiceId").value="";});
+$("adminServiceForm")?.addEventListener("submit",async(e)=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ try{
+  const id=$("adminServiceId").value||null;
+  const serviceId=await adminCall("admin_save_service",{p_service_id:id,p_name_ar:$("adminServiceName").value,p_description_ar:$("adminServiceDescription").value,p_price:$("adminServicePrice").value===""?null:Number($("adminServicePrice").value),p_currency:$("adminServiceCurrency").value,p_status:$("adminServiceStatus").value,p_category_id:null});
+  const file=$("adminServiceImage").files?.[0];
+  if(file){
+   if(file.size>5*1024*1024)throw new Error("صورة الخدمة أكبر من 5 ميجابايت.");
+   const ext=file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+   const path=serviceId+"/cover."+ext;
+   const {error}=await supabase.storage.from("service-media").upload(path,file,{upsert:true,contentType:file.type});
+   if(error)throw error;
+   await adminCall("admin_set_service_image",{p_service_id:serviceId,p_image_path:path});
+  }
+  adminNotice("تم حفظ الخدمة.");$("adminServiceForm").reset();$("adminServiceId").value="";await Promise.all([loadAdminServices(),loadServices()]);
+ }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
+});
+async function loadAdminDeposits(){
+ const root=$("adminDeposits");root.replaceChildren();
+ try{
+  const data=await adminCall("admin_list_deposits");
+  if(!data.length){root.textContent="لا توجد طلبات إيداع.";return;}
+  const rows=data.map(d=>{
+   const action=document.createElement("div");action.className="admin-actions";
+   const view=document.createElement("button");view.textContent="عرض الإثبات";
+   view.addEventListener("click",async()=>{const {data,error}=await supabase.storage.from("deposit-proofs").createSignedUrl(d.proof_path,90);if(error)adminNotice(error.message,true);else window.open(data.signedUrl,"_blank","noopener");});
+   action.append(view);
+   if(d.status==="pending"){
+    ["approved","rejected"].forEach(decision=>{const b=document.createElement("button");b.textContent=decision==="approved"?"قبول وإضافة الرصيد":"رفض";b.addEventListener("click",async()=>{b.disabled=true;try{await adminCall("admin_review_deposit",{p_deposit_id:d.id,p_decision:decision,p_note:"تمت المراجعة من لوحة الإدارة"});adminNotice("تمت مراجعة الإيداع.");await loadAdminDeposits();}catch(e){adminNotice(e.message,true);b.disabled=false;}});action.append(b);});
+   }
+   return [d.customer_name||d.customer_email,d.amount+" "+d.currency,d.payment_method,d.status,new Date(d.created_at).toLocaleString("ar-EG"),action];
+  });
+  root.append(table(["العميل","المبلغ","الوسيلة","الحالة","التاريخ","إجراء"],rows));
+ }catch(e){root.textContent=e.message;}
+}
+$("adminStaffForm")?.addEventListener("submit",async(e)=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ try{
+  const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);
+  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true});
+  adminNotice("تمت إضافة الموظف أو تحديث صلاحياته.");$("adminStaffForm").reset();await loadAdminStaff();
+ }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
+});
+async function loadAdminStaff(){
+ const root=$("adminStaff");root.replaceChildren();
+ try{
+  const data=await adminCall("admin_list_staff");
+  if(!data.length){root.textContent="لا يوجد موظفون.";return;}
+  const rows=data.map(s=>{const remove=document.createElement("button");remove.textContent=s.is_active?"إيقاف":"متوقف";remove.disabled=!s.is_active||s.role==="owner";remove.addEventListener("click",async()=>{try{await adminCall("admin_remove_staff",{p_user_id:s.user_id});await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});return[s.email,s.display_name,s.role,s.is_active?"نشط":"موقوف",remove];});
+  root.append(table(["البريد","الاسم","الدور","الحالة","إجراء"],rows));
+ }catch(e){root.textContent=e.message;}
+}
+$("adminPaymentForm")?.addEventListener("submit",async(e)=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ try{await adminCall("admin_save_payment_method",{p_id:null,p_name:$("paymentName").value,p_instructions:$("paymentInstructions").value,p_currency:$("paymentCurrency").value,p_is_enabled:$("paymentEnabled").checked});adminNotice("تم حفظ وسيلة الدفع.");$("adminPaymentForm").reset();}
+ catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
+});
+$("adminWalletForm")?.addEventListener("submit",async(e)=>{
+ e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ try{await adminCall("admin_adjust_wallet",{p_customer_id:$("walletCustomerId").value.trim(),p_currency:$("walletCurrency").value,p_amount:Number($("walletAmount").value),p_description:$("walletDescription").value});adminNotice("تم تنفيذ التسوية وتسجيلها في سجل المحفظة.");$("adminWalletForm").reset();}
+ catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
+});
+async function loadAdminCustomers(){
+ const root=$("adminCustomers");root.replaceChildren();
+ try{const data=await adminCall("admin_list_customers");if(!data.length){root.textContent="لا يوجد عملاء.";return;}
+ root.append(table(["البريد","الاسم","الهاتف","الحالة","تاريخ التسجيل"],data.map(c=>[c.email,c.display_name,c.phone,c.account_status,new Date(c.created_at).toLocaleDateString("ar-EG")])));}
+ catch(e){root.textContent=e.message;}
+}
+$("adminRefreshBtn")?.addEventListener("click",refreshAdmin);
+window.addEventListener("hashchange",()=>{
+ const isOwner=location.hash==="#owner";
+ $("view-site").style.display=isOwner?"none":"";
+ $("view-owner").style.display=isOwner?"":"none";
+ if(isOwner){showAdminPanel("overview");refreshAdmin();}
+});
+if(location.hash==="#owner"){ $("view-site").style.display="none";$("view-owner").style.display="";refreshAdmin(); }
+

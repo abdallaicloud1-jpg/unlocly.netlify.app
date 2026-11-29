@@ -68,7 +68,7 @@ async function loadServices() {
   const select = $("f_service");
   const { data, error } = await supabase
     .from("services")
-    .select("id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type")
+    .select("id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path")
     .eq("status", "active")
     .order("name_ar", { ascending: true });
   if (error) {
@@ -104,6 +104,7 @@ async function loadServices() {
       service.service_type === "network_eligibility" ? "📶" :
       service.service_type === "account_recovery" ? "🧾" :
       service.service_type === "software_support" ? "💻" : "🎓";
+    if (service.image_path) { const image = document.createElement("img"); image.loading="lazy"; image.alt=service.name_ar; image.className="service-cover"; image.src=supabase.storage.from("service-media").getPublicUrl(service.image_path).data.publicUrl; card.append(image); }
     const title = document.createElement("h3");
     title.textContent = service.name_ar;
     const price = document.createElement("div");
@@ -524,8 +525,8 @@ async function loadAdminStaff(){
  try{
   const data=await adminCall("admin_list_staff");
   if(!data.length){root.textContent="لا يوجد موظفون.";return;}
-  const rows=data.map(s=>{const remove=document.createElement("button");remove.textContent=s.is_active?"إيقاف":"متوقف";remove.disabled=!s.is_active||s.role==="owner";remove.addEventListener("click",async()=>{try{await adminCall("admin_remove_staff",{p_user_id:s.user_id});await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});return[s.email,s.display_name,s.role,s.is_active?"نشط":"موقوف",remove];});
-  root.append(table(["البريد","الاسم","الدور","الحالة","إجراء"],rows));
+  const rows=data.map(s=>{const remove=document.createElement("button");remove.textContent=s.is_active?"إيقاف":"متوقف";remove.disabled=!s.is_active||s.role==="owner";remove.addEventListener("click",async()=>{try{await adminCall("admin_remove_staff",{p_user_id:s.user_id});await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});return[s.email,s.display_name,s.role,s.is_active?"نشط":"موقوف",s.user_id,remove];});
+  root.append(table(["البريد","الاسم","الدور","الحالة","معرّف الحساب","إجراء"],rows));
  }catch(e){root.textContent=e.message;}
 }
 $("adminPaymentForm")?.addEventListener("submit",async(e)=>{
@@ -541,7 +542,7 @@ $("adminWalletForm")?.addEventListener("submit",async(e)=>{
 async function loadAdminCustomers(){
  const root=$("adminCustomers");root.replaceChildren();
  try{const data=await adminCall("admin_list_customers");if(!data.length){root.textContent="لا يوجد عملاء.";return;}
- root.append(table(["البريد","الاسم","الهاتف","الحالة","تاريخ التسجيل"],data.map(c=>[c.email,c.display_name,c.phone,c.account_status,new Date(c.created_at).toLocaleDateString("ar-EG")])));}
+ root.append(table(["البريد","الاسم","الهاتف","الحالة","معرّف الحساب","تاريخ التسجيل"],data.map(c=>[c.email,c.display_name,c.phone,c.account_status,c.user_id,new Date(c.created_at).toLocaleDateString("ar-EG")])));}
  catch(e){root.textContent=e.message;}
 }
 $("adminRefreshBtn")?.addEventListener("click",refreshAdmin);

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unlocly — أول سيرفر متخصص في أجهزة أبل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f2e4; --panel:#fffdf8; --panel-2:#f1ead6; --border:#e7ddc2;
+  --text:#262a1f; --text-dim:#6e7260;
+  --header:#2e3824; --header-2:#3c4a2d; --gold:#d9a441; --btn-text:#fdfaf0;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#181b13; --panel:#20241a; --panel-2:#272c1e; --border:#333a28;
+    --text:#eef0e6; --text-dim:#a7ab98;
+    --header:#1d2316; --header-2:#2a3320; --gold:#e3b352; --btn-text:#fdfaf0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#181b13; --panel:#20241a; --panel-2:#272c1e; --border:#333a28;
+  --text:#eef0e6; --text-dim:#a7ab98;
+  --header:#1d2316; --header-2:#2a3320; --gold:#e3b352; --btn-text:#fdfaf0;
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',system-ui,sans-serif;line-height:1.6;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--header);}
+a{color:inherit;text-decoration:none;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;}
+.btn{display:inline-block;background:var(--header);color:var(--btn-text);padding:9px 18px;border-radius:6px;font-weight:700;font-size:.85rem;border:none;cursor:pointer;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.badge{display:inline-block;background:var(--panel-2);border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:.75rem;color:var(--text-dim);}
+.section{padding:50px 0 0;}
+.row-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px;}
+.row-head h2{font-size:1.25rem;font-weight:800;margin:0;}
+.row-head a{font-size:.8rem;color:var(--text-dim);font-weight:700;}
+
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;background:var(--header);color:#f2f0e4;}
+.topbar-inner{display:flex;align-items:center;gap:18px;padding:12px 20px;max-width:1180px;margin:0 auto;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:38px;height:38px;border-radius:50%;background:#f2f0e4;color:var(--header);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.1rem;flex:none;}
+.brand-text b{font-size:1.05rem;display:block;}
+.brand-text small{font-size:.6rem;letter-spacing:1.5px;color:#cfd0bd;}
+.main-nav{display:flex;gap:16px;flex:1;list-style:none;margin:0;padding:0;font-size:.85rem;}
+.main-nav a{color:#e7e6d8;font-weight:600;}
+.main-nav a:hover{color:#fff;}
+.top-actions{display:flex;align-items:center;gap:10px;}
+.icon-btn{width:34px;height:34px;border-radius:50%;background:var(--header-2);display:flex;align-items:center;justify-content:center;font-size:.95rem;border:none;cursor:pointer;color:#f2f0e4;}
+
+.search-row{background:var(--panel-2);border-bottom:1px solid var(--border);padding:14px 0;}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:9px 14px;max-width:420px;}
+.search-box input{border:none;background:none;outline:none;flex:1;color:var(--text);font-family:inherit;font-size:.9rem;}
+
+.hero{padding:40px 0 0;}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;}
+.hero h1{font-size:1.85rem;font-weight:900;margin:0 0 10px;line-height:1.35;}
+.hero p{color:var(--text-dim);margin:0 0 14px;max-width:48ch;}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.device-art{max-width:170px;margin:0 auto;display:block;}
+
+.carousel .slide{display:none;}
+.carousel .slide:first-child{display:block;}
+.carousel-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;}
+.carousel-nav button{background:var(--panel);border:1px solid var(--border);border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:.9rem;}
+.dots{display:flex;gap:6px;}
+.dot-btn{width:8px;height:8px;border-radius:50%;background:var(--border);border:none;cursor:pointer;padding:0;}
+.dot-btn.active{background:var(--header);}
+.promo-slide{background:linear-gradient(135deg,var(--header),var(--header-2));color:#f5f3e6;border-radius:12px;padding:24px;text-align:center;font-weight:800;}
+
+.submit-box{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px;max-width:560px;margin:0 auto;}
+.submit-box h2{margin:0 0 6px;font-size:1.3rem;}
+.submit-box>p{color:var(--text-dim);margin:0 0 18px;font-size:.88rem;}
+.form-row{margin-bottom:12px;display:flex;flex-direction:column;gap:5px;}
+.form-row label{font-size:.8rem;color:var(--text-dim);}
+.form-row input,.form-row select{padding:9px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:inherit;font-size:.9rem;}
+.check-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text-dim);margin-bottom:14px;}
+.order-result{margin-top:16px;background:var(--panel-2);border-radius:10px;padding:16px;text-align:center;}
+.order-result b{font-size:1.2rem;display:block;margin-bottom:6px;}
+
+.dashboard{display:grid;grid-template-columns:280px 1fr;gap:22px;padding:28px 0 0;align-items:start;}
+.widget{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:18px;}
+.widget h4{margin:0 0 10px;font-size:.92rem;font-weight:800;}
+.order-item{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;padding:8px 0;border-bottom:1px dashed var(--border);}
+.order-item:last-child{border-bottom:none;}
+.status{padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:700;}
+.status.doing{background:#f3e0b3;color:#7a5a06;}
+.status.done{background:#d9ead1;color:#355e22;}
+.forum-item{padding:9px 0;border-bottom:1px dashed var(--border);font-size:.8rem;}
+.forum-item:last-child{border-bottom:none;}
+.forum-item span{display:block;color:var(--text-dim);font-size:.7rem;margin-top:3px;}
+
+.policy{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:26px;}
+.policy h3{margin:0 0 12px;font-size:1.02rem;}
+.policy-line{display:flex;gap:8px;margin:0 0 9px;color:var(--text-dim);font-size:.85rem;}
+.policy-line:last-child{margin:0;}
+
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.svc-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:6px;}
+.svc-card .emoji{font-size:1.5rem;}
+.svc-card h3{margin:0;font-size:.95rem;font-weight:800;}
+.svc-card .price{color:var(--text-dim);font-size:.78rem;}
+.svc-card .note{color:var(--text-dim);font-size:.72rem;}
+.svc-card .btn{margin-top:6px;align-self:flex-start;}
+
+.review-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;max-width:320px;margin:0 auto;}
+.review-card .who{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.review-card .who b{font-size:.9rem;}
+.review-card p{font-size:.82rem;color:var(--text-dim);margin:0;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--panel-2);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;}
+.stars{color:var(--gold);font-size:.8rem;}
+
+.reach-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.case-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.case-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px;font-size:.82rem;}
+.case-card .dev{font-weight:800;margin-bottom:6px;}
+.case-card .prob,.case-card .sol{color:var(--text-dim);margin-bottom:3px;}
+
+.chat-mock{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;max-width:420px;margin:0 auto 30px;}
+.chat-mock .tag{font-size:.7rem;color:var(--text-dim);margin-bottom:10px;}
+.bubble{padding:9px 14px;border-radius:14px;font-size:.84rem;margin-bottom:10px;max-width:78%;}
+.bubble.me{background:var(--panel-2);margin-inline-start:auto;}
+.bubble.them{background:var(--header);color:#f3f1e4;}
+
+.trust-banner{text-align:center;padding:36px 20px;background:var(--panel-2);border-radius:14px;margin:0 0 50px;}
+.trust-banner h2{font-size:1.5rem;margin:0 0 6px;}
+.trust-banner p{color:var(--text-dim);margin:0;}
+
+.tech-section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:40px;}
+.tech-list{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0;}
+.tech-item{background:var(--panel-2);border-radius:8px;padding:12px;font-size:.82rem;}
+
+footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
+.foot-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;font-size:.85rem;}
+.foot-social{display:flex;gap:10px;}
+.foot-social span{width:30px;height:30px;border-radius:50%;background:var(--header-2);display:flex;align-items:center;justify-content:center;}
+
+.owner-shell{display:grid;grid-template-columns:220px 1fr;min-height:70vh;}
+.owner-side{background:var(--header);color:#eee;padding:24px 18px;}
+.owner-nav{display:flex;flex-direction:column;gap:6px;margin-top:20px;}
+.owner-nav a{color:#dedcc9;padding:8px 10px;border-radius:6px;font-size:.85rem;}
+.owner-nav a.active{background:var(--header-2);color:#fff;font-weight:700;}
+.owner-main{padding:28px;background:var(--bg);}
+.owner-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 28px;}
+.stat-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;}
+.stat-card b{display:block;font-size:1.4rem;}
+.stat-card span{font-size:.78rem;color:var(--text-dim);}
+.owner-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.owner-table th,.owner-table td{padding:10px 14px;text-align:right;font-size:.85rem;border-bottom:1px solid var(--border);}
+.owner-table th{background:var(--panel-2);}
+
+@media (max-width:900px){
+  .main-nav{display:none;}
+  .dashboard{grid-template-columns:1fr;}
+  .services-grid{grid-template-columns:repeat(2,1fr);}
+  .hero-grid{grid-template-columns:1fr;}
+  .owner-shell{grid-template-columns:1fr;}
+  .owner-stats{grid-template-columns:repeat(2,1fr);}
+  .case-grid{grid-template-columns:repeat(2,1fr);}
+  .tech-list{grid-template-columns:1fr;}
+}
+@media (max-width:520px){ .services-grid{grid-template-columns:1fr;} .case-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<div id="view-site">
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>APPLE SPECIALIST ONLY</small></div></div>
+    <ul class="main-nav">
+      <li><a href="#submit">ارفع جهازك</a></li>
+      <li><a href="#services">الخدمات</a></li>
+      <li><a href="#work">أعمالنا السابقة</a></li>
+      <li><a href="#technicians">للفنيين</a></li>
+      <li><a href="#policy">سياسة العمل</a></li>
+    </ul>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeToggle" title="تغيير الثيم">🌙</button>
+      <a href="#submit" class="btn">ارفع جهازك</a>
+    </div>
+  </div>
+</header>
+
+<div class="search-row"><div class="wrap"><div class="search-box">🔍 <input type="text" placeholder="ابحث عن خدمة... (آيكلاود، فتح شبكة، FRP، MDM)"></div></div></div>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-badges"><span class="badge">🏆 أول سيرفر متخصص حصريًا في أبل</span></div>
+      <h1>مش زي غيرنا اللي بيشتغل بسيرفر عام لكل الأجهزة — إحنا متخصصين في آيفون وآيباد بس</h1>
+      <p>التخصص ده معناه معالجة أسرع، دعم أدق لكل موديل، وفريق فاهم مشاكل أبل تحديدًا — مش حل عام بيتظبط على كل حاجة.</p>
+      <div class="hero-badges"><span class="badge">📱 iPhone</span><span class="badge">📱 iPad</span><span class="badge">⚡ سيرفر سريع</span><span class="badge">🌍 خدمة عن بُعد لأي دولة</span></div>
+      <div class="hero-actions"><a href="#submit" class="btn">ارفع جهازك دلوقتي</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
+    </div>
+    <div>
+      <svg class="device-art" viewBox="0 0 220 180" aria-hidden="true">
+        <rect x="70" y="10" width="120" height="160" rx="14" fill="var(--panel)" stroke="var(--header)" stroke-width="3"/>
+        <line x1="90" y1="28" x2="170" y2="28" stroke="var(--header)" stroke-width="3"/>
+        <rect x="10" y="60" width="70" height="110" rx="12" fill="var(--panel)" stroke="var(--header)" stroke-width="3"/>
+        <circle cx="45" cy="155" r="4" fill="var(--header)"/>
+        <circle cx="150" cy="150" r="22" fill="var(--gold)"/>
+        <path d="M140 150 v-6 a10 10 0 0 1 20 0 v6" fill="none" stroke="var(--header)" stroke-width="3"/>
+        <rect x="138" y="150" width="24" height="18" rx="3" fill="var(--header)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="carousel" id="promoCarousel">
+    <div class="slide"><div class="promo-slide">🎁 عرض الأسبوع: خصم على فتح الشبكة لأي كارير</div></div>
+    <div class="slide"><div class="promo-slide">🧰 اشترك في باقة تأجير الأدوات ووفّر في التكلفة الشهرية</div></div>
+    <div class="slide"><div class="promo-slide">🔎 فحص IMEI مجاني مع كل طلب فتح شبكة أو آيكلاود</div></div>
+    <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button></div><button class="next">›</button></div>
+  </div>
+</section>
+
+<section class="section wrap" id="submit">
+  <div class="submit-box">
+    <h2>ارفع جهازك دلوقتي</h2>
+    <p>املا بياناتك، وهيتولّد لك كود طلب فورًا وهيتفتح واتساب عشان تأكد الإرسال مباشرة لفريقنا.</p>
+    <div class="form-row"><label>اسمك</label><input type="text" id="f_name" placeholder="الاسم بالكامل"></div>
+    <div class="form-row"><label>رقم الواتساب</label><input type="tel" id="f_phone" placeholder="01xxxxxxxxx"></div>
+    <div class="form-row"><label>نوع الجهاز</label><select id="f_device"><option>iPhone</option><option>iPad</option></select></div>
+    <div class="form-row"><label>الموديل</label><input type="text" id="f_model" placeholder="مثال: iPhone 13 Pro"></div>
+    <div class="form-row"><label>IMEI (اختياري)</label><input type="text" id="f_imei" maxlength="15" placeholder="الإعدادات > عام > حول"></div>
+    <div class="form-row"><label>الخدمة المطلوبة</label>
+      <select id="f_service">
+        <option>فك آيكلاود — سيرفر سريع</option>
+        <option>فك آيكلاود — سيرفر عادي</option>
+        <option>فتح الشبكة</option>
+        <option>تخطي FRP</option>
+        <option>تخطي MDM</option>
+        <option>فحص حالة الآيكلاود</option>
+        <option>تأجير أدوات السوفت وير</option>
+      </select>
+    </div>
+    <label class="check-row"><input type="checkbox" id="f_owner"> أقر إني أنا صاحب الجهاز أو معايا إثبات ملكية</label>
+    <button class="btn" id="submitBtn" style="width:100%">ارفع الجهاز وكمل عبر واتساب</button>
+    <div id="orderResult" class="order-result" style="display:none"></div>
+  </div>
+</section>
+
+<main class="wrap dashboard">
+  <aside class="sidebar">
+    <div class="widget">
+      <h4>فريق الدعم الفني</h4>
+      <p style="font-size:.8rem;color:var(--text-dim);margin:0 0 10px">خبرة أكتر من 5 سنين في خدمات أبل وصيانة السوفت وير عن بعد.</p>
+      <a href="#submit" class="btn" style="width:100%;text-align:center;display:block">تواصل الآن</a>
+    </div>
+    <div class="widget">
+      <h4>آخر الطلبات</h4>
+      <div class="order-item"><span>UNL-7841 · فتح شبكة</span><span class="status doing">قيد التنفيذ</span></div>
+      <div class="order-item"><span>UNL-7842 · آيكلاود سريع</span><span class="status doing">قيد التنفيذ</span></div>
+      <div class="order-item"><span>UNL-7390 · FRP</span><span class="status done">تم التسليم</span></div>
+    </div>
+    <div class="widget" id="forum">
+      <h4>منتدى Unlocly</h4>
+      <div class="forum-item">الفرق بين سيرفر الآيكلاود السريع والعادي<span>منذ يوم · 18 رد</span></div>
+      <div class="forum-item">تخطي MDM للأجهزة المؤسسية خطوة بخطوة<span>منذ 3 أيام · 10 ردود</span></div>
+      <div class="forum-item">نصايح قبل تأجير بوكس فك الشفرة<span>منذ أسبوع · 9 ردود</span></div>
+    </div>
+  </aside>
+
+  <section class="main-col">
+    <div id="policy" class="policy">
+      <h3>سياسة العمل</h3>
+      <div class="policy-line">// بنطلب إثبات ملكية (فاتورة الشراء أو بيانات صاحب الحساب) قبل أي خدمة آيكلاود أو FRP أو MDM.</div>
+      <div class="policy-line">// مفيش تعامل مع أجهزة مسروقة أو عليها بلاغ فاقد.</div>
+      <div class="policy-line">// كل خدمة ليها متابعة وضمان لحد ما الجهاز يشتغل تمام.</div>
+    </div>
+
+    <div class="row-head" id="services"><h2>خدماتنا</h2><a href="#">عرض الكل</a></div>
+    <div class="services-grid">
+      <div class="svc-card"><div class="emoji">⚡</div><h3>فك آيكلاود — سيرفر سريع</h3><div class="price">نتيجة خلال 24–72 ساعة</div><div class="note">يتطلب إثبات ملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+      <div class="svc-card"><div class="emoji">🔐</div><h3>فك آيكلاود — سيرفر عادي</h3><div class="price">نتيجة خلال 3–7 أيام، سعر أقل</div><div class="note">يتطلب إثبات ملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+      <div class="svc-card"><div class="emoji">📶</div><h3>فتح الشبكة</h3><div class="price">لأي كارير حول العالم</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+      <div class="svc-card"><div class="emoji">🔓</div><h3>تخطي قفل FRP</h3><div class="price">بعد التحقق من الملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+      <div class="svc-card"><div class="emoji">🏢</div><h3>تخطي MDM</h3><div class="price">لأجهزة الشركات المملوكة لك</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+      <div class="svc-card"><div class="emoji">🔎</div><h3>فحص حالة الآيكلاود بعد التحديث</h3><div class="price">تأكد من حالة القفل وFind My</div><a href="#submit" class="btn">اطلب الفحص</a></div>
+      <div class="svc-card"><div class="emoji">🧰</div><h3>تأجير أدوات وتولز السوفت وير</h3><div class="price">اشتراكات مرنة شهريًا</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
+    </div>
+  </section>
+</main>
+
+<section class="section wrap" id="work">
+  <div class="row-head"><h2>أعمالنا السابقة</h2><a href="#">عرض الكل</a></div>
+  <div class="reach-strip">
+    <span class="badge">🇪🇬 مصر</span><span class="badge">🌍 الخليج</span><span class="badge">🌍 أوروبا</span><span class="badge">🌍 أمريكا الشمالية</span><span class="badge">+ عملاء عن بُعد حول العالم</span>
+  </div>
+  <div class="case-grid">
+    <div class="case-card"><div class="dev">📱 iPhone 13 Pro</div><div class="prob">قفل شبكة فودافون</div><div class="sol">فتح عن بُعد خلال ساعة</div></div>
+    <div class="case-card"><div class="dev">📱 iPhone 11</div><div class="prob">نسيان حساب جوجل بعد الفورمات</div><div class="sol">استرجاع الدخول في نفس اليوم</div></div>
+    <div class="case-card"><div class="dev">📱 iPad Air</div><div class="prob">قفل MDM من جهة عمل سابقة</div><div class="sol">تخطي بعد التحقق من الملكية</div></div>
+    <div class="case-card"><div class="dev">📱 iPhone 14</div><div class="prob">مشكلة آيكلاود بعد تحديث iOS</div><div class="sol">فحص وحل خلال 48 ساعة</div></div>
+  </div>
+  <div class="chat-mock">
+    <div class="tag">مثال توضيحي لمحادثة مع عميل</div>
+    <div class="bubble me">تمام الجهاز هيتسلم إمتى؟</div>
+    <div class="bubble them">خلال الساعتين الجايين إن شاء الله، هبعتلك تحديث أول بأول ✅</div>
+    <div class="bubble me">تسلم ❤️</div>
+    <div class="bubble them">العفو يا فندم، اطمن عبدالله أيمن في ضهرك 🙏</div>
+  </div>
+  <div class="trust-banner">
+    <h2>اطمن، عبدالله أيمن في ضهرك</h2>
+    <p>من أول ما تتواصل معانا لحد ما تستلم جهازك شغال، إحنا معاك خطوة بخطوة.</p>
+  </div>
+</section>
+
+<section class="section wrap" id="reviews">
+  <div class="row-head"><h2>آراء العملاء</h2><a href="#">عرض الكل</a></div>
+  <div class="carousel" id="reviewsCarousel">
+    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ش</div><div><b>شادي</b><div class="stars">★★★★★</div></div></div><p>خدمة ممتازة وسريعة جدًا</p></div></div>
+    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">أ</div><div><b>أحمد نمر</b><div class="stars">★★★★★</div></div></div><p>أفضل موقع لخدمات الموبايل</p></div></div>
+    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ع</div><div><b>عبدالنور</b><div class="stars">★★★★★</div></div></div><p>تعامل راقي وحل المشكلة بسرعة</p></div></div>
+    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">م</div><div><b>محمد أمين</b><div class="stars">★★★★★</div></div></div><p>أفضل موقع لخدمات الموبايل فعلًا</p></div></div>
+    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ك</div><div><b>كريم</b><div class="stars">★★★★☆</div></div></div><p>خدمة محترفة وأسعار كويسة</p></div></div>
+    <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button></div><button class="next">›</button></div>
+  </div>
+</section>
+
+<section class="section wrap" id="technicians">
+  <div class="tech-section">
+    <h2 style="margin:0 0 8px">خدمات عن بُعد للفنيين ومحلات الصيانة</h2>
+    <p style="color:var(--text-dim);margin:0">لو عندك محل أو ورشة صيانة، نقدر ندعمك عن بُعد في:</p>
+    <div class="tech-list">
+      <div class="tech-item">🛠️ حل أعطال السوفت وير المعقدة (بوت لوب، فلاشة فاشلة)</div>
+      <div class="tech-item">📞 دعم فني مباشر عن بُعد وقت الحاجة</div>
+      <div class="tech-item">🎓 استشارات وتدريب للفنيين الجدد</div>
+    </div>
+    <a href="#submit" class="btn">تواصل كفني أو صاحب محل</a>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap foot-row">
+    <div class="foot-social"><span>📸</span><span>📘</span><span>🐦</span></div>
+    <div>تواصل معنا: <a href="https://wa.me/201000000000">واتساب</a> · <a href="mailto:info@unlocly.example">info@unlocly.example</a></div>
+    <div>© 2026 Unlocly · <a href="#owner">دخول الموظفين</a></div>
+  </div>
+</footer>
+</div>
+
+<div id="view-owner" style="display:none">
+  <div class="owner-shell">
+    <aside class="owner-side">
+      <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>لوحة المالك</small></div></div>
+      <nav class="owner-nav">
+        <a href="#owner" class="active">لوحة التحكم</a>
+        <a href="#owner">الطلبات</a>
+        <a href="#owner">العملاء</a>
+        <a href="#owner">أدوات السوفت وير</a>
+        <a href="#owner">المحفظة</a>
+      </nav>
+      <a href="#" class="btn-ghost btn" style="margin-top:24px;width:100%;text-align:center;display:block">⟵ رجوع للموقع</a>
+    </aside>
+    <main class="owner-main">
+      <h2>نظرة عامة</h2>
+      <div class="owner-stats">
+        <div class="stat-card"><b>14</b><span>طلبات اليوم</span></div>
+        <div class="stat-card"><b>6</b><span>قيد التنفيذ</span></div>
+        <div class="stat-card"><b>8</b><span>مكتملة</span></div>
+        <div class="stat-card"><b>3,450 ج</b><span>إيرادات اليوم</span></div>
+      </div>
+      <h3>أحدث الطلبات</h3>
+      <table class="owner-table">
+        <tr><th>الطلب</th><th>الجهاز</th><th>الخدمة</th><th>الحالة</th></tr>
+        <tr><td>UNL-7841</td><td>iPhone 13</td><td>فتح شبكة</td><td><span class="status doing">قيد التنفيذ</span></td></tr>
+        <tr><td>UNL-7842</td><td>iPhone 14 Pro</td><td>آيكلاود سريع</td><td><span class="status doing">قيد التنفيذ</span></td></tr>
+        <tr><td>UNL-7843</td><td>iPad Air</td><td>FRP</td><td><span class="status done">مكتملة</span></td></tr>
+        <tr><td>UNL-7844</td><td>iPhone 12</td><td>MDM</td><td><span class="status done">مكتملة</span></td></tr>
+      </table>
+    </main>
+  </div>
+</div>
+
+<script>
+function routeView(){
+  var h=(location.hash||'').replace('#','');
+  var owner=h==='owner';
+  document.getElementById('view-site').style.display=owner?'none':'';
+  document.getElementById('view-owner').style.display=owner?'':'none';
+}
+window.addEventListener('hashchange', routeView);
+routeView();
+
+function initCarousel(id){
+  var root=document.getElementById(id);
+  if(!root) return;
+  var slides=root.querySelectorAll('.slide');
+  var dots=root.querySelectorAll('.dot-btn');
+  var idx=0;
+  function show(i){
+    idx=(i+slides.length)%slides.length;
+    slides.forEach(function(s,j){s.style.display=j===idx?'block':'none';});
+    dots.forEach(function(d,j){d.classList.toggle('active', j===idx);});
+  }
+  var prev=root.querySelector('.prev'), next=root.querySelector('.next');
+  if(prev) prev.addEventListener('click', function(){show(idx-1);});
+  if(next) next.addEventListener('click', function(){show(idx+1);});
+  dots.forEach(function(d,j){d.addEventListener('click', function(){show(j);});});
+  show(0);
+}
+initCarousel('promoCarousel');
+initCarousel('reviewsCarousel');
+
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  function apply(t){
+    if(t){ root.setAttribute('data-theme',t); } else { root.removeAttribute('data-theme'); }
+    btn.textContent = (t==='dark') ? '☀️' : '🌙';
+  }
+  var saved=null;
+  try{ saved=localStorage.getItem('unlocly-theme'); }catch(e){}
+  apply(saved);
+  btn.addEventListener('click', function(){
+    var cur=root.getAttribute('data-theme');
+    var next = cur==='dark' ? 'light' : 'dark';
+    apply(next);
+    try{ localStorage.setItem('unlocly-theme', next); }catch(e){}
+  });
+})();
+
+document.getElementById('submitBtn').addEventListener('click', function(){
+  var name=document.getElementById('f_name').value.trim();
+  var phone=document.getElementById('f_phone').value.trim();
+  var device=document.getElementById('f_device').value;
+  var model=document.getElementById('f_model').value.trim();
+  var imei=document.getElementById('f_imei').value.trim();
+  var service=document.getElementById('f_service').value;
+  var owner=document.getElementById('f_owner').checked;
+  if(!name || !phone || !owner){
+    alert('من فضلك املا الاسم ورقم الواتساب ووافق على إثبات الملكية قبل الإرسال');
+    return;
+  }
+  var code='UNL-'+Math.floor(1000+Math.random()*9000);
+  var msg='طلب جديد من موقع Unlocly\nكود الطلب: '+code+'\nالاسم: '+name+'\nرقم التواصل: '+phone+'\nالجهاز: '+device+' '+model+'\nIMEI: '+(imei||'غير محدد')+'\nالخدمة: '+service;
+  var waUrl='https://wa.me/201000000000?text='+encodeURIComponent(msg);
+  var res=document.getElementById('orderResult');
+  res.style.display='block';
+  res.innerHTML='<b>كود طلبك: '+code+'</b>احتفظ بالكود ده، وهنكمل معاك على واتساب دلوقتي.';
+  window.open(waUrl, '_blank');
+});
+</script>
+</body>
+</html>

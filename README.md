@@ -40,3 +40,14 @@ Before production:
 4. Build the owner/admin workspace with server-enforced permissions.
 5. Add payment/deposit flows only through trusted server-side logic and verified webhooks.
 6. Run end-to-end tests and Supabase security/performance advisors.
+
+
+## Owner workspace and finance modules
+
+- Private staff membership and permission checks.
+- Admin RPCs for staff, services, orders, deposits, customers, payment methods, and wallet adjustments.
+- Wallet balances change only after an approved deposit or an authorized finance adjustment.
+- Storage buckets: public service media and private deposit proofs.
+- Customer deposit requests are created through a server-side function after validating an enabled payment method and proof path.
+- Email confirmation and password recovery are wired in the frontend; production redirect URLs and SMTP sender configuration must be verified against the final domain before launch.
+- Owner membership is intentionally not auto-claimed. The first owner must be assigned to a verified account through a trusted project-side action after confirming the owner's account email.

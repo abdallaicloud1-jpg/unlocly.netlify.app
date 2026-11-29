@@ -192,6 +192,7 @@ currentUser = initialAuth?.user || null;
 updateAuthButton();
 
 authForm?.addEventListener("submit", async (event) => {
+  if (!$("newPasswordRow").hidden) return;
   event.preventDefault();
   const email = $("authEmail").value.trim().toLowerCase();
   const password = $("authPassword").value;

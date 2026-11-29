@@ -170,6 +170,24 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
   .tech-list{grid-template-columns:1fr;}
 }
 @media (max-width:520px){ .services-grid{grid-template-columns:1fr;} .case-grid{grid-template-columns:1fr;} }
+
+.auth-backdrop{position:fixed;inset:0;z-index:80;background:rgba(10,14,8,.66);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
+.auth-backdrop.open{display:flex}
+.auth-dialog{position:relative;width:min(100%,470px);max-height:min(90vh,780px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:26px;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.auth-close{position:absolute;top:12px;inset-inline-end:14px;border:0;background:var(--panel-2);color:var(--text);border-radius:50%;width:34px;height:34px;font-size:24px;cursor:pointer}
+.auth-brand{font-size:.72rem;letter-spacing:2px;color:var(--text-dim);font-weight:800}
+.auth-dialog h2{margin:10px 0 4px;font-size:1.35rem}
+.auth-subtitle{margin:0 0 18px;color:var(--text-dim);font-size:.85rem}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px;background:var(--panel-2);padding:5px;border-radius:10px}
+.auth-tab{flex:1;border:0;background:transparent;padding:9px;border-radius:7px;color:var(--text);font:inherit;cursor:pointer}
+.auth-tab.active{background:var(--header);color:#fff}
+.auth-message{margin-top:12px;font-size:.82rem;color:var(--text-dim);line-height:1.7}
+.auth-message.error{color:#b34b3f}.auth-message.success{color:#397448}
+.account-head{background:var(--panel-2);padding:14px;border-radius:10px;margin:14px 0}
+.account-head b,.account-head span{display:block;overflow-wrap:anywhere}.account-head span{font-size:.8rem;color:var(--text-dim)}
+.my-orders{max-height:260px;overflow:auto}.my-order{padding:10px 0;border-bottom:1px solid var(--border);font-size:.82rem}.my-order small{display:block;color:var(--text-dim)}
+.svc-card .price{font-weight:800;color:var(--text)}.svc-card .note{min-height:36px}
+@media(max-width:520px){.auth-dialog{padding:22px 16px}.top-actions{gap:6px}.top-actions .btn{padding:8px 10px;font-size:.75rem}}
 </style>
 </head>
 <body>
@@ -186,20 +204,21 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
       <li><a href="#policy">سياسة العمل</a></li>
     </ul>
     <div class="top-actions">
-      <button class="icon-btn" id="themeToggle" title="تغيير الثيم">🌙</button>
-      <a href="#submit" class="btn">ارفع جهازك</a>
+      <button class="btn btn-ghost" id="authOpenBtn" type="button">دخول / حساب جديد</button>
+      <button class="icon-btn" id="themeToggle" title="تغيير الثيم" type="button">🌙</button>
+      <a href="#submit" class="btn">اطلب خدمة</a>
     </div>
   </div>
 </header>
 
-<div class="search-row"><div class="wrap"><div class="search-box">🔍 <input type="text" placeholder="ابحث عن خدمة... (آيكلاود، فتح شبكة، FRP، MDM)"></div></div></div>
+<div class="search-row"><div class="wrap"><div class="search-box">🔍 <input type="text" placeholder="ابحث عن خدمة تشخيص أو صيانة..."></div></div></div>
 
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
       <div class="hero-badges"><span class="badge">🏆 أول سيرفر متخصص حصريًا في أبل</span></div>
-      <h1>مش زي غيرنا اللي بيشتغل بسيرفر عام لكل الأجهزة — إحنا متخصصين في آيفون وآيباد بس</h1>
-      <p>التخصص ده معناه معالجة أسرع، دعم أدق لكل موديل، وفريق فاهم مشاكل أبل تحديدًا — مش حل عام بيتظبط على كل حاجة.</p>
+      <h1>خدمات Apple بتشخيص واضح ومتابعة موثوقة</h1>
+      <p>قدّم طلب فحص أو صيانة أو دعم برمجي، وتابع حالة الطلب من حسابك. أي استعادة حساب تتم عبر القنوات الرسمية وبعد التحقق من الملكية.</p>
       <div class="hero-badges"><span class="badge">📱 iPhone</span><span class="badge">📱 iPad</span><span class="badge">⚡ سيرفر سريع</span><span class="badge">🌍 خدمة عن بُعد لأي دولة</span></div>
       <div class="hero-actions"><a href="#submit" class="btn">ارفع جهازك دلوقتي</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
     </div>
@@ -219,9 +238,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 
 <section class="section wrap">
   <div class="carousel" id="promoCarousel">
-    <div class="slide"><div class="promo-slide">🎁 عرض الأسبوع: خصم على فتح الشبكة لأي كارير</div></div>
-    <div class="slide"><div class="promo-slide">🧰 اشترك في باقة تأجير الأدوات ووفّر في التكلفة الشهرية</div></div>
-    <div class="slide"><div class="promo-slide">🔎 فحص IMEI مجاني مع كل طلب فتح شبكة أو آيكلاود</div></div>
+    <div class="slide"><div class="promo-slide">Unlocly · تشخيص وصيانة ودعم فني لأجهزة Apple</div></div>
     <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button></div><button class="next">›</button></div>
   </div>
 </section>
@@ -229,25 +246,19 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 <section class="section wrap" id="submit">
   <div class="submit-box">
     <h2>ارفع جهازك دلوقتي</h2>
-    <p>املا بياناتك، وهيتولّد لك كود طلب فورًا وهيتفتح واتساب عشان تأكد الإرسال مباشرة لفريقنا.</p>
+    <p>سجّل دخولك أولًا لإرسال الطلب وحفظه في حسابك ومتابعة تحديثاته.</p>
     <div class="form-row"><label>اسمك</label><input type="text" id="f_name" placeholder="الاسم بالكامل"></div>
     <div class="form-row"><label>رقم الواتساب</label><input type="tel" id="f_phone" placeholder="01xxxxxxxxx"></div>
     <div class="form-row"><label>نوع الجهاز</label><select id="f_device"><option>iPhone</option><option>iPad</option></select></div>
     <div class="form-row"><label>الموديل</label><input type="text" id="f_model" placeholder="مثال: iPhone 13 Pro"></div>
-    <div class="form-row"><label>IMEI (اختياري)</label><input type="text" id="f_imei" maxlength="15" placeholder="الإعدادات > عام > حول"></div>
+    <div class="form-row"><label>آخر 4 أرقام من رقم الجهاز (اختياري)</label><input type="text" id="f_last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="آخر أربعة أرقام فقط"></div>
     <div class="form-row"><label>الخدمة المطلوبة</label>
       <select id="f_service">
-        <option>فك آيكلاود — سيرفر سريع</option>
-        <option>فك آيكلاود — سيرفر عادي</option>
-        <option>فتح الشبكة</option>
-        <option>تخطي FRP</option>
-        <option>تخطي MDM</option>
-        <option>فحص حالة الآيكلاود</option>
-        <option>تأجير أدوات السوفت وير</option>
+        <option value="">جاري تحميل الخدمات...</option>
       </select>
     </div>
-    <label class="check-row"><input type="checkbox" id="f_owner"> أقر إني أنا صاحب الجهاز أو معايا إثبات ملكية</label>
-    <button class="btn" id="submitBtn" style="width:100%">ارفع الجهاز وكمل عبر واتساب</button>
+    <label class="check-row"><input type="checkbox" id="f_owner"> أؤكد أنني مالك الجهاز أو مفوض من مالكه، وأوافق على التحقق من الملكية عند الحاجة</label>
+    <button class="btn" id="submitBtn" type="button" style="width:100%">إرسال الطلب إلى حسابي</button>
     <div id="orderResult" class="order-result" style="display:none"></div>
   </div>
 </section>
@@ -259,38 +270,23 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
       <p style="font-size:.8rem;color:var(--text-dim);margin:0 0 10px">خبرة أكتر من 5 سنين في خدمات أبل وصيانة السوفت وير عن بعد.</p>
       <a href="#submit" class="btn" style="width:100%;text-align:center;display:block">تواصل الآن</a>
     </div>
-    <div class="widget">
-      <h4>آخر الطلبات</h4>
-      <div class="order-item"><span>UNL-7841 · فتح شبكة</span><span class="status doing">قيد التنفيذ</span></div>
-      <div class="order-item"><span>UNL-7842 · آيكلاود سريع</span><span class="status doing">قيد التنفيذ</span></div>
-      <div class="order-item"><span>UNL-7390 · FRP</span><span class="status done">تم التسليم</span></div>
-    </div>
+    <div class="widget"><h4>متابعة الطلبات</h4><p style="font-size:.8rem;color:var(--text-dim);margin:0">سجّل دخولك لمشاهدة طلباتك وحالتها من لوحة حسابك.</p><button class="btn" id="accountOrdersBtn" type="button">طلباتي</button></div>
     <div class="widget" id="forum">
       <h4>منتدى Unlocly</h4>
-      <div class="forum-item">الفرق بين سيرفر الآيكلاود السريع والعادي<span>منذ يوم · 18 رد</span></div>
-      <div class="forum-item">تخطي MDM للأجهزة المؤسسية خطوة بخطوة<span>منذ 3 أيام · 10 ردود</span></div>
-      <div class="forum-item">نصايح قبل تأجير بوكس فك الشفرة<span>منذ أسبوع · 9 ردود</span></div>
+      <div class="forum-item">مساحة مجتمع الفنيين<span>سيتم تفعيل النقاشات بعد تجهيز نظام العضويات</span></div>
     </div>
   </aside>
 
   <section class="main-col">
     <div id="policy" class="policy">
       <h3>سياسة العمل</h3>
-      <div class="policy-line">// بنطلب إثبات ملكية (فاتورة الشراء أو بيانات صاحب الحساب) قبل أي خدمة آيكلاود أو FRP أو MDM.</div>
-      <div class="policy-line">// مفيش تعامل مع أجهزة مسروقة أو عليها بلاغ فاقد.</div>
-      <div class="policy-line">// كل خدمة ليها متابعة وضمان لحد ما الجهاز يشتغل تمام.</div>
+      <div class="policy-line">نقدم المساعدة في التشخيص والصيانة واستعادة الحساب عبر القنوات الرسمية فقط.</div>
+      <div class="policy-line">نرفض أي طلب يتعلق بجهاز مفقود أو مسروق أو محاولة تجاوز وسائل الحماية.</div>
+      <div class="policy-line">يتم توضيح نطاق العمل والتكلفة والمدة قبل بدء أي إصلاح.</div>
     </div>
 
     <div class="row-head" id="services"><h2>خدماتنا</h2><a href="#">عرض الكل</a></div>
-    <div class="services-grid">
-      <div class="svc-card"><div class="emoji">⚡</div><h3>فك آيكلاود — سيرفر سريع</h3><div class="price">نتيجة خلال 24–72 ساعة</div><div class="note">يتطلب إثبات ملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-      <div class="svc-card"><div class="emoji">🔐</div><h3>فك آيكلاود — سيرفر عادي</h3><div class="price">نتيجة خلال 3–7 أيام، سعر أقل</div><div class="note">يتطلب إثبات ملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-      <div class="svc-card"><div class="emoji">📶</div><h3>فتح الشبكة</h3><div class="price">لأي كارير حول العالم</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-      <div class="svc-card"><div class="emoji">🔓</div><h3>تخطي قفل FRP</h3><div class="price">بعد التحقق من الملكية</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-      <div class="svc-card"><div class="emoji">🏢</div><h3>تخطي MDM</h3><div class="price">لأجهزة الشركات المملوكة لك</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-      <div class="svc-card"><div class="emoji">🔎</div><h3>فحص حالة الآيكلاود بعد التحديث</h3><div class="price">تأكد من حالة القفل وFind My</div><a href="#submit" class="btn">اطلب الفحص</a></div>
-      <div class="svc-card"><div class="emoji">🧰</div><h3>تأجير أدوات وتولز السوفت وير</h3><div class="price">اشتراكات مرنة شهريًا</div><a href="#submit" class="btn">اطلب الخدمة</a></div>
-    </div>
+    <div class="services-grid" id="servicesGrid"><div class="svc-card"><div class="emoji">⌛</div><h3>جاري تحميل الخدمات</h3><div class="note">يتم جلب الكتالوج مباشرة من Unlocly</div></div></div>
   </section>
 </main>
 
@@ -299,36 +295,12 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
   <div class="reach-strip">
     <span class="badge">🇪🇬 مصر</span><span class="badge">🌍 الخليج</span><span class="badge">🌍 أوروبا</span><span class="badge">🌍 أمريكا الشمالية</span><span class="badge">+ عملاء عن بُعد حول العالم</span>
   </div>
-  <div class="case-grid">
-    <div class="case-card"><div class="dev">📱 iPhone 13 Pro</div><div class="prob">قفل شبكة فودافون</div><div class="sol">فتح عن بُعد خلال ساعة</div></div>
-    <div class="case-card"><div class="dev">📱 iPhone 11</div><div class="prob">نسيان حساب جوجل بعد الفورمات</div><div class="sol">استرجاع الدخول في نفس اليوم</div></div>
-    <div class="case-card"><div class="dev">📱 iPad Air</div><div class="prob">قفل MDM من جهة عمل سابقة</div><div class="sol">تخطي بعد التحقق من الملكية</div></div>
-    <div class="case-card"><div class="dev">📱 iPhone 14</div><div class="prob">مشكلة آيكلاود بعد تحديث iOS</div><div class="sol">فحص وحل خلال 48 ساعة</div></div>
-  </div>
-  <div class="chat-mock">
-    <div class="tag">مثال توضيحي لمحادثة مع عميل</div>
-    <div class="bubble me">تمام الجهاز هيتسلم إمتى؟</div>
-    <div class="bubble them">خلال الساعتين الجايين إن شاء الله، هبعتلك تحديث أول بأول ✅</div>
-    <div class="bubble me">تسلم ❤️</div>
-    <div class="bubble them">العفو يا فندم، اطمن عبدالله أيمن في ضهرك 🙏</div>
-  </div>
-  <div class="trust-banner">
-    <h2>اطمن، عبدالله أيمن في ضهرك</h2>
-    <p>من أول ما تتواصل معانا لحد ما تستلم جهازك شغال، إحنا معاك خطوة بخطوة.</p>
-  </div>
+  <div class="case-grid"><div class="case-card"><div class="dev">١ · تسجيل الطلب</div><div class="prob">اختر الخدمة وأدخل بيانات الجهاز</div><div class="sol">يحفظ الطلب في حسابك</div></div><div class="case-card"><div class="dev">٢ · مراجعة فنية</div><div class="prob">نراجع التفاصيل ونحدد المطلوب</div><div class="sol">نوضح السعر والمدة قبل التنفيذ</div></div><div class="case-card"><div class="dev">٣ · متابعة</div><div class="prob">تابع التحديثات من حسابك</div><div class="sol">سجل واضح لحالة الطلب</div></div></div>
+  
+  <div class="trust-banner"><h2>شفافية من أول خطوة</h2><p>لا يبدأ أي عمل مدفوع قبل توضيح التكلفة ونطاق الخدمة وموافقتك.</p></div>
 </section>
 
-<section class="section wrap" id="reviews">
-  <div class="row-head"><h2>آراء العملاء</h2><a href="#">عرض الكل</a></div>
-  <div class="carousel" id="reviewsCarousel">
-    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ش</div><div><b>شادي</b><div class="stars">★★★★★</div></div></div><p>خدمة ممتازة وسريعة جدًا</p></div></div>
-    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">أ</div><div><b>أحمد نمر</b><div class="stars">★★★★★</div></div></div><p>أفضل موقع لخدمات الموبايل</p></div></div>
-    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ع</div><div><b>عبدالنور</b><div class="stars">★★★★★</div></div></div><p>تعامل راقي وحل المشكلة بسرعة</p></div></div>
-    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">م</div><div><b>محمد أمين</b><div class="stars">★★★★★</div></div></div><p>أفضل موقع لخدمات الموبايل فعلًا</p></div></div>
-    <div class="slide"><div class="review-card"><div class="who"><div class="avatar">ك</div><div><b>كريم</b><div class="stars">★★★★☆</div></div></div><p>خدمة محترفة وأسعار كويسة</p></div></div>
-    <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button><button class="dot-btn"></button></div><button class="next">›</button></div>
-  </div>
-</section>
+<section class="section wrap" id="reviews"><div class="trust-banner"><h2>آراء العملاء</h2><p>سيتم عرض التقييمات الحقيقية بعد تفعيل نظام التقييمات وربطها بالطلبات المكتملة.</p></div></section>
 
 <section class="section wrap" id="technicians">
   <div class="tech-section">
@@ -346,8 +318,8 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 <footer id="contact">
   <div class="wrap foot-row">
     <div class="foot-social"><span>📸</span><span>📘</span><span>🐦</span></div>
-    <div>تواصل معنا: <a href="https://wa.me/201000000000">واتساب</a> · <a href="mailto:info@unlocly.example">info@unlocly.example</a></div>
-    <div>© 2026 Unlocly · <a href="#owner">دخول الموظفين</a></div>
+    <div>تواصل معنا عبر نموذج الطلب داخل الموقع</div>
+    <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a></div>
   </div>
 </footer>
 </div>
@@ -385,6 +357,30 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
   </div>
 </div>
 
+
+<div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
+  <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="auth-close" id="authCloseBtn" type="button" aria-label="إغلاق">×</button>
+    <div class="auth-brand">UNLOCLY · حساب العميل</div>
+    <h2 id="authTitle">دخول أو إنشاء حساب</h2>
+    <p class="auth-subtitle">حسابك يحفظ طلباتك ويتيح لك متابعة حالتها.</p>
+    <div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="login">تسجيل الدخول</button><button type="button" class="auth-tab" data-mode="signup">حساب جديد</button></div>
+    <form id="authForm">
+      <div class="form-row" id="authNameRow" hidden><label for="authName">الاسم</label><input id="authName" autocomplete="name" maxlength="80"></div>
+      <div class="form-row" id="authPhoneRow" hidden><label for="authPhone">رقم الهاتف (اختياري)</label><input id="authPhone" type="tel" autocomplete="tel" maxlength="24"></div>
+      <div class="form-row"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" required autocomplete="email" maxlength="254"></div>
+      <div class="form-row"><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" required autocomplete="current-password" minlength="8" maxlength="72"></div>
+      <button class="btn" id="authSubmitBtn" type="submit" style="width:100%">دخول</button>
+    </form>
+    <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
+    <div id="accountPanel" hidden>
+      <div class="account-head"><b id="accountName"></b><span id="accountEmail"></span></div>
+      <h3>طلباتي</h3><div id="myOrders" class="my-orders"><p>جاري تحميل طلباتك...</p></div>
+      <button class="btn btn-ghost" id="signOutBtn" type="button" style="width:100%;margin-top:14px">تسجيل الخروج</button>
+    </div>
+  </section>
+</div>
+
 <script>
 function routeView(){
   var h=(location.hash||'').replace('#','');
@@ -413,7 +409,7 @@ function initCarousel(id){
   show(0);
 }
 initCarousel('promoCarousel');
-initCarousel('reviewsCarousel');
+// Customer reviews are populated only from verified database records.
 
 (function(){
   var root=document.documentElement;
@@ -433,26 +429,8 @@ initCarousel('reviewsCarousel');
   });
 })();
 
-document.getElementById('submitBtn').addEventListener('click', function(){
-  var name=document.getElementById('f_name').value.trim();
-  var phone=document.getElementById('f_phone').value.trim();
-  var device=document.getElementById('f_device').value;
-  var model=document.getElementById('f_model').value.trim();
-  var imei=document.getElementById('f_imei').value.trim();
-  var service=document.getElementById('f_service').value;
-  var owner=document.getElementById('f_owner').checked;
-  if(!name || !phone || !owner){
-    alert('من فضلك املا الاسم ورقم الواتساب ووافق على إثبات الملكية قبل الإرسال');
-    return;
-  }
-  var code='UNL-'+Math.floor(1000+Math.random()*9000);
-  var msg='طلب جديد من موقع Unlocly\nكود الطلب: '+code+'\nالاسم: '+name+'\nرقم التواصل: '+phone+'\nالجهاز: '+device+' '+model+'\nIMEI: '+(imei||'غير محدد')+'\nالخدمة: '+service;
-  var waUrl='https://wa.me/201000000000?text='+encodeURIComponent(msg);
-  var res=document.getElementById('orderResult');
-  res.style.display='block';
-  res.innerHTML='<b>كود طلبك: '+code+'</b>احتفظ بالكود ده، وهنكمل معاك على واتساب دلوقتي.';
-  window.open(waUrl, '_blank');
-});
+
 </script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

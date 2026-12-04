@@ -463,6 +463,9 @@ async function loadServices(){
  }
 }
 
+// Start the public catalog immediately; do not wait for auth/account initialization.
+void loadServices();
+
 const searchInput = document.querySelector(".search-box input");
 searchInput?.addEventListener("input", () => {
   const term = searchInput.value.trim().toLocaleLowerCase("ar");
@@ -666,7 +669,7 @@ $("submitBtn")?.addEventListener("click", async () => {
   showAccount();
 });
 
-await loadServices();
+// Catalog loading is started above and is intentionally independent of auth startup.
 
 /* Account recovery */
 $("forgotPasswordBtn")?.addEventListener("click", async () => {

@@ -192,6 +192,7 @@ function brandForCategory(category){
  if(slug.includes("xiaomi")) return "xiaomi";
  if(slug.includes("samsung")) return "samsung";
  if(slug.includes("honor")) return "honor";
+ if(slug.includes("huawei")) return "huawei";
  if(slug.includes("remote")||slug.includes("technician")) return "remote";
  if(slug.includes("rental")) return "rental";
  return "other";
@@ -212,14 +213,18 @@ function renderCatalogCategories(){
  $("catalogStepHint").textContent="اختر القسم لعرض الخدمات المتاحة داخله";
  $("catalogBackBtn").hidden=true;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> الأقسام";
- const brands=["apple","xiaomi","samsung","honor","remote","rental"];
- const labels={apple:["خدمات Apple","","تشخيص وصيانة ودعم أجهزة iPhone وiPad وMac وغيرها"],xiaomi:["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO والدعم الفني"],samsung:["خدمات Samsung","S","خدمات أجهزة Galaxy والتشخيص والصيانة"],honor:["خدمات HONOR","H","خدمات أجهزة HONOR والدعم الفني"],remote:["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد للأجهزة ومراكز الصيانة"],rental:["أدوات للإيجار","🧰","استأجر أدوات ومعدات الفنيين حسب مدة الإيجار والتوفر"]};
- const rootSlugs={apple:"apple-services",xiaomi:"xiaomi-services",samsung:"samsung-services",honor:"honor-services",remote:"remote-support",rental:"tools-rental"};
+ const brands=["apple","xiaomi","samsung","huawei","honor","remote","rental"];
+ const labels={apple:["خدمات Apple","","تشخيص وصيانة ودعم أجهزة iPhone وiPad وMac وغيرها"],xiaomi:["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO والدعم الفني"],samsung:["خدمات Samsung","S","خدمات أجهزة Galaxy والتشخيص والصيانة"],huawei:["خدمات Huawei","H","خدمات أجهزة Huawei والتشخيص والصيانة والدعم الفني"],honor:["خدمات HONOR","H","خدمات أجهزة HONOR والدعم الفني"],remote:["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد للأجهزة ومراكز الصيانة"],rental:["أدوات للإيجار","🧰","استأجر أدوات ومعدات الفنيين حسب مدة الإيجار والتوفر"]};
+ const rootSlugs={apple:"apple-services",xiaomi:"xiaomi-services",samsung:"samsung-services",huawei:"huawei-services",honor:"honor-services",remote:"remote-support",rental:"tools-rental"};
  const roots=brands.map(brand=>catalogCategories.find(c=>c.slug===rootSlugs[brand])).filter(Boolean);
  roots.forEach(category=>{
   const brand=brandForCategory(category),meta=labels[brand],count=categoryServices(category).length;
   const tile=document.createElement("button");tile.type="button";tile.className="category-tile";tile.dataset.brand=brand;
-  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent=meta[1];
+  const icon=document.createElement("span");icon.className="tile-icon";
+   const logoUrls={apple:"https://cdn.simpleicons.org/apple/FFFFFF",xiaomi:"https://cdn.simpleicons.org/xiaomi/FF6900",samsung:"https://cdn.simpleicons.org/samsung/1428A0",huawei:"https://cdn.simpleicons.org/huawei/CF0A2C"};
+   if(logoUrls[brand]){const logo=document.createElement("img");logo.src=logoUrls[brand];logo.alt=brand+" logo";logo.loading="lazy";logo.decoding="async";icon.append(logo);}
+   else if(brand==="rental"){icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+   else icon.textContent=meta[1];
   const title=document.createElement("h3");title.textContent=meta[0];
   const desc=document.createElement("p");desc.textContent=meta[2];
   const bottom=document.createElement("div");bottom.className="tile-bottom";
@@ -235,7 +240,7 @@ function renderCatalogServices(category){
  catalogSelectedCategory=category;
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
- const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار"};
+ const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار"};
  $("catalogStepTitle").textContent=titles[brand]||category.name_ar;
  $("catalogStepHint").textContent="اختر الخدمة لعرض التفاصيل وإرسال طلبك";
  $("catalogBackBtn").hidden=false;

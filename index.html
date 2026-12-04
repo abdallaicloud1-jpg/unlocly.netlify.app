@@ -306,6 +306,31 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 .order-payment-empty{padding:12px;border:1px dashed #c9c0ef;border-radius:12px;color:#6b6685;font-size:.82rem}
 @media(max-width:520px){.order-payment-list{grid-template-columns:1fr}}
 
+
+/* Unlocly catalog management and brand cards */
+.category-section{margin:22px 0 28px}
+.category-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 20px;border-radius:18px 18px 10px 10px;background:linear-gradient(115deg,#102e2a,#14624b);color:#fff;box-shadow:0 10px 26px #063d2b20}
+.category-heading h3{margin:0;font-size:1.1rem}.category-heading p{margin:5px 0 0;color:#d5eee3;font-size:.82rem}
+.category-heading .category-symbol{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#ffffff20;font-size:1.5rem}
+.category-heading[data-brand="apple"]{background:linear-gradient(115deg,#102b28,#12684e)}
+.category-heading[data-brand="xiaomi"]{background:linear-gradient(115deg,#4b260c,#b65a12)}
+.category-heading[data-brand="samsung"]{background:linear-gradient(115deg,#14265a,#315bd0)}
+.category-heading[data-brand="honor"]{background:linear-gradient(115deg,#2a204b,#6850a9)}
+.category-heading[data-brand="remote"]{background:linear-gradient(115deg,#123e50,#16829a)}
+.category-services{padding:15px;background:#f7f9fc;border:1px solid #e5eaf1;border-top:0;border-radius:0 0 18px 18px}
+.category-services .services-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.svc-card{border:1px solid #dfe7e3;box-shadow:0 7px 22px #173c2c0a;transition:transform .2s,box-shadow .2s,border-color .2s}
+.svc-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px #173c2c16;border-color:#7bb79c}
+.svc-card .btn{background:linear-gradient(100deg,#0b6848,#1b9a69);border:0}
+.admin-subnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.admin-subnav span{padding:7px 11px;border-radius:999px;background:#edf5f0;color:#176044;font-size:.76rem;font-weight:800}
+.admin-form-section{border:1px solid #e3eae5;border-radius:15px;padding:15px;background:linear-gradient(145deg,#fff,#f8fbf9);margin:12px 0}
+.admin-form-section h4{margin:0 0 12px;color:#14563f}
+.admin-form-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.admin-table tr:hover td{background:#f7fbf8}
+@media(max-width:760px){.category-services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-form-grid-3{grid-template-columns:1fr}}
+@media(max-width:520px){.category-services .services-grid{grid-template-columns:1fr}.category-heading{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -470,6 +495,11 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
             <input type="hidden" id="adminServiceId">
             <label>اسم الخدمة<input id="adminServiceName" required maxlength="160"></label>
             <label>الوصف<textarea id="adminServiceDescription" rows="2"></textarea></label>
+            <div class="admin-form-grid-3">
+              <label>القسم<select id="adminServiceCategory" required><option value="">اختر القسم</option></select></label>
+              <label>مزود الخدمة / API<select id="adminServiceProvider"><option value="">بدون مزود مرتبط</option></select></label>
+              <label>نوع الخدمة<select id="adminServiceType"><option value="diagnostics">فحص وتشخيص</option><option value="repair">صيانة وإصلاح</option><option value="account_recovery">استعادة حساب رسمية</option><option value="network_eligibility">أهلية الشبكات</option><option value="software_support">دعم السوفت وير</option><option value="consultation">استشارة عن بُعد</option></select></label>
+            </div>
             <div class="admin-form-grid"><label>السعر<input id="adminServicePrice" type="number" min="0" step="0.01"></label><label>العملة<select id="adminServiceCurrency"><option>EGP</option><option>USD</option><option>EUR</option><option>USDT</option></select></label><label>الحالة<select id="adminServiceStatus"><option value="draft">مسودة</option><option value="active">متاحة</option><option value="paused">متوقفة</option><option value="maintenance">صيانة</option></select></label></div>
             <label>صورة الخدمة<input id="adminServiceImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
             <button class="btn" type="submit">حفظ الخدمة</button>
@@ -477,6 +507,30 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
           </form>
         </div>
         <div class="admin-card"><h3>كتالوج الخدمات</h3><div id="adminServices" class="admin-table-wrap">تحميل الخدمات...</div></div>
+        <div class="admin-card">
+          <h3>إدارة الأقسام</h3>
+          <form id="adminCategoryForm" class="admin-form">
+            <input type="hidden" id="adminCategoryId">
+            <div class="admin-form-grid"><label>اسم القسم بالعربية<input id="adminCategoryName" required maxlength="100"></label><label>الاسم بالإنجليزية<input id="adminCategoryNameEn" maxlength="100"></label></div>
+            <label>وصف القسم<textarea id="adminCategoryDescription" rows="2"></textarea></label>
+            <div class="admin-form-grid-3"><label>معرّف القسم (Slug)<input id="adminCategorySlug" required pattern="[a-z0-9-]{2,80}" placeholder="apple-diagnostics"></label><label>ترتيب العرض<input id="adminCategorySort" type="number" min="0" value="10"></label><label class="admin-check"><input id="adminCategoryActive" type="checkbox" checked> القسم ظاهر للعملاء</label></div>
+            <button class="btn" type="submit">حفظ القسم</button><button class="btn btn-ghost" type="button" id="adminCategoryClear">قسم جديد</button>
+          </form>
+          <div id="adminCategories">تحميل الأقسام...</div>
+        </div>
+        <div class="admin-card">
+          <h3>مزودو الخدمات وربط API</h3>
+          <p>بيانات الاتصال الحساسة لا تُحفظ في المتصفح. استخدم مرجعًا آمنًا لمفتاح API داخل إعدادات الخادم.</p>
+          <form id="adminProviderForm" class="admin-form">
+            <input type="hidden" id="adminProviderId">
+            <div class="admin-form-grid"><label>اسم المزود<input id="adminProviderName" required maxlength="120"></label><label>نوع الربط<select id="adminProviderType"><option value="manual">تنفيذ يدوي</option><option value="api">API معتمد</option></select></label></div>
+            <label>رابط API الأساسي (HTTPS)<input id="adminProviderUrl" type="url" placeholder="https://api.example.com"></label>
+            <label>مرجع إعداد السر على الخادم<input id="adminProviderSecretRef" placeholder="UNLOCly_PROVIDER_KEY_REF"></label>
+            <label class="admin-check"><input id="adminProviderEnabled" type="checkbox"> تفعيل المزود</label>
+            <button class="btn" type="submit">حفظ المزود</button><button class="btn btn-ghost" type="button" id="adminProviderClear">مزود جديد</button>
+          </form>
+          <div id="adminProviders">تحميل مزودي الخدمة...</div>
+        </div>
       </section>
       <section class="admin-panel" id="admin-finance">
         <div class="admin-card"><h3>طلبات الإيداع</h3><div id="adminDeposits" class="admin-table-wrap">تحميل الإيداعات...</div></div>

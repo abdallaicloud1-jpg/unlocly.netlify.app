@@ -278,6 +278,38 @@ searchInput?.addEventListener("input", () => {
   });
 });
 
+
+async function refreshHomeDashboard(){
+ const panel=$("homeAccountDetails");
+ if(!panel)return;
+ panel.hidden=!currentUser;
+ if(!currentUser)return;
+ const recent=$("homeRecentOrders");
+ try{
+  const [{data:orders,error:ordersError},{data:wallets,error:walletError}]=await Promise.all([
+   supabase.from("orders").select("id,order_number,service_name_snapshot,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(5),
+   supabase.from("wallet_accounts").select("currency,balance").eq("customer_id",currentUser.id)
+  ]);
+  if(ordersError)throw ordersError;
+  if(walletError)throw walletError;
+  const pending=(orders||[]).filter(o=>["pending","confirmed","in_progress","waiting_customer"].includes(o.status)).length;
+  const completed=(orders||[]).filter(o=>o.status==="completed").length;
+  $("homePendingCount").textContent=String(pending);
+  $("homeCompletedCount").textContent=String(completed);
+  $("homeWalletSummary").textContent=(wallets||[]).length?(wallets||[]).map(w=>new Intl.NumberFormat("en",{maximumFractionDigits:2}).format(Number(w.balance||0))+" "+w.currency).join(" · "):"0 EGP";
+  recent.replaceChildren();
+  if(!orders?.length){recent.textContent="لا توجد طلبات حتى الآن. استكشف الأقسام وابدأ أول طلب لك.";return;}
+  orders.forEach(order=>{
+   const row=document.createElement("div");row.className="home-recent-row";
+   const copy=document.createElement("div");const title=document.createElement("b");
+   title.textContent="#"+order.order_number+" · "+order.service_name_snapshot;
+   const date=document.createElement("small");date.textContent=new Date(order.created_at).toLocaleDateString("ar-EG");
+   copy.append(title,date);const status=document.createElement("em");status.textContent=statusLabel(order.status);row.append(copy,status);recent.append(row);
+  });
+ }catch(error){recent.textContent="تعذر تحميل ملخص الحساب حاليًا.";}
+}
+$("homeAllOrdersBtn")?.addEventListener("click",()=>currentUser?showAccount():openAuth("login"));
+
 async function showAccount() {
   openAuth("login");
   $("authForm").hidden = true;
@@ -287,6 +319,7 @@ async function showAccount() {
   $("accountEmail").textContent = currentUser.email || "";
   const homeAccount=$("homeAccount"); if(homeAccount) homeAccount.hidden=false;
   const homeName=$("homeAccountName"); if(homeName) homeName.textContent=currentUser.user_metadata?.display_name || currentUser.email?.split("@")[0] || "عميل Unlocly";
+  refreshHomeDashboard();
   const orders = $("myOrders");
   orders.textContent = "جاري تحميل طلباتك...";
   const { data, error } = await supabase
@@ -326,6 +359,8 @@ function updateAuthButton() {
   const button = $("authOpenBtn");
   if (button) button.textContent = currentUser ? "حسابي" : "دخول / حساب جديد";
   const homeAccount=$("homeAccount"); if(homeAccount) homeAccount.hidden=!currentUser;
+  const homeDetails=$("homeAccountDetails"); if(homeDetails) homeDetails.hidden=!currentUser;
+  if(currentUser) refreshHomeDashboard();
 }
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;

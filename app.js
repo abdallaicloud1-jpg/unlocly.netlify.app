@@ -184,7 +184,7 @@ async function loadServices() {
   const select = $("f_service");
   const { data, error } = await supabase
     .from("services")
-    .select("id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path")
+    .select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path")
     .eq("status", "active")
     .order("name_ar", { ascending: true });
   if (error) {
@@ -194,6 +194,8 @@ async function loadServices() {
     return;
   }
   serviceCache = data || [];
+  const {data: activeCategories, error: categoryError} = await supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order");
+  const categories = categoryError ? [] : (activeCategories || []);
   select.replaceChildren();
   const empty = document.createElement("option");
   empty.value = "";
@@ -204,6 +206,18 @@ async function loadServices() {
     grid.textContent = "سيتم إضافة الخدمات المعتمدة إلى الكتالوج قريبًا.";
     return;
   }
+  const sectionMap = new Map();
+  categories.forEach(category => {
+    const section=document.createElement("section"); section.className="category-section";
+    const heading=document.createElement("header"); heading.className="category-heading";
+    const slug=category.slug||"";
+    heading.dataset.brand=slug.includes("apple")?"apple":slug.includes("xiaomi")?"xiaomi":slug.includes("samsung")?"samsung":slug.includes("honor")?"honor":slug.includes("remote")||slug.includes("technician")?"remote":"other";
+    const copy=document.createElement("div"); const title=document.createElement("h3"); title.textContent=category.name_ar;
+    const desc=document.createElement("p"); desc.textContent=category.description_ar||"خدمات متخصصة حسب نوع الجهاز واحتياجك"; copy.append(title,desc);
+    const symbol=document.createElement("div"); symbol.className="category-symbol"; symbol.textContent=heading.dataset.brand==="apple"?"":heading.dataset.brand==="xiaomi"?"●":heading.dataset.brand==="samsung"?"S":heading.dataset.brand==="honor"?"H":heading.dataset.brand==="remote"?"🌐":"✦";
+    heading.append(copy,symbol); const body=document.createElement("div"); body.className="category-services";
+    const cards=document.createElement("div"); cards.className="services-grid"; body.append(cards); section.append(heading,body); grid.append(section); sectionMap.set(category.id,cards);
+  });
   serviceCache.forEach((service) => {
     const option = document.createElement("option");
     option.value = service.id;
@@ -235,7 +249,8 @@ async function loadServices() {
     button.textContent = "اطلب الخدمة";
     button.addEventListener("click", () => openServiceOrder(service));
     card.append(icon, title, price, note, button);
-    grid.append(card);
+    const target=sectionMap.get(service.category_id);
+    if(target) target.append(card); else grid.append(card);
   });
 }
 
@@ -515,7 +530,7 @@ $("depositForm")?.addEventListener("submit", async (event) => {
 });
 
 /* Owner workspace */
-const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الخدمات والأسعار",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
 function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
@@ -543,7 +558,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -578,14 +593,18 @@ async function loadAdminServices() {
   const root=$("adminServices");root.replaceChildren();
   try {
     const data=await adminCall("admin_list_services");
+    const cats=await adminCall("admin_list_categories");
+    const providers=await adminCall("admin_list_providers");
+    const categoryNames=new Map(cats.map(c=>[c.id,c.name_ar]));
+    const providerNames=new Map(providers.map(p=>[p.id,p.name]));
     if(!data.length){root.textContent="لا توجد خدمات.";return;}
     const rows=data.map(s=>{
       const edit=document.createElement("button");edit.textContent="تعديل";
-      edit.addEventListener("click",()=>{ $("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar;$("adminServiceDescription").value=s.description_ar||"";$("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency;$("adminServiceStatus").value=s.status;showAdminPanel("services");});
+      edit.addEventListener("click",()=>{ $("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar;$("adminServiceDescription").value=s.description_ar||"";$("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency;$("adminServiceStatus").value=s.status;$("adminServiceCategory").value=s.category_id||"";$("adminServiceProvider").value=s.provider_id||"";$("adminServiceType").value=s.service_type||"diagnostics";showAdminPanel("services");});
       const img=document.createElement("span");img.textContent=s.image_path?"صورة مضافة":"بدون صورة";
-      return [s.name_ar,s.price==null?"غير محدد":s.price,s.currency,s.status,img,edit];
+      return [s.name_ar,categoryNames.get(s.category_id)||"بدون قسم",providerNames.get(s.provider_id)||"بدون مزود",s.price==null?"غير محدد":s.price,s.currency,s.status,img,edit];
     });
-    root.append(table(["الخدمة","السعر","العملة","الحالة","الصورة","إجراء"],rows));
+    root.append(table(["الخدمة","القسم","المزود","السعر","العملة","الحالة","الصورة","إجراء"],rows));
   }catch(e){root.textContent=e.message;}
 }
 $("adminServiceClear")?.addEventListener("click",()=>{$("adminServiceForm").reset();$("adminServiceId").value="";});
@@ -593,7 +612,9 @@ $("adminServiceForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{
   const id=$("adminServiceId").value||null;
-  const serviceId=await adminCall("admin_save_service",{p_service_id:id,p_name_ar:$("adminServiceName").value,p_description_ar:$("adminServiceDescription").value,p_price:$("adminServicePrice").value===""?null:Number($("adminServicePrice").value),p_currency:$("adminServiceCurrency").value,p_status:$("adminServiceStatus").value,p_category_id:null});
+  const serviceId=await adminCall("admin_save_service",{p_service_id:id,p_name_ar:$("adminServiceName").value,p_description_ar:$("adminServiceDescription").value,p_price:$("adminServicePrice").value===""?null:Number($("adminServicePrice").value),p_currency:$("adminServiceCurrency").value,p_status:$("adminServiceStatus").value,p_category_id:$("adminServiceCategory").value||null});
+  await adminCall("admin_assign_service_provider",{p_service_id:serviceId,p_provider_id:$("adminServiceProvider").value||null});
+  await adminCall("admin_set_service_type",{p_service_id:serviceId,p_service_type:$("adminServiceType").value});
   const file=$("adminServiceImage").files?.[0];
   if(file){
    if(file.size>5*1024*1024)throw new Error("صورة الخدمة أكبر من 5 ميجابايت.");
@@ -606,6 +627,37 @@ $("adminServiceForm")?.addEventListener("submit",async(e)=>{
   adminNotice("تم حفظ الخدمة.");$("adminServiceForm").reset();$("adminServiceId").value="";await Promise.all([loadAdminServices(),loadServices()]);
  }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
 });
+
+async function loadAdminCategories(){
+ const root=$("adminCategories"),select=$("adminServiceCategory"); if(!root)return; root.replaceChildren();
+ try{const rows=await adminCall("admin_list_categories");select.replaceChildren(new Option("اختر القسم",""));
+ rows.forEach(c=>select.add(new Option(c.name_ar,c.id)));
+ root.append(table(["القسم","Slug","الترتيب","الظهور","إجراء"],rows.map(c=>{
+ const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";
+ edit.addEventListener("click",()=>{$("adminCategoryId").value=c.id;$("adminCategoryName").value=c.name_ar;$("adminCategoryNameEn").value=c.name_en||"";$("adminCategoryDescription").value=c.description_ar||"";$("adminCategorySlug").value=c.slug;$("adminCategorySort").value=c.sort_order;$("adminCategoryActive").checked=c.is_active;});
+ return [c.name_ar,c.slug,c.sort_order,c.is_active?"ظاهر":"مخفي",edit];
+ })));}catch(e){root.textContent=e.message;}
+}
+$("adminCategoryClear")?.addEventListener("click",()=>{$("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;});
+$("adminCategoryForm")?.addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{
+ await adminCall("admin_save_category",{p_category_id:$("adminCategoryId").value||null,p_name_ar:$("adminCategoryName").value,p_name_en:$("adminCategoryNameEn").value,p_description_ar:$("adminCategoryDescription").value,p_slug:$("adminCategorySlug").value,p_sort_order:Number($("adminCategorySort").value||0),p_is_active:$("adminCategoryActive").checked});
+ adminNotice("تم حفظ القسم.");$("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;await Promise.all([loadAdminCategories(),loadServices()]);
+ }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}});
+async function loadAdminProviders(){
+ const root=$("adminProviders"),select=$("adminServiceProvider");if(!root)return;root.replaceChildren();
+ try{const rows=await adminCall("admin_list_providers");select.replaceChildren(new Option("بدون مزود مرتبط",""));rows.forEach(p=>select.add(new Option(p.name+(p.is_enabled?"":" · متوقف"),p.id)));
+ root.append(table(["المزود","النوع","العنوان","مرجع السر","الحالة","إجراء"],rows.map(p=>{
+ const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";
+ edit.addEventListener("click",()=>{$("adminProviderId").value=p.id;$("adminProviderName").value=p.name;$("adminProviderType").value=p.integration_type;$("adminProviderUrl").value=p.base_url||"";$("adminProviderSecretRef").value=p.configuration_ref||"";$("adminProviderEnabled").checked=p.is_enabled;});
+ return [p.name,p.integration_type==="api"?"API":"يدوي",p.base_url||"—",p.configuration_ref?"مرجع محفوظ":"غير محدد",p.is_enabled?"مفعّل":"متوقف",edit];
+ })));}catch(e){root.textContent=e.message;}
+}
+$("adminProviderClear")?.addEventListener("click",()=>{$("adminProviderForm").reset();$("adminProviderId").value="";});
+$("adminProviderForm")?.addEventListener("submit",async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{
+ await adminCall("admin_save_provider",{p_id:$("adminProviderId").value||null,p_name:$("adminProviderName").value,p_integration_type:$("adminProviderType").value,p_base_url:$("adminProviderUrl").value||null,p_configuration_ref:$("adminProviderSecretRef").value||null,p_is_enabled:$("adminProviderEnabled").checked});
+ adminNotice("تم حفظ المزود. يلزم إعداد سر API واختبار التكامل على الخادم قبل اعتباره متصلًا.");$("adminProviderForm").reset();$("adminProviderId").value="";await loadAdminProviders();
+ }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}});
+
 async function loadAdminDeposits(){
  const root=$("adminDeposits");root.replaceChildren();
  try{

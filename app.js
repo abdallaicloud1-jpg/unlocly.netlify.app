@@ -411,29 +411,62 @@ function checkGroup(name){
 function renderAppleCheckCatalog(){
  const grid=$("servicesGrid");grid.replaceChildren();
  $("catalogStepTitle").textContent="الاتشكات وفحص الأجهزة";
- $("catalogStepHint").textContent="قائمة الفحوصات وأسعارها كما أرسلتها — الأسعار بالجنيه المصري";
+ $("catalogStepHint").textContent="ابحث باسم الخدمة أو اختر مجموعة لتصفية النتائج — الأسعار بالجنيه المصري";
  $("catalogBackBtn").hidden=false;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> خدمات Apple <span>›</span> الاتشكات وفحص الأجهزة";
  const groups=["الكل",...new Set(APPLE_CHECK_SERVICES.map(x=>checkGroup(x.name)))];
- const filters=document.createElement("div");filters.className="check-filter-row";filters.style.cssText="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px";
- const list=document.createElement("div");list.className="services-grid";list.style.gridColumn="1/-1";
- function draw(group){
+ const panel=document.createElement("section");panel.className="check-catalog-panel";
+ const searchWrap=document.createElement("label");searchWrap.className="check-search-wrap";
+ const searchIcon=document.createElement("span");searchIcon.textContent="⌕";searchIcon.setAttribute("aria-hidden","true");
+ const search=document.createElement("input");search.type="search";search.id="appleCheckSearch";search.placeholder="ابحث عن اسم الخدمة بالعربي أو الإنجليزي...";search.autocomplete="off";search.setAttribute("aria-label","ابحث في خدمات الفحص");
+ const clear=document.createElement("button");clear.type="button";clear.className="check-clear-search";clear.textContent="مسح";clear.hidden=true;
+ searchWrap.append(searchIcon,search,clear);
+ const filterHeading=document.createElement("div");filterHeading.className="check-filter-heading";filterHeading.textContent="تصفية حسب نوع الفحص";
+ const filters=document.createElement("div");filters.className="check-filter-row";
+ const resultsHead=document.createElement("div");resultsHead.className="check-results-head";
+ const count=document.createElement("strong");count.className="catalog-check-count";
+ const sort=document.createElement("select");sort.className="check-sort";sort.setAttribute("aria-label","ترتيب الخدمات");
+ [["original","الترتيب الأصلي"],["name","الاسم: أ إلى ي"],["price","السعر: الأقل أولًا"],["price-desc","السعر: الأعلى أولًا"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sort.append(o);});
+ const list=document.createElement("div");list.className="check-services-grid";
+ const empty=document.createElement("div");empty.className="check-empty";empty.hidden=true;empty.textContent="لا توجد خدمات مطابقة لبحثك. جرّب كلمة أخرى أو غيّر المجموعة.";
+ let activeGroup="الكل";
+ function draw(){
+  const term=search.value.trim().toLocaleLowerCase();
+  let rows=APPLE_CHECK_SERVICES.filter(item=>(activeGroup==="الكل"||checkGroup(item.name)===activeGroup)&&(!term||item.name.toLocaleLowerCase().includes(term)));
+  if(sort.value==="name")rows.sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  if(sort.value==="price")rows.sort((a,b)=>(a.price??Infinity)-(b.price??Infinity));
+  if(sort.value==="price-desc")rows.sort((a,b)=>(b.price??-Infinity)-(a.price??-Infinity));
   list.replaceChildren();
-  APPLE_CHECK_SERVICES.filter(item=>group==="الكل"||checkGroup(item.name)===group).forEach(item=>{
-   const card=document.createElement("article");card.className="svc-card check-service-card";
-   const tag=document.createElement("span");tag.className="badge";tag.textContent=checkGroup(item.name);
+  rows.forEach((item,index)=>{
+   const card=document.createElement("article");card.className="check-service-card";
+   const top=document.createElement("div");top.className="check-card-top";
+   const num=document.createElement("span");num.className="check-card-number";num.textContent=String(index+1).padStart(2,"0");
+   const tag=document.createElement("span");tag.className="check-card-tag";tag.textContent=checkGroup(item.name);
+   top.append(num,tag);
    const title=document.createElement("h3");title.textContent=item.name;
-   const price=document.createElement("div");price.className="price";price.textContent=item.price==null?"السعر غير محدد":new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(item.price)+" ج.م";
-   const note=document.createElement("div");note.className="note";note.textContent="خدمة فحص معلومات الجهاز والحالة حسب الوصف";
-   const status=document.createElement("span");status.className="badge";status.textContent="عرض فقط — الطلبات ستُفعّل لاحقًا";
-   card.append(tag,title,price,note,status);list.append(card);
+   const bottom=document.createElement("div");bottom.className="check-card-bottom";
+   const price=document.createElement("strong");price.className="check-card-price";price.textContent=item.price==null?"السعر غير محدد":new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(item.price)+" ج.م";
+   const kind=document.createElement("span");kind.className="check-card-kind";kind.textContent="فحص معلومات";
+   bottom.append(price,kind);card.append(top,title,bottom);list.append(card);
   });
+  count.textContent="عرض "+rows.length+" من أصل "+APPLE_CHECK_SERVICES.length+" خدمة";
+  empty.hidden=rows.length!==0;
+  list.hidden=rows.length===0;
+  clear.hidden=!search.value;
  }
- groups.forEach((group,index)=>{const b=document.createElement("button");b.type="button";b.className="btn"+(index===0?"":" btn-ghost");b.textContent=group;b.addEventListener("click",()=>{filters.querySelectorAll("button").forEach(x=>x.className="btn btn-ghost");b.className="btn";draw(group);});filters.append(b);});
- draw("الكل");grid.append(filters,list);
- const count=document.createElement("p");count.className="catalog-check-count";count.textContent="إجمالي الخدمات: "+APPLE_CHECK_SERVICES.length;grid.append(count);
-}
-function renderCatalogServices(category){
+ groups.forEach((group,index)=>{
+  const b=document.createElement("button");b.type="button";b.className="check-filter-chip"+(index===0?" active":"");b.textContent=group;
+  b.addEventListener("click",()=>{activeGroup=group;filters.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));draw();});
+  filters.append(b);
+ });
+ search.addEventListener("input",draw);
+ clear.addEventListener("click",()=>{search.value="";search.focus();draw();});
+ sort.addEventListener("change",draw);
+ resultsHead.append(count,sort);
+ panel.append(searchWrap,filterHeading,filters,resultsHead,list,empty);
+ grid.append(panel);
+ draw();
+}function renderCatalogServices(category){
  catalogSelectedCategory=category;
  if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
  const grid=$("servicesGrid");grid.replaceChildren();

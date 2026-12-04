@@ -1262,6 +1262,36 @@ initCarousel('promoCarousel');
 
 
 </script>
-<script type="module" src="./app.js"></script>
+<script>
+(function(){
+ var done=false;
+ function showFailure(){
+  if(done)return;
+  var grid=document.getElementById("servicesGrid");
+  if(!grid||!grid.querySelector(".catalog-loading"))return;
+  done=true;
+  grid.replaceChildren();
+  var panel=document.createElement("div");
+  panel.className="catalog-empty catalog-load-error";
+  panel.setAttribute("role","alert");
+  var title=document.createElement("strong");
+  title.textContent="تعذّر تشغيل محمّل الكتالوج";
+  var detail=document.createElement("p");
+  detail.textContent="لم يبدأ تحميل الأقسام خلال 15 ثانية. تم إيقاف الانتظار بدل بقاء رسالة التحميل.";
+  var retry=document.createElement("button");
+  retry.type="button";
+  retry.className="btn";
+  retry.textContent="إعادة تحميل الموقع";
+  retry.addEventListener("click",function(){window.location.reload();});
+  panel.append(title,detail,retry);
+  grid.append(panel);
+ }
+ window.addEventListener("unlocly:catalog-ready",function(){done=true;});
+ window.addEventListener("unlocly:catalog-failed",function(){done=true;});
+ window.__unloclyCatalogFail=showFailure;
+ setTimeout(showFailure,15000);
+})();
+</script>
+<script type="module" src="./app.js" onerror="window.__unloclyCatalogFail && window.__unloclyCatalogFail()"></script></script>
 </body>
 </html>

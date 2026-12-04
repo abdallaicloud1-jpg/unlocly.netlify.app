@@ -241,6 +241,56 @@ function renderCatalogCategories(){
  });
  if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
 }
+const RENTAL_TOOL_CATEGORIES = [
+ {name:"UnlockTool",icon:"🔓",services:[
+  ["UnlockTool | إيجار 6 ساعات (4 Source)",51.33],
+  ["UnlockTool | إيجار 6 ساعات (4 Source) (24x7)",51.92],
+  ["UnlockTool | إيجار 6 ساعات (1 Source)",48.38],
+  ["UnlockTool | إيجار 6 ساعات | Api 2 (4 Source)",54.28],
+  ["UnlockTool | إيجار حساب 6 ساعات (3 Source)",45.43],
+  ["UnlockTool | إيجار حساب 6 ساعات (2 Source)",70.80],
+  ["UnlockTool | إيجار 12 ساعة (1 Source)",96.17],
+  ["UnlockTool | إيجار حساب 12 ساعة (3 Source)",76.11],
+  ["UnlockTool | إيجار حساب 24 ساعة (3 Source)",92.04]
+ ]},
+ {name:"DFT PRO Tool",icon:"🧰",services:[
+  ["DFT PRO Tool | حساب 40 ساعة (2 Source)",162.25],
+  ["DFT PRO Tool | حساب 40 ساعة (1 Source)",118.00],
+  ["Dft Pro Tool Rent 48 Hour",129.80],
+  ["Dft Pro Tool Rent [48 Hours]",122.13],
+  ["Dft Pro Tool Rent 48 Hour [Emergency]",128.62]
+ ]},
+ {name:"TSM-Tool-PRO",icon:"🧰",services:[
+  ["Tsm tool [12H]",92.63],
+  ["Tsm tool [24H]",124.49],
+  ["TSM-Tools Rent [5 hours] | Source #2",76.70],
+  ["Tsm tool [6H]",66.67],
+  ["TSM Tool Pro/TSM Pro Edition Rent (5 Hours) - [instant-Auto API 24x7]",61.95],
+  ["TSM-Tools Rent [Time: 6 Hours] | Source #2",73.75],
+  ["TSM-Tools Rent [5 hours] V1",64.31],
+  ["TSM TOOL RENT 5 Hour V2 (Emergency)",64.90],
+  ["TSM Tool | حساب 5 ساعات (1 Source)",70.80],
+  ["TSM Tools | حساب 5 ساعات (2 Source)",88.50]
+ ]},
+ {name:"TFM Tool",icon:"🧰",services:[
+  ["TFM Tool | حساب 6 ساعات (2 Source)",103.25],
+  ["TFM Tool | إيجار 5 ساعات (1 Source)",59.00],
+  ["TFM Tool | إيجار 6 ساعات (4 Source)",62.54]
+ ]},
+ {name:"EFT PRO",icon:"🧰",services:[
+  ["EFT_Pro Digital Tool Login | (6 Hours) #1",79.06],
+  ["EFT_Pro Digital Tool Login | (12 Hours) #2",96.76],
+  ["إعادة فتح البوكس والدونجل للطلبات الخاصة بـ EFT فقط (1 Source)",0.00],
+  ["EFT_Pro Digital Tool Login | (24 Hours) #3",113.87],
+  ["EFT PRO | إيجار حساب 60 دقيقة (1 Source)",123.90],
+  ["EFT PRO | إيجار دونجل 30 دقيقة (3 Source)",85.55]
+ ]},
+ {name:"SK Unlocker",icon:"🧰",services:[
+  ["SK Unlocker PRO+Tablet | إيجار حساب 12 ساعة (3 Source)",86.73],
+  ["SK Unlocker PRO+Tablet | إيجار حساب 24 ساعة (3 Source)",107.38],
+  ["SK Unlocker PRO+Tablet | إيجار حساب 6 ساعات (3 Source)",65.49]
+ ]}
+];
 const RENTAL_TOOL_NAMES = [
  "UnlockTool","DFT PRO Tool","Octoplus","TSM-Tool-PRO","TFM Tool","CM2 Dongle",
  "AMT Android Multi Tool","AndroidWinTool (AWT)","CP-Tools","MDM FIX Tool",
@@ -249,19 +299,39 @@ const RENTAL_TOOL_NAMES = [
  "Griffin-Unlocker","AnonySHU Tool","Z3X -- SamS Tool","TR-TOOLS",
  "RENT TOOLS","TMT Pro","RENT TOOLS 2"
 ];
+let selectedRentalTool=null;
 function renderRentalTools(category){
  const grid=$("servicesGrid");grid.replaceChildren();
  $("catalogStepTitle").textContent="أدوات للإيجار";
- $("catalogStepHint").textContent="اختر الأداة لاحقًا لعرض تفاصيلها وشروط الإيجار";
+ $("catalogStepHint").textContent="اختر الأداة لعرض الخدمات المتاحة وأسعار الإيجار";
  $("catalogBackBtn").hidden=false;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار";
- RENTAL_TOOL_NAMES.forEach((name,index)=>{
-  const card=document.createElement("article");card.className="catalog-service-card rental-tool-card";
-  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
+ RENTAL_TOOL_NAMES.forEach(name=>{
+  const data=RENTAL_TOOL_CATEGORIES.find(item=>item.name===name);
+  const card=document.createElement("button");card.type="button";card.className="catalog-service-card rental-tool-card rental-tool-button";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=data?.icon||"🧰";
   const title=document.createElement("h3");title.textContent=name;
-  const note=document.createElement("div");note.className="note";note.textContent="تفاصيل الأداة وشروط الإيجار ستُضاف لاحقًا";
-  const status=document.createElement("span");status.className="badge";status.textContent="التفاصيل قيد الإضافة";
-  card.append(icon,title,note,status);grid.append(card);
+  const note=document.createElement("div");note.className="note";note.textContent=data?data.services.length+" خدمات متاحة":"الخدمات والتفاصيل ستُضاف لاحقًا";
+  card.append(icon,title,note);
+  if(data) card.addEventListener("click",()=>renderRentalServices(data));
+  else card.disabled=true;
+  grid.append(card);
+ });
+}
+function renderRentalServices(tool){
+ selectedRentalTool=tool;
+ const grid=$("servicesGrid");grid.replaceChildren();
+ $("catalogStepTitle").textContent=tool.name;
+ $("catalogStepHint").textContent="الخدمات والأسعار كما وردت في الصور المرسلة";
+ $("catalogBackBtn").hidden=false;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار <span>›</span> "+tool.name;
+ tool.services.forEach(([name,price])=>{
+  const card=document.createElement("article");card.className="catalog-service-card rental-service-card";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=tool.icon;
+  const title=document.createElement("h3");title.textContent=name;
+  const amount=document.createElement("div");amount.className="price";amount.textContent=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
+  const note=document.createElement("div");note.className="note";note.textContent="تفاصيل الخدمة وطريقة الطلب ستُضاف في الخطوة التالية";
+  card.append(icon,title,amount,note);grid.append(card);
  });
 }
 function renderCatalogServices(category){
@@ -293,7 +363,10 @@ function renderCatalogServices(category){
   card.append(icon,title,price,note,button);grid.append(card);
  });
 }
-$("catalogBackBtn")?.addEventListener("click",()=>{catalogSelectedCategory=null;renderCatalogCategories();});
+$("catalogBackBtn")?.addEventListener("click",()=>{
+ if(selectedRentalTool){selectedRentalTool=null;const category=catalogCategories.find(c=>c.slug==="tools-rental");if(category){renderRentalTools(category);return;}}
+ catalogSelectedCategory=null;renderCatalogCategories();
+});
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");
  const [serviceResult,categoryResult]=await Promise.all([

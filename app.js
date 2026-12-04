@@ -407,6 +407,24 @@ function renderCatalogServices(category){
  $("catalogStepHint").textContent="اختر الخدمة لعرض التفاصيل وإرسال طلبك";
  $("catalogBackBtn").hidden=false;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
+ const children=catalogCategories.filter(c=>c.parent_id===category.id);
+ if(children.length){
+  children.forEach(child=>{
+   const tile=document.createElement("button");tile.type="button";tile.className="category-tile";
+   const icon=document.createElement("span");icon.className="tile-icon";icon.textContent="✓";
+   const title=document.createElement("h3");title.textContent=child.name_ar;
+   const desc=document.createElement("p");desc.textContent=child.description_ar||"خدمات الفحص والتشخيص";
+   const bottom=document.createElement("div");bottom.className="tile-bottom";
+   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=categoryServices(child).length+" خدمة";
+   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
+   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
+   tile.addEventListener("click",()=>renderCatalogServices(child));grid.append(tile);
+  });
+  $("catalogStepTitle").textContent=(titles[brand]||category.name_ar)+" · الأقسام";
+  $("catalogStepHint").textContent="اختر نوع الفحص لعرض الخدمات المتاحة";
+  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
+  return;
+ }
  const list=categoryServices(category);
  if(!list.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
  list.forEach(service=>{
@@ -440,7 +458,7 @@ async function loadServices(){
   const [serviceResult,categoryResult]=await Promise.race([
    Promise.all([
     supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
-    supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
+    supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
    ]),timeout
   ]);
   if(serviceResult.error)throw serviceResult.error;

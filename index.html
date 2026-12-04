@@ -826,18 +826,18 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
     </ul>
     <div class="top-actions">
       <button class="btn btn-ghost" id="authOpenBtn" type="button">دخول / حساب جديد</button>
-      <button class="icon-btn" id="themeToggle" title="تغيير الثيم" type="button">🌙</button>
+      <button class="icon-btn" id="themeToggle" title="تغيير الثيم" aria-label="تغيير الوضع اللوني" type="button">🌙</button>
       <a href="#submit" class="btn">استكشف الخدمات</a>
     </div>
   </div>
 </header>
 
-<div class="search-row"><div class="wrap"><div class="search-box">🔍 <input type="text" placeholder="ابحث عن خدمة تشخيص أو صيانة..."></div></div></div>
+<div class="search-row"><div class="wrap"><div class="search-box" role="search">🔍 <input type="search" aria-label="البحث عن خدمة" placeholder="ابحث عن خدمة تشخيص أو صيانة..."></div></div></div>
 
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-badges"><span class="badge">✦ APPLE FIRST · MULTI-BRAND PLATFORM</span><span class="badge">دعم فني موثوق على مدار الساعة</span></div>
+      <div class="hero-badges"><span class="badge">✦ APPLE FIRST · MULTI-BRAND PLATFORM</span><span class="badge">دعم فني عبر طلبات منظمة ومتابعة من حسابك</span></div>
       <h1>منصة <span>Unlocly</span> لخدمات الهواتف الذكية</h1>
       <p>منصة متخصصة تبدأ بخدمات Apple وتتوسع إلى Xiaomi وSamsung وHONOR، مع التشخيص والدعم الفني عن بُعد وتأجير أدوات الفنيين. تجربة منظمة، تفاصيل واضحة، ومتابعة لكل طلب من حسابك.</p>
       <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span><span class="badge">🧰 أدوات للإيجار</span></div>
@@ -1115,7 +1115,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
         <div class="order-card-body">
           <div class="order-step highlight">
             <div class="order-step-title"><span class="order-step-number">1</span> أدخل بيانات الجهاز</div>
-            <div class="order-field"><label for="orderBrand">نوع الجهاز</label><select id="orderBrand"><option>iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Samsung</option><option>Xiaomi</option><option>HONOR</option></select></div>
+            <div class="order-field"><label for="orderBrand">نوع الجهاز</label><select id="orderBrand" required><option value="">اختر نوع الجهاز</option><option value="iPhone">iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Samsung</option><option>Xiaomi</option><option>HONOR</option></select></div>
             <div class="order-field"><label for="orderModel">الموديل</label><input id="orderModel" placeholder="مثال: iPhone 13 Pro" maxlength="100"></div>
             <div class="order-field"><label for="orderIdentifier">آخر 4 أرقام من IMEI / Serial (اختياري)</label><input id="orderIdentifier" inputmode="numeric" maxlength="4" placeholder="آخر أربعة أرقام فقط"></div>
             <div class="order-field"><label for="orderNotes">ملاحظات إضافية</label><textarea id="orderNotes" rows="2" maxlength="1200" placeholder="اكتب تفاصيل تساعد فريق الدعم في مراجعة طلبك"></textarea></div>

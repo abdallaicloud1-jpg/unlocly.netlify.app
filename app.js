@@ -362,7 +362,7 @@ function openRentalRequest(tool,serviceName,price){
  $("rentalConfirmAmount").textContent=rentalFormatPrice(price);
  const sixHours=/6 ساعات/i.test(serviceName);
  $("rentalServiceDuration").textContent=sixHours?"مدة الإيجار: 6 ساعات":"مدة الإيجار موضحة في اسم الخدمة";
- $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\\d+\\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
+ $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\d+\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
  $("rentalServiceDescription").textContent=tool.name==="UnlockTool"?"خدمة إيجار وصول مؤقت إلى خدمة UnlockTool حسب الباقة المختارة. راجع مدة الإيجار وعدد المصادر الموضحين في اسم الخدمة.":"خدمة إيجار مؤقتة حسب الباقة والمدة الموضحتين في اسم الخدمة.";
  $("rentalPaymentMethod").value="";
  $("rentalPayerPhone").value="";

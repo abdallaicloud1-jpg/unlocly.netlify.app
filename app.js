@@ -297,7 +297,6 @@ function renderRentalServices(tool){
  });
 }
 let selectedRentalRequest=null;
-let selectedRentalRequest=null;
 let rentalRequestStep=1;
 function rentalFormatPrice(price){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";}
 function setRentalStep(step){

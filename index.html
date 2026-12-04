@@ -259,6 +259,41 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr;text-align:center}.hero h1{margin-inline:auto}.hero p{margin-inline:auto}.hero-badges,.hero-actions{justify-content:center}.hero .device-art{max-width:190px}.dashboard{grid-template-columns:1fr}.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.wrap{padding-inline:15px}.topbar-inner{padding:10px 14px;gap:8px}.brand-text small{font-size:.5rem}.top-actions .btn{padding:8px 12px}.hero{padding:32px 0}.hero h1{font-size:1.85rem}.services-grid{grid-template-columns:1fr}.svc-card{display:grid;grid-template-columns:48px 1fr;align-items:center}.svc-card .emoji{grid-row:span 2}.svc-card .price,.svc-card .note,.svc-card .btn{grid-column:2}.svc-card .btn{width:100%}.submit-box{padding:20px}.section{padding-top:26px}}
 
+
+/* Service order experience */
+.order-backdrop{position:fixed;inset:0;z-index:1200;background:#11102c66;backdrop-filter:blur(8px);display:none;overflow:auto;padding:28px 16px}
+.order-backdrop.open{display:grid;place-items:center}
+.order-layout{width:min(1020px,100%);display:grid;grid-template-columns:1fr 1.08fr;gap:12px;direction:rtl;margin:auto}
+.order-main,.order-side{display:flex;flex-direction:column;gap:12px}
+.order-card{background:#fff;border:1px solid #e4ddff;border-radius:18px;box-shadow:0 12px 35px #30209a12;overflow:hidden;color:#15234a}
+.order-card-head{padding:12px 18px;background:linear-gradient(100deg,#3527ca,#8964ed);color:#fff;font-weight:900}
+.order-card-body{padding:16px}
+.order-service-head{text-align:center;padding:18px 16px 14px;border-top:8px solid #5d43dd}
+.order-service-icon{width:54px;height:54px;border-radius:50%;background:#f0edff;display:grid;place-items:center;margin:-35px auto 8px;border:3px solid #fff;font-size:25px}
+.order-service-head h2{font-size:1.15rem;margin:6px 0;color:#14254e}
+.order-time{display:inline-flex;border-radius:99px;background:#efedff;color:#4b35d1;padding:4px 10px;font-size:.72rem;font-weight:800}
+.order-total{margin-top:10px;background:#f0efff;border:1px solid #ddd7ff;border-radius:13px;padding:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.order-total strong{font-size:1.2rem;color:#3927d2}
+.order-step{border:1px solid #e2dcff;border-radius:16px;padding:14px;background:#fff}
+.order-step.highlight{border:2px solid #efb64a}
+.order-step-title{font-weight:900;color:#3927d2;margin-bottom:10px;display:flex;gap:9px;align-items:center}
+.order-step-number{width:23px;height:23px;border-radius:50%;background:#3927d2;color:#fff;display:grid;place-items:center;font-size:.75rem}
+.order-field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.order-field label{font-weight:800;font-size:.85rem}
+.order-field input,.order-field select,.order-field textarea{width:100%;border:1px solid #d8dff2;background:#f8f9fc;border-radius:12px;padding:12px;font:inherit;color:#17254a;outline:none}
+.order-field input:focus,.order-field select:focus,.order-field textarea:focus{border-color:#6953e5;box-shadow:0 0 0 3px #6953e51c}
+.order-notes{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:.82rem;color:#50617d}
+.order-notes li:before{content:"✓";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#16a35a;color:white;margin-left:7px;font-weight:900}
+.order-info-tile{background:#fff;border:1px solid #eee9ff;border-radius:15px;padding:16px;text-align:center;color:#15234a}
+.order-info-tile b{display:block;margin:5px 0}
+.order-info-tile span{font-size:.8rem;color:#71809a}
+.order-pay-note{border:1px dashed #bfb4ff;background:#f7f5ff;color:#4532c5;border-radius:12px;padding:10px;font-size:.78rem;margin-top:10px}
+.order-actions{display:flex;gap:10px;margin-top:12px}
+.order-actions .btn{flex:1}
+.order-close{position:fixed;top:14px;left:16px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#3425c9;font-size:23px;cursor:pointer;z-index:2}
+.order-error{color:#b42318;font-size:.82rem;min-height:20px}
+@media(max-width:760px){.order-backdrop{padding:60px 12px 18px}.order-layout{grid-template-columns:1fr}.order-main{order:0}.order-side{order:1}.order-card-body{padding:13px}.order-actions{flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -442,6 +477,55 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
       </section>
       <section class="admin-panel" id="admin-customers"><div class="admin-card"><h3>العملاء</h3><div id="adminCustomers" class="admin-table-wrap">تحميل العملاء...</div></div></section>
     </main>
+  </div>
+</div>
+
+
+<div class="order-backdrop" id="serviceOrderBackdrop" aria-hidden="true">
+  <button class="order-close" id="serviceOrderClose" type="button" aria-label="إغلاق">×</button>
+  <div class="order-layout" role="dialog" aria-modal="true" aria-labelledby="serviceOrderTitle">
+    <div class="order-main">
+      <section class="order-card">
+        <div class="order-service-head">
+          <div class="order-service-icon" id="orderServiceIcon">🔎</div>
+          <h2 id="serviceOrderTitle">اسم الخدمة</h2>
+          <span class="order-time" id="orderServiceTime">المدة حسب الخدمة</span>
+          <div class="order-total"><span>السعر التقديري</span><strong id="orderServicePrice">يحدد بعد المراجعة</strong></div>
+        </div>
+      </section>
+      <section class="order-card">
+        <div class="order-card-body">
+          <div class="order-step highlight">
+            <div class="order-step-title"><span class="order-step-number">1</span> أدخل بيانات الجهاز</div>
+            <div class="order-field"><label for="orderBrand">نوع الجهاز</label><select id="orderBrand"><option>iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Samsung</option><option>Xiaomi</option><option>HONOR</option></select></div>
+            <div class="order-field"><label for="orderModel">الموديل</label><input id="orderModel" placeholder="مثال: iPhone 13 Pro" maxlength="100"></div>
+            <div class="order-field"><label for="orderIdentifier">آخر 4 أرقام من IMEI / Serial (اختياري)</label><input id="orderIdentifier" inputmode="numeric" maxlength="4" placeholder="آخر أربعة أرقام فقط"></div>
+            <div class="order-field"><label for="orderNotes">ملاحظات إضافية</label><textarea id="orderNotes" rows="2" maxlength="1200" placeholder="اكتب تفاصيل تساعد فريق الدعم في مراجعة طلبك"></textarea></div>
+          </div>
+          <div class="order-step" style="margin-top:12px">
+            <div class="order-step-title"><span class="order-step-number">2</span> بيانات التواصل</div>
+            <div class="order-field"><label for="orderCustomerName">الاسم</label><input id="orderCustomerName" maxlength="80" placeholder="الاسم بالكامل"></div>
+            <div class="order-field"><label for="orderCustomerPhone">رقم التواصل</label><input id="orderCustomerPhone" type="tel" maxlength="24" placeholder="رقم الهاتف أو واتساب"></div>
+            <label class="check-row"><input type="checkbox" id="orderOwnerConfirm"> أؤكد أنني مالك الجهاز أو مفوض من مالكه، وأوافق على التحقق من الملكية عند الحاجة.</label>
+          </div>
+          <div class="order-error" id="orderError" role="alert"></div>
+          <div class="order-actions"><button class="btn" id="orderContinueBtn" type="button">متابعة وإرسال الطلب</button><button class="btn btn-ghost" id="orderCancelBtn" type="button">رجوع</button></div>
+        </div>
+      </section>
+    </div>
+    <aside class="order-side">
+      <section class="order-card">
+        <div class="order-card-head">ملاحظات مهمة قبل الشراء</div>
+        <div class="order-card-body"><ul class="order-notes"><li>تأكد من صحة البيانات قبل إرسال الطلب.</li><li>تتم مراجعة تفاصيل الخدمة قبل اعتماد التنفيذ.</li><li>لن يبدأ أي عمل مدفوع قبل توضيح التكلفة النهائية وموافقتك.</li></ul></div>
+      </section>
+      <section class="order-card">
+        <div class="order-card-head">الدفع الآمن</div>
+        <div class="order-card-body"><ul class="order-notes"><li>بيانات حسابك وطلباتك محفوظة داخل حسابك.</li><li>يتم توضيح وسيلة الدفع المتاحة قبل التأكيد.</li><li>يمكنك متابعة حالة الطلب من سجل الطلبات.</li></ul><div class="order-pay-note">سيتم عرض وسائل الدفع المتاحة بعد مراجعة الطلب. لا يتم تحصيل أي مبلغ من هذه الشاشة.</div></div>
+      </section>
+      <div class="order-info-tile">⚡<b>التنفيذ</b><span id="orderSideTime">حسب الخدمة وبعد المراجعة</span></div>
+      <div class="order-info-tile">🎧<b>الدعم الفني</b><span>متابعة من خلال حسابك</span></div>
+      <div class="order-info-tile">👤<b>نوع الحساب</b><span>حساب عميل Unlocly</span></div>
+    </aside>
   </div>
 </div>
 

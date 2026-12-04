@@ -185,6 +185,7 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
 
 let catalogCategories=[];
 let catalogSelectedCategory=null;
+let catalogAppleView=0;
 let catalogServices=[];
 function brandForCategory(category){
  const slug=(category.slug||"").toLowerCase();
@@ -236,7 +237,7 @@ function renderCatalogCategories(){
   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=count+" خدمة";
   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
-  tile.addEventListener("click",()=>{if(brand==="rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else renderCatalogServices(category);});
+  tile.addEventListener("click",()=>{if(brand==="rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else if(brand==="apple"){catalogAppleView=1;renderCatalogServices(category);}else renderCatalogServices(category);});
   grid.append(tile);
  });
  if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
@@ -337,7 +338,6 @@ function renderRentalServices(tool){
  });
 }
 let selectedRentalRequest=null;
-let selectedRentalRequest=null;
 let rentalRequestStep=1;
 function rentalFormatPrice(price){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";}
 function setRentalStep(step){
@@ -401,6 +401,22 @@ function renderCatalogServices(category){
  catalogSelectedCategory=category;
  if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
  const grid=$("servicesGrid");grid.replaceChildren();
+ if(brandForCategory(category)==="apple" && catalogAppleView===1){
+  $("catalogStepTitle").textContent="خدمات Apple";
+  $("catalogStepHint").textContent="اختر نوع الخدمة لعرض الخدمات المتخصصة";
+  $("catalogBackBtn").hidden=false;
+  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> خدمات Apple";
+  const tile=document.createElement("button");tile.type="button";tile.className="category-tile";
+  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent="🔎";
+  const title=document.createElement("h3");title.textContent="Check";
+  const desc=document.createElement("p");desc.textContent="فحوصات الحالة والضمان والشبكة ومعلومات الجهاز لأجهزة Apple";
+  const bottom=document.createElement("div");bottom.className="tile-bottom";
+  const qty=document.createElement("span");qty.className="tile-count";qty.textContent=categoryServices(category).length+" خدمة فحص";
+  const go=document.createElement("span");go.textContent="استعرض خدمات Check ←";
+  bottom.append(qty,go);tile.append(icon,title,desc,bottom);
+  tile.addEventListener("click",()=>{catalogAppleView=2;renderCatalogServices(category);});
+  grid.append(tile);return;
+ }
  const brand=brandForCategory(category);
  const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار",activation:"تفعيلات البرامج",boxes:"بوكسات السوفت وير",credit:"شحن الكريديت"};
  $("catalogStepTitle").textContent=titles[brand]||category.name_ar;
@@ -429,7 +445,9 @@ function renderCatalogServices(category){
 $("catalogBackBtn")?.addEventListener("click",()=>{
  if(selectedRentalTool){selectedRentalTool=null;const category=catalogCategories.find(c=>c.slug==="tools-rental");if(category){renderRentalTools(category);return;}}
  if(document.body.classList.contains("rental-explorer-open")){document.body.classList.remove("rental-explorer-open");catalogSelectedCategory=null;renderCatalogCategories();return;}
- catalogSelectedCategory=null;renderCatalogCategories();
+ if(catalogSelectedCategory && brandForCategory(catalogSelectedCategory)==="apple" && catalogAppleView===2){catalogAppleView=1;renderCatalogServices(catalogSelectedCategory);return;}
+ if(catalogSelectedCategory && brandForCategory(catalogSelectedCategory)==="apple" && catalogAppleView===1){catalogAppleView=0;catalogSelectedCategory=null;renderCatalogCategories();return;}
+ catalogAppleView=0;catalogSelectedCategory=null;renderCatalogCategories();
 });
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");

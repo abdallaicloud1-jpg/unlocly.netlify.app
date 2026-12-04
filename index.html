@@ -923,7 +923,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
 </section>
 
 
-<section class="section wrap learning-hub" id="learning">
+<section class="section wrap learning-hub" id="learning" hidden>
   <div class="learning-head">
     <div><span class="catalog-kicker">UNLOCLY ACADEMY</span><h2>أكاديمية Unlocly</h2><p>شروحات وأدلة عملية خاصة بمنصتنا، تساعدك من أول اختيار الخدمة حتى متابعة الطلب.</p></div>
     <div class="learning-count"><b>13</b><span>دليلًا تعليميًا</span></div>
@@ -954,7 +954,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
       <a href="#submit" class="btn" style="width:100%;text-align:center;display:block">تواصل الآن</a>
     </div>
     <div class="widget"><h4>متابعة الطلبات</h4><p style="font-size:.8rem;color:var(--text-dim);margin:0">سجّل دخولك لمشاهدة طلباتك وحالتها من لوحة حسابك.</p><button class="btn" id="accountOrdersBtn" type="button">طلباتي</button></div>
-    <div class="widget" id="forum">
+    <div class="widget" id="forum" hidden>
       <h4>منتدى Unlocly</h4>
       <div class="forum-item">مساحة مجتمع الفنيين<span>سيتم تفعيل النقاشات بعد تجهيز نظام العضويات</span></div>
     </div>
@@ -989,7 +989,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
   <div class="trust-banner"><h2>شفافية من أول خطوة</h2><p>لا يبدأ أي عمل مدفوع قبل توضيح التكلفة ونطاق الخدمة وموافقتك.</p></div>
 </section>
 
-<section class="section wrap" id="reviews"><div class="trust-banner"><h2>آراء العملاء</h2><p>سيتم عرض التقييمات الحقيقية بعد تفعيل نظام التقييمات وربطها بالطلبات المكتملة.</p></div></section>
+<section class="section wrap" id="reviews" hidden><div class="trust-banner"><h2>آراء العملاء</h2><p>سيتم عرض التقييمات الحقيقية بعد تفعيل نظام التقييمات وربطها بالطلبات المكتملة.</p></div></section>
 
 <section class="section wrap" id="technicians">
   <div class="tech-section">
@@ -1008,7 +1008,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
   <div class="wrap foot-row">
     <div class="foot-social"><span>📸</span><span>📘</span><span>✈️</span></div><div><b>Abdalla Ayman</b><br><small>Founder · Unlocly</small></div>
     <div>تواصل معنا عبر نموذج الطلب داخل الموقع</div>
-    <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a> · <a href="#owner">إدارة النظام</a></div>
+    <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a></div>
   </div>
 </footer>
 <nav class="mobile-bottom-nav" aria-label="التنقل الرئيسي">
@@ -1292,6 +1292,6 @@ initCarousel('promoCarousel');
  setTimeout(showFailure,15000);
 })();
 </script>
-<script type="module" src="./app.js" onerror="window.__unloclyCatalogFail && window.__unloclyCatalogFail()"></script></script>
+<script type="module" src="./app.js" onerror="window.__unloclyCatalogFail && window.__unloclyCatalogFail()"></script>
 </body>
 </html>

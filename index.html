@@ -294,6 +294,18 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 .order-error{color:#b42318;font-size:.82rem;min-height:20px}
 @media(max-width:760px){.order-backdrop{padding:60px 12px 18px}.order-layout{grid-template-columns:1fr}.order-main{order:0}.order-side{order:1}.order-card-body{padding:13px}.order-actions{flex-direction:column}}
 
+
+.order-payment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-payment-option{display:flex;gap:9px;align-items:flex-start;border:1px solid #dce2f3;border-radius:12px;padding:11px;background:#fff;cursor:pointer;min-width:0}
+.order-payment-option:has(input:checked){border-color:#5c45df;background:#f5f3ff;box-shadow:0 0 0 2px #5c45df18}
+.order-payment-option input{margin-top:4px;accent-color:#4d37d6}
+.order-payment-option b{display:block;font-size:.83rem;color:#182653}
+.order-payment-option small{display:block;color:#6b7892;font-size:.72rem;margin-top:3px;line-height:1.5}
+.order-payment-detail{margin-top:9px;padding:10px;border-radius:11px;background:#f6f5ff;color:#4534b9;font-size:.8rem;white-space:pre-wrap}
+.order-wallet-balance{font-weight:900;color:#118451}
+.order-payment-empty{padding:12px;border:1px dashed #c9c0ef;border-radius:12px;color:#6b6685;font-size:.82rem}
+@media(max-width:520px){.order-payment-list{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -508,6 +520,15 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
             <div class="order-field"><label for="orderCustomerPhone">رقم التواصل</label><input id="orderCustomerPhone" type="tel" maxlength="24" placeholder="رقم الهاتف أو واتساب"></div>
             <label class="check-row"><input type="checkbox" id="orderOwnerConfirm"> أؤكد أنني مالك الجهاز أو مفوض من مالكه، وأوافق على التحقق من الملكية عند الحاجة.</label>
           </div>
+
+          <div class="order-step" style="margin-top:12px">
+            <div class="order-step-title"><span class="order-step-number">3</span> اختر وسيلة الدفع</div>
+            <p style="font-size:.78rem;color:#71809a;margin:0 0 10px">تظهر هنا وسائل الدفع المفعّلة من إعدادات Unlocly، مع رصيد محفظتك.</p>
+            <div id="orderPaymentOptions" class="order-payment-list"><div class="order-payment-empty">جاري تحميل وسائل الدفع والمحفظة...</div></div>
+            <div id="orderPaymentDetail" class="order-payment-detail" hidden></div>
+            <div class="order-payment-empty" style="margin-top:9px">اختيار المحفظة لا يخصم الرصيد الآن. يتم اعتماد السعر أولًا ثم تأكيد الخصم بشكل منفصل.</div>
+          </div>
+
           <div class="order-error" id="orderError" role="alert"></div>
           <div class="order-actions"><button class="btn" id="orderContinueBtn" type="button">متابعة وإرسال الطلب</button><button class="btn btn-ghost" id="orderCancelBtn" type="button">رجوع</button></div>
         </div>

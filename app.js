@@ -52,6 +52,10 @@ backdrop?.addEventListener("click", (event) => { if (event.target === backdrop) 
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && backdrop.classList.contains("open")) closeAuth(); });
 authTabs.forEach((tab) => tab.addEventListener("click", () => setAuthMode(tab.dataset.mode)));
 $("accountOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
+$("homeOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
+$("homeWalletBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
+$("mobileOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
+$("mobileAccountBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
 
 function statusLabel(status) {
   return ({
@@ -279,6 +283,8 @@ async function showAccount() {
   $("authTitle").textContent = "حسابي";
   $("accountName").textContent = currentUser.user_metadata?.display_name || "حساب العميل";
   $("accountEmail").textContent = currentUser.email || "";
+  const homeAccount=$("homeAccount"); if(homeAccount) homeAccount.hidden=false;
+  const homeName=$("homeAccountName"); if(homeName) homeName.textContent=currentUser.user_metadata?.display_name || currentUser.email?.split("@")[0] || "عميل Unlocly";
   const orders = $("myOrders");
   orders.textContent = "جاري تحميل طلباتك...";
   const { data, error } = await supabase
@@ -317,6 +323,7 @@ $("signOutBtn")?.addEventListener("click", async () => {
 function updateAuthButton() {
   const button = $("authOpenBtn");
   if (button) button.textContent = currentUser ? "حسابي" : "دخول / حساب جديد";
+  const homeAccount=$("homeAccount"); if(homeAccount) homeAccount.hidden=!currentUser;
 }
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;

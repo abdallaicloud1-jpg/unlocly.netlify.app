@@ -808,6 +808,113 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
 @media(max-width:360px){.check-services-grid{grid-template-columns:1fr}.check-service-card h3{font-size:.9rem}}
 
 
+
+/* Unlocly x KRYVON-inspired mobile service experience */
+:root{
+ --bg:#f3f8f7;--panel:rgba(255,255,255,.88);--panel-2:#e8f3ef;--border:#d5e6df;
+ --text:#101d19;--text-dim:#60736b;--header:#032b20;--header-2:#075638;
+ --gold:#e7bf47;--btn-text:#fff;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0%,#d8f5e8 0,transparent 42%),linear-gradient(180deg,#f4fbf8,#edf3f5 58%,#f7faf9);font-family:'Cairo',system-ui,sans-serif}
+.topbar{background:linear-gradient(110deg,#001b17,#034a32 60%,#001b17);box-shadow:0 8px 30px #002a1d35;border-bottom:1px solid #28e58b55}
+.topbar-inner{max-width:1240px;min-height:76px}
+.brand-mark{background:radial-gradient(circle,#fff 25%,#bfffe0 60%,#00b85a 100%);color:#03452b;border:2px solid #40ed9a;box-shadow:0 0 18px #00e87988;font-size:1.35rem}
+.brand-text b{font-size:1.15rem;letter-spacing:.2px;color:#fff}
+.brand-text small{color:#b6f6d6;letter-spacing:.7px}
+.top-actions .btn:not(.btn-ghost),.btn{background:linear-gradient(135deg,#00a94f,#00652f);border:1px solid #8affbd;color:#fff;border-radius:999px;box-shadow:0 5px 16px #008d4a33;font-weight:900}
+.btn-ghost{background:#fff;color:#073e29;border:1px solid #c8ded4;border-radius:999px}
+.icon-btn{border:1px solid #55d995;background:#063b2b}
+.search-row{background:transparent;border:0;padding:17px 0 4px}
+.search-box{max-width:760px;margin:auto;background:rgba(255,255,255,.88);border:1px solid #d5e7df;border-radius:999px;padding:12px 20px;box-shadow:0 7px 24px #063b2915}
+.search-box input{font-weight:700}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:42px 0 34px;background:radial-gradient(ellipse at 72% 45%,#c5ffe0 0,#f4fffa 37%,transparent 68%)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#042c20 0%,#064d34 36%,#dff8eb 36.2%,#f8fffc 75%);opacity:.1}
+.hero:after{content:"";position:absolute;z-index:-1;width:440px;height:440px;border:1px solid #00b85b33;border-radius:50%;left:-180px;top:-210px;box-shadow:0 0 0 28px #00b85b0a,0 0 0 58px #00b85b08}
+.hero-grid{max-width:1240px;grid-template-columns:1fr;gap:10px}
+.hero-grid>div:last-child{display:none}
+.hero h1{font-size:clamp(2rem,4.2vw,3.5rem);font-weight:900;line-height:1.25;max-width:850px;color:#071b14}
+.hero h1 span{color:#078d43;text-shadow:0 5px 18px #00b65a25}
+.hero p{max-width:720px;color:#36564a;font-size:1.05rem;line-height:1.9;font-weight:700}
+.hero-badges .badge{background:#eafff2;border:1px solid #b8edce;color:#086236;font-weight:800}
+.hero-actions{margin-top:20px}
+.hero-actions .btn{padding:13px 26px;font-size:1rem}
+.premium-highlights{margin:0 auto 24px;max-width:1240px}
+.premium-highlights article{background:rgba(255,255,255,.84);border:1px solid #d4e6dd;border-radius:22px;box-shadow:0 10px 28px #0a3a2812;backdrop-filter:blur(16px)}
+.premium-highlights article>span{background:#e6fff0;border:1px solid #b5edca;color:#07883f;border-radius:16px}
+.premium-highlights b{color:#103b28}.premium-highlights small{color:#667b70}
+.home-account{border:1px solid #20d47b;border-radius:25px;background:radial-gradient(circle at 15% 50%,#0c7548,#03251b 70%);box-shadow:0 15px 36px #003b2833}
+.home-account-copy h2{color:#fff}.home-account-copy p{color:#c6f3d9}
+.home-quick-link{border:1px solid #50d99166;background:#ffffff12;color:#f4fff8;border-radius:17px}
+.home-account-details{margin-top:18px}
+.account-stat-grid article,.home-recent-orders,.widget,.policy,.tech-section,.trust-banner{background:rgba(255,255,255,.9);border:1px solid #d5e6df;border-radius:22px;box-shadow:0 8px 24px #123c2a0b}
+.campaign-zone{gap:18px}
+.campaign-main,.promo-card,.promo-slide{border-radius:24px;border:1px solid #21d87966;background:radial-gradient(ellipse at 50% 30%,#087c4c,#03251b 75%);box-shadow:0 14px 32px #002a1d2a}
+.campaign-main h2,.campaign-main p,.promo-card h3,.promo-card p{color:#f4fff8}
+.catalog-explorer{border-radius:28px;background:rgba(255,255,255,.72);border:1px solid #d7e9e0;box-shadow:0 12px 35px #0a3b2810;backdrop-filter:blur(14px)}
+.catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.category-tile{min-height:178px;align-items:center;text-align:center;border-radius:23px;padding:18px 13px;background:linear-gradient(145deg,#fff,#edf7f2);border:1px solid #d4e5dc;box-shadow:0 8px 22px #0c3c2912;color:#102f22}
+.category-tile:before{background:radial-gradient(circle,#00b65b1c,transparent 70%)}
+.category-tile .tile-icon{width:66px;height:66px;border-radius:19px;background:linear-gradient(145deg,#03291e,#087c47);border:2px solid #35e987;box-shadow:0 0 15px #00d86b66,inset 0 0 12px #aaffd755;color:#fff;font-size:1.9rem;margin-bottom:10px}
+.category-tile h3{font-size:1rem;margin:0 0 4px}
+.category-tile p{font-size:.76rem;line-height:1.5;margin:0;color:#60756a}
+.category-tile .tile-bottom{width:100%;margin-top:auto;color:#078445;font-size:.72rem;font-weight:900}
+.catalog-service-card{border-radius:22px;background:rgba(255,255,255,.94);border-color:#d7e7df;box-shadow:0 8px 24px #0b3a2912}
+.catalog-service-card h3{color:#102f22}
+.catalog-service-card .emoji{background:linear-gradient(145deg,#03291e,#087c47);border:1px solid #3ee98e;color:white;box-shadow:0 0 12px #00d86b55}
+.catalog-footnote{background:#e6f8ed;color:#245d3d;border-radius:17px}
+.row-head h2,.home-section-head h2{font-weight:900}
+.policy,.tech-section{padding:22px}
+footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #21d879}
+.mobile-bottom-nav{background:rgba(255,255,255,.94);border:1px solid #d4e6dd;border-radius:26px;box-shadow:0 5px 28px #062c1e22;backdrop-filter:blur(18px);padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))}
+.mobile-bottom-nav a,.mobile-bottom-nav button{border-radius:18px;color:#13271d}
+.mobile-bottom-nav a.active{background:linear-gradient(145deg,#d9ffe8,#b8f5d0);color:#00652f}
+.mobile-bottom-nav a.active small{color:#00652f}
+@media(max-width:850px){.catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.campaign-zone{grid-template-columns:1fr}}
+@media(max-width:620px){
+ body{padding-bottom:96px}
+ .topbar-inner{min-height:66px;padding:8px 13px;gap:9px}
+ .brand{gap:7px}.brand-mark{width:39px;height:39px}
+ .brand-text b{font-size:.98rem}.brand-text small{font-size:.44rem;letter-spacing:.25px}
+ .top-actions{margin-right:auto;gap:6px}.top-actions #authOpenBtn{padding:8px 12px;font-size:.75rem}
+ .hero{padding:28px 0 20px}
+ .hero-grid{display:block;text-align:center}
+ .hero h1{font-size:1.9rem;margin:12px auto;max-width:550px}
+ .hero p{font-size:.85rem;margin:0 auto 14px;line-height:1.85}
+ .hero-badges{justify-content:center;gap:5px}
+ .hero-badges .badge{font-size:.62rem;padding:5px 8px}
+ .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .hero-actions .btn{font-size:.8rem;padding:11px 8px}
+ .search-row{padding:10px 0 16px}
+ .search-box{padding:10px 15px}
+ .premium-highlights{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 13px 18px}
+ .premium-highlights article{padding:11px;gap:8px;border-radius:17px}
+ .premium-highlights article>span{width:34px;height:34px}
+ .home-account{margin:12px 13px;padding:17px;border-radius:20px;display:block}
+ .home-account-copy h2{font-size:1.12rem}
+ .home-account-actions{display:grid;grid-template-columns:repeat(3,1fr);margin-top:13px}
+ .home-quick-link{min-width:0;padding:9px 5px}
+ .home-account-details{margin:12px 13px}
+ .account-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .account-stat-grid article{padding:12px 5px;border-radius:16px}
+ .account-stat-grid article b{font-size:1rem}
+ .catalog-explorer{margin-inline:9px;padding:17px 10px;border-radius:22px}
+ .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .category-tile{min-height:154px;padding:13px 8px;border-radius:18px}
+ .category-tile .tile-icon{width:55px;height:55px;border-radius:16px;font-size:1.6rem}
+ .category-tile h3{font-size:.88rem}
+ .category-tile p{font-size:.68rem}
+ .category-tile .tile-bottom{font-size:.64rem}
+ .campaign-zone{margin:20px 13px 0;display:grid;grid-template-columns:1fr}
+ .campaign-main{min-height:210px;padding:20px;border-radius:20px}
+ .mobile-bottom-nav{display:flex;position:fixed;bottom:calc(7px + env(safe-area-inset-bottom,0px));left:8px;right:8px;z-index:50;justify-content:space-around;gap:2px}
+ .mobile-bottom-nav a,.mobile-bottom-nav button{flex:1;min-width:0;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .mobile-bottom-nav small{font-size:.66rem;font-weight:800}
+ .mobile-bottom-nav span{font-size:1.25rem}
+ .wrap{padding-inline:13px}
+}
+@media(min-width:1100px){.hero{padding-block:58px}.hero-grid{min-height:280px}.catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -815,7 +922,7 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
 <div id="view-site">
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>APPLE FIRST · MULTI-BRAND SERVICES</small></div></div>
+    <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>GSM SERVICE NETWORK · ENGINEERED FOR WHAT’S NEXT</small></div></div>
     <ul class="main-nav">
       <li><a href="#submit">الأقسام والخدمات</a></li>
       <li><a href="#services">الخدمات</a></li>
@@ -832,16 +939,14 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
   </div>
 </header>
 
-<div class="search-row"><div class="wrap"><div class="search-box" role="search">🔍 <input type="search" aria-label="البحث عن خدمة" placeholder="ابحث عن خدمة تشخيص أو صيانة..."></div></div></div>
-
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-badges"><span class="badge">✦ APPLE FIRST · MULTI-BRAND PLATFORM</span><span class="badge">دعم فني عبر طلبات منظمة ومتابعة من حسابك</span></div>
-      <h1>منصة <span>Unlocly</span> لخدمات الهواتف الذكية</h1>
-      <p>منصة متخصصة تبدأ بخدمات Apple وتتوسع إلى Xiaomi وSamsung وHONOR، مع التشخيص والدعم الفني عن بُعد وتأجير أدوات الفنيين. تجربة منظمة، تفاصيل واضحة، ومتابعة لكل طلب من حسابك.</p>
+      <div class="hero-badges"><span class="badge">UNLOCLY · GSM SERVICE NETWORK</span><span class="badge">منصة خدمات للفنيين والعملاء</span></div>
+      <h1>خدمات <span>GSM</span> الاحترافية للفنيين حول العالم</h1>
+      <p>افتح عالم خدمات الهواتف الذكية من مكان واحد: فحص وتشخيص، دعم فني، خدمات متعددة العلامات التجارية، وأدوات للفنيين. اطلب خدمتك وتابع كل تحديث من حسابك على Unlocly.</p>
       <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span><span class="badge">🧰 أدوات للإيجار</span></div>
-      <div class="hero-actions"><a href="#submit" class="btn">استكشف الأقسام</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
+      <div class="hero-actions"><a href="#submit" class="btn">⚡ اطلب خدمة الآن</a><a href="#policy" class="btn-ghost btn">لماذا Unlocly؟</a></div>
     </div>
     <div>
       <svg class="device-art" viewBox="0 0 220 180" aria-hidden="true">
@@ -856,6 +961,8 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
     </div>
   </div>
 </section>
+
+<div class="search-row"><div class="wrap"><div class="search-box" role="search">⌕ <input type="search" aria-label="البحث عن خدمة" placeholder="ابحث عن خدمة... (iPhone, Xiaomi, Check)"></div></div></div>
 
 <section class="wrap home-account" id="homeAccount" hidden>
   <div class="home-account-copy"><small>WELCOME BACK TO UNLOCLY</small><h2>مرحباً بك، <span id="homeAccountName">عميل Unlocly</span></h2><p>كل خدماتك وطلباتك ومحفظتك في مكان واحد.</p></div>

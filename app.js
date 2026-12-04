@@ -139,11 +139,12 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
     message("سجّل الدخول أولًا، ثم افتح الخدمة وأرسل الطلب.", "error");
     return;
   }
+  const brand = $("orderBrand").value;
   const model = $("orderModel").value.trim();
   const name = $("orderCustomerName").value.trim();
   const phone = $("orderCustomerPhone").value.trim();
   const last4 = $("orderIdentifier").value.trim();
-  if (!model || !name || !phone) {
+  if (!brand || !model || !name || !phone) {
     $("orderError").textContent = "أكمل الاسم ورقم التواصل وموديل الجهاز.";
     return;
   }

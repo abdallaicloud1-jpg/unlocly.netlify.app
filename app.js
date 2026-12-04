@@ -476,9 +476,25 @@ function renderCatalogServices(category){
  });
 }
 $("catalogBackBtn")?.addEventListener("click",()=>{
- if(selectedRentalTool){selectedRentalTool=null;const category=catalogCategories.find(c=>c.slug==="tools-rental");if(category){renderRentalTools(category);return;}}
- if(document.body.classList.contains("rental-explorer-open")){document.body.classList.remove("rental-explorer-open");catalogSelectedCategory=null;renderCatalogCategories();return;}
- catalogSelectedCategory=null;renderCatalogCategories();
+ // Rental navigation has three levels: categories -> tools -> rental services.
+ if(document.body.classList.contains("rental-explorer-open")){
+  if(selectedRentalTool){
+   selectedRentalTool=null;
+   const category=catalogCategories.find(c=>c.slug==="tools-rental");
+   if(category){renderRentalTools(category);return;}
+  }
+  document.body.classList.remove("rental-explorer-open");
+  catalogSelectedCategory=null;
+  renderCatalogCategories();
+  return;
+ }
+ // For nested catalog categories, go up exactly one level.
+ if(catalogSelectedCategory?.parent_id){
+  const parent=catalogCategories.find(c=>c.id===catalogSelectedCategory.parent_id);
+  if(parent){renderCatalogServices(parent);return;}
+ }
+ catalogSelectedCategory=null;
+ renderCatalogCategories();
 });
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");

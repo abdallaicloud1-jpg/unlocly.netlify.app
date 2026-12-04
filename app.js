@@ -15,6 +15,7 @@ let authMode = "login";
 let currentUser = null;
 let serviceCache = [];
 let selectedOrderService = null;
+let selectedOrderPayment = null;
 
 function message(text, type = "") {
   authMessage.textContent = text;
@@ -65,6 +66,37 @@ function statusLabel(status) {
 }
 
 
+
+async function loadOrderPaymentOptions() {
+  const root = $("orderPaymentOptions");
+  const detail = $("orderPaymentDetail");
+  if (!root) return;
+  root.replaceChildren();
+  detail.hidden = true;
+  selectedOrderPayment = null;
+  if (!currentUser) { root.textContent = "سجّل الدخول لعرض وسائل الدفع ورصيد محفظتك."; return; }
+  const [{data: methods, error: methodsError},{data: wallets, error: walletError}] = await Promise.all([
+    supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled",true).order("sort_order"),
+    supabase.from("wallet_accounts").select("currency,balance").eq("customer_id",currentUser.id)
+  ]);
+  if (methodsError || walletError) { root.textContent = "تعذر تحميل وسائل الدفع أو رصيد المحفظة. حاول إعادة فتح الطلب."; return; }
+  const options = [];
+  (methods || []).forEach(method => options.push({type:"method",id:method.id,name:method.name,currency:method.currency,instructions:method.instructions || "لا توجد تعليمات إضافية لهذه الوسيلة."}));
+  (wallets || []).forEach(wallet => options.push({type:"wallet",id:"wallet:"+wallet.currency,name:"رصيد المحفظة",currency:wallet.currency,balance:Number(wallet.balance || 0),instructions:"سيتم التحقق من الرصيد وخصم قيمة الطلب فقط بعد اعتماد السعر النهائي وموافقتك."}));
+  options.push({type:"later",id:"later",name:"تحديد وسيلة الدفع لاحقًا",currency:"",instructions:"سيتم التواصل معك لتحديد وسيلة الدفع قبل بدء التنفيذ."});
+  options.forEach((option,index) => {
+    const label=document.createElement("label"); label.className="order-payment-option";
+    const radio=document.createElement("input"); radio.type="radio"; radio.name="orderPaymentChoice"; radio.value=option.id;
+    if(index===options.length-1 && options.length===1) radio.checked=true;
+    const copy=document.createElement("span"); const title=document.createElement("b"); title.textContent=option.type==="wallet" ? "المحفظة · "+option.currency : option.name;
+    const sub=document.createElement("small");
+    sub.textContent=option.type==="wallet" ? "الرصيد المتاح: "+new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(option.balance)+" "+option.currency : option.currency ? "العملة: "+option.currency : "بدون اختيار وسيلة الآن";
+    copy.append(title,sub); label.append(radio,copy); root.append(label);
+    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"\n" : "")+option.instructions;detail.hidden=false;});
+    if(radio.checked){selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
+  });
+}
+
 function openServiceOrder(service) {
   selectedOrderService = service;
   $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
@@ -83,6 +115,7 @@ function openServiceOrder(service) {
   $("serviceOrderBackdrop").classList.add("open");
   $("serviceOrderBackdrop").setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
+  loadOrderPaymentOptions();
 }
 function closeServiceOrder() {
   $("serviceOrderBackdrop").classList.remove("open");
@@ -123,7 +156,9 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   button.textContent = "جاري إرسال الطلب...";
   $("orderError").textContent = "";
   try {
-    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
+    const paymentLabel = selectedOrderPayment ? (selectedOrderPayment.type === "wallet" ? "المحفظة " + selectedOrderPayment.currency : selectedOrderPayment.name) : "سيتم تحديدها لاحقًا";
+    const paymentInfo = selectedOrderPayment?.instructions || "";
+    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
     const { data, error } = await supabase.rpc("create_customer_order", {
       p_service_id: selectedOrderService.id,
       p_device_brand: $("orderBrand").value,

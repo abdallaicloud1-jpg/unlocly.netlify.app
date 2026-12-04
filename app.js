@@ -14,6 +14,7 @@ const authTabs = [...document.querySelectorAll(".auth-tab")];
 let authMode = "login";
 let currentUser = null;
 let serviceCache = [];
+let selectedOrderService = null;
 
 function message(text, type = "") {
   authMessage.textContent = text;
@@ -62,6 +63,86 @@ function statusLabel(status) {
     cancelled: "ملغي"
   })[status] || "قيد المراجعة";
 }
+
+
+function openServiceOrder(service) {
+  selectedOrderService = service;
+  $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
+  $("orderServiceIcon").textContent = service.service_type === "diagnostics" ? "🔎" : service.service_type === "repair" ? "🛠️" : "📱";
+  $("orderServicePrice").textContent = service.price == null ? "يحدد بعد مراجعة الطلب" : new Intl.NumberFormat("ar-EG").format(service.price) + " " + (service.currency || "EGP");
+  const hours = service.estimated_hours ? "المدة التقديرية: " + service.estimated_hours + " ساعة" : "المدة تحدد بعد المراجعة";
+  $("orderServiceTime").textContent = hours;
+  $("orderSideTime").textContent = hours;
+  $("orderModel").value = "";
+  $("orderIdentifier").value = "";
+  $("orderNotes").value = service.requirements || "";
+  $("orderError").textContent = "";
+  $("orderOwnerConfirm").checked = false;
+  $("orderCustomerName").value = $("f_name").value || currentUser?.user_metadata?.display_name || "";
+  $("orderCustomerPhone").value = $("f_phone").value || currentUser?.user_metadata?.phone || "";
+  $("serviceOrderBackdrop").classList.add("open");
+  $("serviceOrderBackdrop").setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+function closeServiceOrder() {
+  $("serviceOrderBackdrop").classList.remove("open");
+  $("serviceOrderBackdrop").setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+}
+$("serviceOrderClose")?.addEventListener("click", closeServiceOrder);
+$("orderCancelBtn")?.addEventListener("click", closeServiceOrder);
+$("serviceOrderBackdrop")?.addEventListener("click", (event) => {
+  if (event.target === $("serviceOrderBackdrop")) closeServiceOrder();
+});
+$("orderContinueBtn")?.addEventListener("click", async () => {
+  if (!selectedOrderService) return;
+  if (!currentUser) {
+    closeServiceOrder();
+    openAuth("login");
+    message("سجّل الدخول أولًا، ثم افتح الخدمة وأرسل الطلب.", "error");
+    return;
+  }
+  const model = $("orderModel").value.trim();
+  const name = $("orderCustomerName").value.trim();
+  const phone = $("orderCustomerPhone").value.trim();
+  const last4 = $("orderIdentifier").value.trim();
+  if (!model || !name || !phone) {
+    $("orderError").textContent = "أكمل الاسم ورقم التواصل وموديل الجهاز.";
+    return;
+  }
+  if (last4 && !/^\d{4}$/.test(last4)) {
+    $("orderError").textContent = "اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";
+    return;
+  }
+  if (!$("orderOwnerConfirm").checked) {
+    $("orderError").textContent = "يرجى تأكيد ملكية الجهاز أو التفويض من مالكه.";
+    return;
+  }
+  const button = $("orderContinueBtn");
+  button.disabled = true;
+  button.textContent = "جاري إرسال الطلب...";
+  $("orderError").textContent = "";
+  try {
+    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
+    const { data, error } = await supabase.rpc("create_customer_order", {
+      p_service_id: selectedOrderService.id,
+      p_device_brand: $("orderBrand").value,
+      p_device_model: model,
+      p_identifier_last4: last4 || null,
+      p_customer_notes: details.slice(0,1900)
+    });
+    if (error) throw error;
+    closeServiceOrder();
+    $("orderResult").style.display = "block";
+    $("orderResult").textContent = "تم إرسال طلبك بنجاح. رقم الطلب: " + String(data).slice(0,8).toUpperCase() + ". يمكنك متابعة الحالة من حسابك.";
+    showAccount();
+  } catch (error) {
+    $("orderError").textContent = error.message || "تعذر إرسال الطلب. حاول مرة أخرى.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "متابعة وإرسال الطلب";
+  }
+});
 
 async function loadServices() {
   const grid = $("servicesGrid");
@@ -117,11 +198,7 @@ async function loadServices() {
     button.type = "button";
     button.className = "btn";
     button.textContent = "اطلب الخدمة";
-    button.addEventListener("click", () => {
-      select.value = service.id;
-      $("submit").scrollIntoView({ behavior: "smooth", block: "start" });
-      if (!currentUser) openAuth("login");
-    });
+    button.addEventListener("click", () => openServiceOrder(service));
     card.append(icon, title, price, note, button);
     grid.append(card);
   });

@@ -1210,7 +1210,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
     <ul class="main-nav">
       <li><a href="#submit">الأقسام والخدمات</a></li>
       <li><a href="#services">الخدمات</a></li>
-      <li><a href="#learning">مركز الشروحات</a></li>
+      
       <li><a href="#work">أعمالنا السابقة</a></li>
       <li><a href="#technicians">للفنيين</a></li>
       <li><a href="#policy">سياسة العمل</a></li>
@@ -1371,7 +1371,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
   <article><span>🧰</span><div><b>تأجير الأدوات</b><small>قسم مستقل للأدوات والمعدات</small></div></article>
 </section>
 <section class="section wrap" id="work">
-  <div class="row-head"><h2>أعمالنا السابقة</h2><a href="#">عرض الكل</a></div>
+  <div class="row-head"><h2>أعمالنا السابقة</h2><a href="#submit">عرض الخدمات</a></div>
   <div class="reach-strip">
     <span class="badge">🇪🇬 مصر</span><span class="badge">🌍 الخليج</span><span class="badge">🌍 أوروبا</span><span class="badge">🌍 أمريكا الشمالية</span><span class="badge">+ عملاء عن بُعد حول العالم</span>
   </div>
@@ -1571,7 +1571,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
    <div class="rental-request-actions"><button class="btn" id="rentalPaymentContinue" type="button">متابعة</button><button class="btn btn-ghost" id="rentalPaymentBack" type="button">تعديل بيانات الخدمة</button></div>
   </section>
   <section class="rental-step-screen" data-step="3" hidden>
-   <h3 class="rental-payment-title">مراجعة الطلب</h3><div class="rental-confirm-list"><div><span>الخدمة</span><b id="rentalConfirmService"></b></div><div><span>وسيلة الدفع</span><b id="rentalConfirmMethod"></b></div><div><span>الإجمالي</span><b id="rentalConfirmAmount"></b></div></div>
+   <h3 class="rental-payment-title">مراجعة الطلب</h3><div class="rental-confirm-list"><div><span>الخدمة</span><b id="rentalConfirmService"></b></div><div><span>وسيلة الدفع</span><b id="rentalConfirmMethod"></b></div><div><span>الإجمالي</span><b id="rentalReviewAmount"></b></div></div>
    <p class="rental-payment-subtitle">سيتم تفعيل إرسال الطلب ورفع إثبات الدفع بعد ربط قاعدة الطلبات ووسائل الدفع المعتمدة.</p>
    <div class="rental-request-actions"><button class="btn" id="rentalConfirmOrder" type="button">تأكيد ومتابعة</button><button class="btn btn-ghost" id="rentalConfirmBack" type="button">رجوع</button></div>
   </section>
@@ -1604,15 +1604,6 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 </div>
 
 <script>
-function routeView(){
-  var h=(location.hash||'').replace('#','');
-  var owner=h==='owner';
-  document.getElementById('view-site').style.display=owner?'none':'';
-  document.getElementById('view-owner').style.display=owner?'':'none';
-}
-window.addEventListener('hashchange', routeView);
-routeView();
-
 function initCarousel(id){
   var root=document.getElementById(id);
   if(!root) return;

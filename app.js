@@ -337,19 +337,41 @@ function renderRentalServices(tool){
  });
 }
 let selectedRentalRequest=null;
+let selectedRentalRequest=null;
+let rentalRequestStep=1;
+function rentalFormatPrice(price){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";}
+function setRentalStep(step){
+ rentalRequestStep=step;
+ const screens=[...document.querySelectorAll(".rental-step-screen")];
+ screens.forEach(el=>el.hidden=Number(el.dataset.step)!==step);
+ document.querySelectorAll(".rental-progress div").forEach((el,index)=>{
+  el.classList.toggle("active",index+1===step);
+  el.classList.toggle("done",index+1<step);
+  const b=el.querySelector("b");if(b)b.textContent=index+1<step?"✓":String(index+1);
+ });
+ $("rentalRequestHeading").textContent=step===1?"بيانات الخدمة":step===2?"الدفع":step===3?"تأكيد الطلب":"استلام الطلب";
+ $("rentalRequestSubtitle").textContent=step===1?"راجع وصف الخدمة ومدتها وسعرها قبل المتابعة":step===2?"اختر وسيلة الدفع وراجع بيانات التحويل":step===3?"راجع ملخص الطلب قبل التأكيد":"تفاصيل الخطوة التالية";
+}
 function openRentalRequest(tool,serviceName,price){
  selectedRentalRequest={tool:tool.name,serviceName,price};
  $("rentalRequestTool").textContent=tool.name;
  $("rentalRequestService").textContent=serviceName;
- $("rentalRequestPrice").textContent=new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
- $("rentalRequestPriceCopy").textContent=$("rentalRequestPrice").textContent;
- $("rentalRequestName").value=currentUser?.user_metadata?.display_name||"";
- $("rentalRequestPhone").value=currentUser?.user_metadata?.phone||"";
- $("rentalRequestNote").value="";
+ $("rentalRequestPrice").textContent=rentalFormatPrice(price);
+ $("rentalRequestPriceCopy").textContent=rentalFormatPrice(price);
+ $("rentalPaymentAmount").textContent=rentalFormatPrice(price);
+ $("rentalConfirmAmount").textContent=rentalFormatPrice(price);
+ const sixHours=/6 ساعات/i.test(serviceName);
+ $("rentalServiceDuration").textContent=sixHours?"مدة الإيجار: 6 ساعات":"مدة الإيجار موضحة في اسم الخدمة";
+ $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\\d+\\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
+ $("rentalServiceDescription").textContent=tool.name==="UnlockTool"?"خدمة إيجار وصول مؤقت إلى خدمة UnlockTool حسب الباقة المختارة. راجع مدة الإيجار وعدد المصادر الموضحين في اسم الخدمة.":"خدمة إيجار مؤقتة حسب الباقة والمدة الموضحتين في اسم الخدمة.";
+ $("rentalPaymentMethod").value="";
+ $("rentalPayerPhone").value="";
+ $("rentalPaymentMessage").textContent="";
  $("rentalRequestMessage").textContent="";
  $("rentalRequestBackdrop").classList.add("open");
  $("rentalRequestBackdrop").setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";
+ setRentalStep(1);
 }
 function closeRentalRequest(){
  $("rentalRequestBackdrop").classList.remove("open");
@@ -359,11 +381,21 @@ function closeRentalRequest(){
 $("rentalRequestClose")?.addEventListener("click",closeRentalRequest);
 $("rentalRequestCancel")?.addEventListener("click",closeRentalRequest);
 $("rentalRequestBackdrop")?.addEventListener("click",e=>{if(e.target===$("rentalRequestBackdrop"))closeRentalRequest();});
-$("rentalRequestContinue")?.addEventListener("click",()=>{
- if(!selectedRentalRequest)return;
- const name=$("rentalRequestName").value.trim(),phone=$("rentalRequestPhone").value.trim();
- if(!name||!phone){$("rentalRequestMessage").textContent="اكتب الاسم ورقم التواصل أولًا.";return;}
- $("rentalRequestMessage").textContent="تمت مراجعة بيانات المعاينة. إرسال الطلب والدفع سيتم تفعليهما في مرحلة ربط الطلبات بعد اعتماد تفاصيل الخدمة.";
+$("rentalRequestContinue")?.addEventListener("click",()=>setRentalStep(2));
+$("rentalPaymentBack")?.addEventListener("click",()=>setRentalStep(1));
+$("rentalPaymentContinue")?.addEventListener("click",()=>{
+ const method=$("rentalPaymentMethod").value;
+ if(!method){$("rentalPaymentMessage").textContent="اختر وسيلة الدفع أولًا.";return;}
+ $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;
+ $("rentalConfirmAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
+ $("rentalConfirmService").textContent=selectedRentalRequest.serviceName;
+ setRentalStep(3);
+});
+$("rentalConfirmBack")?.addEventListener("click",()=>setRentalStep(2));
+$("rentalRequestDone")?.addEventListener("click",closeRentalRequest);
+$("rentalConfirmOrder")?.addEventListener("click",()=>{
+ $("rentalRequestMessage").textContent="هذه معاينة لتصميم الطلب فقط. لن يتم إرسال طلب أو تنفيذ دفع حتى ربط النظام واعتماد بيانات الدفع الرسمية.";
+ setRentalStep(4);
 });
 function renderCatalogServices(category){
  catalogSelectedCategory=category;

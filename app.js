@@ -241,8 +241,32 @@ function renderCatalogCategories(){
  });
  if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
 }
+const RENTAL_TOOL_NAMES = [
+ "UnlockTool","DFT PRO Tool","Octoplus","TSM-Tool-PRO","TFM Tool","CM2 Dongle",
+ "AMT Android Multi Tool","AndroidWinTool (AWT)","CP-Tools","MDM FIX Tool",
+ "CF Tools","SK Unlocker","Pandora Tool","SIGMA PLUS","UMT BOX","EFT PRO",
+ "Samsung Tool CellTool","MST MobileSea","Hydra Tool","KG Killer Tool",
+ "Griffin-Unlocker","AnonySHU Tool","Z3X -- SamS Tool","TR-TOOLS",
+ "RENT TOOLS","TMT Pro","RENT TOOLS 2"
+];
+function renderRentalTools(category){
+ const grid=$("servicesGrid");grid.replaceChildren();
+ $("catalogStepTitle").textContent="أدوات للإيجار";
+ $("catalogStepHint").textContent="اختر الأداة لاحقًا لعرض تفاصيلها وشروط الإيجار";
+ $("catalogBackBtn").hidden=false;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار";
+ RENTAL_TOOL_NAMES.forEach((name,index)=>{
+  const card=document.createElement("article");card.className="catalog-service-card rental-tool-card";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
+  const title=document.createElement("h3");title.textContent=name;
+  const note=document.createElement("div");note.className="note";note.textContent="تفاصيل الأداة وشروط الإيجار ستُضاف لاحقًا";
+  const status=document.createElement("span");status.className="badge";status.textContent="التفاصيل قيد الإضافة";
+  card.append(icon,title,note,status);grid.append(card);
+ });
+}
 function renderCatalogServices(category){
  catalogSelectedCategory=category;
+ if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
  const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار",activation:"تفعيلات البرامج",boxes:"بوكسات السوفت وير",credit:"شحن الكريديت"};

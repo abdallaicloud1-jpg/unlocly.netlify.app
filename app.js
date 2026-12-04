@@ -209,7 +209,8 @@ function renderCatalogCategories(){
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> الأقسام";
  const brands=["apple","xiaomi","samsung","honor","remote"];
  const labels={apple:["خدمات Apple","","تشخيص وصيانة ودعم أجهزة iPhone وiPad وMac وغيرها"],xiaomi:["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO والدعم الفني"],samsung:["خدمات Samsung","S","خدمات أجهزة Galaxy والتشخيص والصيانة"],honor:["خدمات HONOR","H","خدمات أجهزة HONOR والدعم الفني"],remote:["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد للأجهزة ومراكز الصيانة"]};
- const roots=brands.map(brand=>catalogCategories.find(c=>brandForCategory(c)===brand)).filter(Boolean);
+ const rootSlugs={apple:"apple-services",xiaomi:"xiaomi-services",samsung:"samsung-services",honor:"honor-services",remote:"remote-support"};
+ const roots=brands.map(brand=>catalogCategories.find(c=>c.slug===rootSlugs[brand])).filter(Boolean);
  roots.forEach(category=>{
   const brand=brandForCategory(category),meta=labels[brand],count=categoryServices(category).length;
   const tile=document.createElement("button");tile.type="button";tile.className="category-tile";tile.dataset.brand=brand;

@@ -331,6 +331,45 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 @media(max-width:760px){.category-services .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-form-grid-3{grid-template-columns:1fr}}
 @media(max-width:520px){.category-services .services-grid{grid-template-columns:1fr}.category-heading{padding:14px}}
 
+
+/* Category-first catalog journey */
+.catalog-explorer{padding-top:34px;padding-bottom:42px}
+.catalog-intro{text-align:center;max-width:760px;margin:0 auto 24px}
+.catalog-kicker{display:inline-block;color:#a87919;background:#fff5d9;border:1px solid #f0dfae;border-radius:999px;padding:6px 13px;font-size:.72rem;font-weight:900;letter-spacing:.08em}
+.catalog-intro h2{font-size:clamp(1.5rem,3vw,2.35rem);margin:13px 0 8px;color:#123c2c}
+.catalog-intro p{color:#62786d;margin:0;font-size:.98rem}
+.catalog-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.catalog-toolbar strong{display:block;font-size:1.1rem;color:#123c2c}
+.catalog-toolbar small{display:block;color:#71857b;margin-top:3px}
+.catalog-breadcrumb{font-size:.82rem;color:#74877d;margin-bottom:14px}
+.catalog-breadcrumb span{padding:0 7px;color:#c18b27}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.category-tile{position:relative;overflow:hidden;min-height:190px;border:1px solid #dce9e1;border-radius:20px;padding:22px;background:linear-gradient(145deg,#fff,#f4f8f5);box-shadow:0 10px 28px #123c2a0a;display:flex;flex-direction:column;align-items:flex-start;text-align:right;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;color:#143b2d;font:inherit}
+.category-tile:before{content:"";position:absolute;width:150px;height:150px;border-radius:50%;background:#0b79501a;left:-55px;bottom:-75px}
+.category-tile:hover{transform:translateY(-5px);border-color:#73b995;box-shadow:0 18px 35px #123c2a18}
+.category-tile[data-brand="apple"]{background:linear-gradient(145deg,#f9fffb,#e6f4eb)}
+.category-tile[data-brand="xiaomi"]{background:linear-gradient(145deg,#fffaf4,#fff0df)}
+.category-tile[data-brand="samsung"]{background:linear-gradient(145deg,#f8faff,#e9efff)}
+.category-tile[data-brand="honor"]{background:linear-gradient(145deg,#fcfaff,#f0eaff)}
+.category-tile[data-brand="remote"]{background:linear-gradient(145deg,#f4fcff,#e3f4f8)}
+.category-tile .tile-icon{width:54px;height:54px;border-radius:17px;background:#fff;display:grid;place-items:center;font-size:1.65rem;box-shadow:0 5px 16px #143b2d12;margin-bottom:15px}
+.category-tile h3{font-size:1.12rem;margin:0 0 7px;font-weight:900}
+.category-tile p{font-size:.83rem;line-height:1.7;color:#647a6f;margin:0 0 16px;max-width:38ch}
+.category-tile .tile-bottom{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;color:#0b704b;font-size:.78rem;font-weight:900}
+.category-tile .tile-count{background:#ffffffc9;border:1px solid #dce9e1;border-radius:99px;padding:5px 10px}
+.catalog-service-card{background:#fff;border:1px solid #dce8e1;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:9px;box-shadow:0 8px 22px #123c2a0a;min-width:0}
+.catalog-service-card .emoji{width:46px;height:46px;border-radius:14px;background:#e9f5ee;display:grid;place-items:center;font-size:1.4rem}
+.catalog-service-card h3{font-size:1rem;margin:0;color:#153c2c}
+.catalog-service-card .price{font-weight:900;color:#0b7650;font-size:.88rem}
+.catalog-service-card .note{font-size:.82rem;color:#718279;line-height:1.7;min-height:44px}
+.catalog-service-card .btn{width:100%;margin-top:auto}
+.catalog-empty{grid-column:1/-1;text-align:center;padding:35px 18px;border:1px dashed #cbdcd1;border-radius:18px;color:#6b7d73;background:#fff}
+.catalog-footnote{margin-top:22px;padding:14px 17px;border-radius:14px;background:#edf6f0;color:#426b55;font-size:.83rem}
+.catalog-footnote span{color:#0b8a58;font-weight:900;margin-left:7px}
+.legacy-order-fields{display:none!important}
+@media(max-width:850px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.catalog-grid{grid-template-columns:1fr}.category-tile{min-height:160px;padding:18px}.catalog-toolbar{align-items:flex-start}.catalog-intro{text-align:right}}
+
 </style>
 </head>
 <body>
@@ -340,7 +379,7 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
   <div class="topbar-inner">
     <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>APPLE FIRST · MULTI-BRAND SERVICES</small></div></div>
     <ul class="main-nav">
-      <li><a href="#submit">ارفع جهازك</a></li>
+      <li><a href="#submit">الأقسام والخدمات</a></li>
       <li><a href="#services">الخدمات</a></li>
       <li><a href="#work">أعمالنا السابقة</a></li>
       <li><a href="#technicians">للفنيين</a></li>
@@ -349,7 +388,7 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
     <div class="top-actions">
       <button class="btn btn-ghost" id="authOpenBtn" type="button">دخول / حساب جديد</button>
       <button class="icon-btn" id="themeToggle" title="تغيير الثيم" type="button">🌙</button>
-      <a href="#submit" class="btn">اطلب خدمة</a>
+      <a href="#submit" class="btn">استكشف الخدمات</a>
     </div>
   </div>
 </header>
@@ -363,7 +402,7 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
       <h1>منصة <span>Unlocly</span> لخدمات الهواتف الذكية</h1>
       <p>خبرة خدمات Apple في المقدمة، مع خدمات مختارة لأجهزة Xiaomi وSamsung وHONOR، ودعم فني وصيانة عن بُعد للفنيين والعملاء حول العالم. كل طلب يمر بمراجعة واضحة ومتابعة من حسابك.</p>
       <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span></div>
-      <div class="hero-actions"><a href="#submit" class="btn">ارفع جهازك دلوقتي</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
+      <div class="hero-actions"><a href="#submit" class="btn">استكشف الأقسام</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
     </div>
     <div>
       <svg class="device-art" viewBox="0 0 220 180" aria-hidden="true">
@@ -386,25 +425,23 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
   </div>
 </section>
 
-<section class="section wrap" id="submit">
-  <div class="submit-box">
-    <h2>ارفع جهازك دلوقتي</h2>
-    <p>سجّل دخولك أولًا لإرسال الطلب وحفظه في حسابك ومتابعة تحديثاته.</p>
-    <div class="form-row"><label>اسمك</label><input type="text" id="f_name" placeholder="الاسم بالكامل"></div>
-    <div class="form-row"><label>رقم الواتساب</label><input type="tel" id="f_phone" placeholder="01xxxxxxxxx"></div>
-    <div class="form-row"><label>نوع الجهاز</label><select id="f_device"><option>iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Xiaomi</option><option>Samsung</option><option>HONOR</option></select></div>
-    <div class="form-row"><label>الموديل</label><input type="text" id="f_model" placeholder="مثال: iPhone 13 Pro"></div>
-    <div class="form-row"><label>تفاصيل إضافية (اختياري)</label><textarea id="f_customer_notes" rows="3" maxlength="1500" placeholder="اشرح المشكلة باختصار"></textarea></div>
-    <div class="form-row"><label>آخر 4 أرقام من رقم الجهاز (اختياري)</label><input type="text" id="f_last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="آخر أربعة أرقام فقط"></div>
-    <div class="form-row"><label>الخدمة المطلوبة</label>
-      <select id="f_service">
-        <option value="">جاري تحميل الخدمات...</option>
-      </select>
-    </div>
-    <label class="check-row"><input type="checkbox" id="f_owner"> أؤكد أنني مالك الجهاز أو مفوض من مالكه، وأوافق على التحقق من الملكية عند الحاجة</label>
-    <button class="btn" id="submitBtn" type="button" style="width:100%">إرسال الطلب إلى حسابي</button>
-    <div id="orderResult" class="order-result" style="display:none"></div>
+<section class="section wrap catalog-explorer" id="submit">
+  <div class="catalog-intro">
+    <span class="catalog-kicker">UNLOCLY SERVICE CENTER</span>
+    <h2>اختار جهازك أو نوع الخدمة</h2>
+    <p>ابدأ باختيار القسم المناسب، ثم استعرض الخدمات المتاحة داخله واختر الخدمة التي تحتاجها.</p>
   </div>
+  <div class="catalog-toolbar">
+    <div><strong id="catalogStepTitle">الأقسام الرئيسية</strong><small id="catalogStepHint">اختر القسم لعرض خدماته</small></div>
+    <button class="btn btn-ghost" id="catalogBackBtn" type="button" hidden>← كل الأقسام</button>
+  </div>
+  <div id="catalogBreadcrumb" class="catalog-breadcrumb">الرئيسية <span>›</span> الأقسام</div>
+  <div id="servicesGrid" class="catalog-grid" aria-live="polite"><div class="catalog-loading">جاري تجهيز الأقسام والخدمات...</div></div>
+  <div class="catalog-footnote"><span>✓</span> كل طلب يخضع لمراجعة فنية، وتظهر لك التكلفة والمدة قبل بدء أي عمل.</div>
+  <div class="legacy-order-fields" hidden aria-hidden="true">
+    <input id="f_name"><input id="f_phone"><input id="f_device"><input id="f_model"><textarea id="f_customer_notes"></textarea><input id="f_last4"><select id="f_service"><option value="">اختر الخدمة</option></select><input id="f_owner" type="checkbox"><button id="submitBtn" type="button"></button>
+  </div>
+  <div id="orderResult" class="order-result" hidden></div>
 </section>
 
 <main class="wrap dashboard">
@@ -455,7 +492,7 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
       <div class="tech-item">📞 دعم فني مباشر عن بُعد وقت الحاجة</div>
       <div class="tech-item">🎓 استشارات وتدريب للفنيين الجدد</div>
     </div>
-    <a href="#submit" class="btn">تواصل كفني أو صاحب محل</a>
+    <a href="#submit" class="btn">استكشف الخدمات</a>
   </div>
 </section>
 

@@ -506,6 +506,39 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 @media(max-width:560px){.catalog-explorer{margin-inline:10px;border-radius:20px;padding:26px 14px}.category-tile{min-height:180px}.hero{padding:35px 0}.hero .device-art{max-width:210px}.topbar-inner{min-height:66px}}
 
 .premium-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-24px;position:relative;z-index:3}.premium-highlights article{display:flex;align-items:center;gap:13px;padding:17px 18px;border:1px solid #a9873d66;border-radius:15px;background:linear-gradient(145deg,#102b1e,#0a2117);box-shadow:0 14px 32px #0005}.premium-highlights article>span{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#d9b65a18;border:1px solid #c49b4b66;color:#f0d17b;font-size:1.25rem}.premium-highlights b,.premium-highlights small{display:block}.premium-highlights b{color:#f3dfaa;font-size:.9rem}.premium-highlights small{color:#a9c0af;font-size:.72rem;margin-top:3px}@media(max-width:850px){.premium-highlights{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}}@media(max-width:520px){.premium-highlights{grid-template-columns:1fr}.premium-highlights article{padding:13px}}
+
+/* Campaign advertising and founder identity */
+.campaign-zone{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin-top:38px;direction:rtl}
+.campaign-main{position:relative;min-height:300px;overflow:hidden;border:1px solid #c39a4e;border-radius:24px;padding:34px;background:radial-gradient(ellipse at 72% 50%,#0d704b 0,#0b3928 42%,#061c14 82%);box-shadow:0 20px 50px #0006}
+.campaign-copy{position:relative;z-index:2;max-width:58%}
+.campaign-label,.campaign-card small,.founder-copy small{font-size:.68rem;font-weight:900;letter-spacing:1.4px;color:#e9c879}
+.campaign-copy h2{font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.35;color:#f6f2df;margin:12px 0}
+.campaign-copy h2 em{font-style:normal;color:#f0c96c}
+.campaign-copy p{color:#c3d9ca;line-height:1.9;font-size:.9rem;max-width:48ch}
+.campaign-cta{display:inline-flex;gap:20px;align-items:center;margin-top:12px;padding:11px 18px;border-radius:999px;background:linear-gradient(120deg,#f3d88e,#c18a2d);color:#173322;font-weight:900;box-shadow:0 8px 25px #0004}
+.campaign-art{position:absolute;inset:0 48% 0 0;display:grid;place-items:center}
+.campaign-glow{position:absolute;width:240px;height:240px;border-radius:50%;background:#32d99a22;filter:blur(18px)}
+.orbit{position:absolute;border:1px solid #e6c46c66;border-radius:50%;transform:rotate(-24deg)}
+.orbit-one{width:310px;height:125px}.orbit-two{width:260px;height:175px;transform:rotate(32deg);border-color:#42d69a66}
+.campaign-device{position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;border:2px solid #a6d9ba88;border-radius:22px;background:linear-gradient(145deg,#1b4d37,#061a12);box-shadow:0 22px 40px #0009;color:#f4d681;font-size:3rem;font-weight:900}
+.campaign-device small{font-size:.55rem;letter-spacing:2px;color:#c5ddca}
+.phone-one{width:105px;height:180px;transform:rotate(-12deg);margin-inline-start:60px}
+.phone-two{width:90px;height:155px;transform:rotate(12deg);margin-inline-end:75px;background:linear-gradient(145deg,#b68b3d,#3d321d);color:#10271a}
+.campaign-corner{position:absolute;top:18px;left:18px;border:1px solid #e2c16a77;border-radius:99px;padding:6px 11px;color:#f2d88d;font-size:.65rem;font-weight:900;letter-spacing:1px}
+.campaign-side{display:grid;gap:16px}
+.campaign-card{display:flex;gap:15px;align-items:center;padding:22px;border:1px solid #43694c;border-radius:20px;background:linear-gradient(135deg,#112d20,#091d14);box-shadow:0 15px 35px #0004}
+.remote-card{border-color:#3d7760}.rental-card{border-color:#96763d;background:linear-gradient(135deg,#302a18,#111f16)}
+.campaign-mini-icon{width:54px;height:54px;display:grid;place-items:center;flex:none;border-radius:16px;background:#d6b45a18;border:1px solid #c39a4e66;color:#f0cf78;font-size:1.7rem}
+.campaign-card h3{margin:5px 0;color:#f2e3b9;font-size:1.05rem}
+.campaign-card p{margin:0 0 8px;color:#afc5b3;font-size:.78rem;line-height:1.7}
+.campaign-card a{color:#eac66f;font-size:.78rem;font-weight:900}
+.founder-feature{display:flex;align-items:center;gap:20px;margin-top:18px;padding:20px 24px;border:1px solid #96773e;border-radius:18px;background:linear-gradient(100deg,#102a1d,#071a12);box-shadow:0 14px 36px #0004}
+.founder-monogram{width:64px;height:64px;display:grid;place-items:center;flex:none;border-radius:18px;background:linear-gradient(145deg,#f2d88e,#a97828);color:#10281a;font-size:1.25rem;font-weight:900;box-shadow:0 8px 24px #d2a94d33}
+.founder-copy{flex:1}.founder-copy h2{margin:2px 0;color:#f3d98f;font-size:1.35rem}.founder-copy p{margin:0;color:#c0d2c2;font-size:.84rem;line-height:1.7}
+.founder-signature{padding-inline-start:20px;border-inline-start:1px solid #9c7d43;color:#c9aa60;font-size:.72rem;font-weight:900;letter-spacing:2px;line-height:1.7;text-align:left}
+@media(max-width:900px){.campaign-zone{grid-template-columns:1fr}.campaign-main{min-height:290px}.campaign-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.campaign-zone{margin-top:22px;gap:12px}.campaign-main{padding:24px 18px;min-height:360px}.campaign-copy{max-width:100%}.campaign-art{inset:auto 0 0 0;height:145px;opacity:.72}.campaign-device{font-size:2.2rem}.phone-one{width:75px;height:125px}.phone-two{width:65px;height:110px}.campaign-side{grid-template-columns:1fr}.campaign-card{padding:17px}.founder-feature{padding:16px;gap:12px}.founder-monogram{width:50px;height:50px}.founder-copy h2{font-size:1.05rem}.founder-copy p{font-size:.75rem}.founder-signature{display:none}}
+
 </style>
 </head>
 <body>
@@ -555,6 +588,25 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 </section>
 
 <section class="wrap premium-highlights" aria-label="مميزات Unlocly"><article><span></span><div><b>Apple أولاً</b><small>تخصص في خدمات أجهزة Apple</small></div></article><article><span>✦</span><div><b>أقسام متعددة</b><small>Xiaomi · Samsung · HONOR</small></div></article><article><span>⌁</span><div><b>دعم عن بُعد</b><small>مساندة فنية منظمة</small></div></article><article><span>🧰</span><div><b>أدوات للإيجار</b><small>قسم مستقل للأدوات والمعدات</small></div></article></section>
+<section class="wrap campaign-zone" aria-label="العروض والحملات">
+  <div class="campaign-main">
+    <div class="campaign-copy">
+      <span class="campaign-label">UNLOCLY FEATURED CAMPAIGN</span>
+      <h2>خدمات Apple المتخصصة<br><em>في مكان واحد</em></h2>
+      <p>ابدأ من خدمات الفحص والتشخيص، وانتقل إلى الخدمة المناسبة لجهازك بخطوات واضحة ومتابعة منظمة.</p>
+      <a class="campaign-cta" href="#submit">اكتشف خدمات Apple <span>←</span></a>
+    </div>
+    <div class="campaign-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="campaign-device phone-one"><small>iPhone</small></div><div class="campaign-device phone-two">U<small>UNLOCLY</small></div><div class="campaign-glow"></div></div>
+    <span class="campaign-corner">APPLE FIRST</span>
+  </div>
+  <div class="campaign-side">
+    <article class="campaign-card remote-card"><span class="campaign-mini-icon">⌁</span><div><small>FOR TECHNICIANS</small><h3>الدعم الفني عن بُعد</h3><p>مساندة فنية وخدمات موجهة للفنيين ومراكز الصيانة.</p><a href="#technicians">اكتشف خدمات الدعم ←</a></div></article>
+    <article class="campaign-card rental-card"><span class="campaign-mini-icon">🧰</span><div><small>TOOLS & RENTALS</small><h3>أدوات للإيجار</h3><p>قسم مستقل للأدوات؛ استعرض المتاح وتفاصيل كل خدمة.</p><a href="#submit">تصفح الأقسام ←</a></div></article>
+  </div>
+</section>
+<section class="wrap founder-feature" aria-label="هوية المؤسس">
+  <div class="founder-monogram">AA</div><div class="founder-copy"><small>FOUNDER · UNLOCLY</small><h2>Abdalla Ayman</h2><p>رؤية تقنية متخصصة في خدمات Apple وiCloud، مع منصة تجمع خدمات الأجهزة والدعم الفني عن بُعد في تجربة واحدة.</p></div><div class="founder-signature">ABDALLA<br>AYMAN</div>
+</section>
 <section class="section wrap">
   <div class="carousel" id="promoCarousel">
     <div class="slide"><div class="promo-slide">Unlocly · Apple أولاً، وخدمات متعددة العلامات التجارية ودعم فني عن بُعد</div></div>

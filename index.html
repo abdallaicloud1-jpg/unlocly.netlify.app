@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Unlocly — أول سيرفر متخصص في أجهزة أبل</title>
+<title>Unlocly — خدمات Apple وصيانة الهواتف عن بُعد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -208,6 +208,57 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 .admin-table button,.admin-table select{border:1px solid var(--border);border-radius:7px;background:var(--panel-2);color:var(--text);padding:6px;font:inherit}
 .admin-table-wrap{overflow:auto}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-empty{padding:16px;color:var(--text-dim)}
 @media(max-width:760px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:sticky;top:0;z-index:20;display:flex;flex-direction:row;overflow:auto;padding:9px;border-left:0;border-bottom:1px solid var(--border)}.admin-brand{display:none}.admin-nav{white-space:nowrap;font-size:.78rem;padding:9px}.admin-main{padding:15px}.admin-top{align-items:flex-start;flex-direction:column}.admin-form-grid{grid-template-columns:1fr}.admin-permissions{grid-template-columns:1fr}}
+
+/* Unlocly visual direction v2 — Apple-first multi-brand service platform */
+:root{--bg:#f4f7f5;--panel:#fff;--panel-2:#eaf2ee;--border:#d7e5dd;--text:#102b22;--text-dim:#60776c;--header:#032d23;--header-2:#07533d;--gold:#e9b94f;--btn-text:#fff}
+body{background:radial-gradient(ellipse at 50% -20%,#d8eee4 0,transparent 42%),var(--bg)}
+.wrap{max-width:1320px;padding-inline:24px}
+.topbar{background:rgba(2,35,27,.96);backdrop-filter:blur(16px);box-shadow:0 8px 30px #042b2022;border-bottom:1px solid #1b7555}
+.topbar-inner{max-width:1320px;min-height:74px}
+.brand-mark{border-radius:13px;background:linear-gradient(145deg,#f5d77f,#c18a24);color:#17382b;box-shadow:0 5px 18px #e9b94f55}
+.brand-text b{font-size:1.35rem;letter-spacing:.2px}.brand-text small{letter-spacing:1px}
+.main-nav{gap:22px}.main-nav a{font-size:.88rem}
+.btn{background:linear-gradient(135deg,#08734e,#03402f);border:1px solid #16865e;border-radius:999px;padding:11px 21px;box-shadow:0 7px 18px #03402f20;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px #03402f30}
+.btn-ghost{background:#ffffff12;border:1px solid #ffffff40;color:inherit;box-shadow:none}
+.search-row{background:#e8f1ec;border-bottom:1px solid #d5e5dc}
+.search-box{max-width:620px;border-radius:999px;padding:12px 20px;box-shadow:0 5px 20px #153c2c0c}
+.hero{padding:42px 0 38px;background:radial-gradient(ellipse at 18% 50%,#0b7654 0,#063b2d 42%,#021e18 100%);color:#f4fff9;overflow:hidden;position:relative}
+.hero:before,.hero:after{content:"";position:absolute;border:1px solid #39d99b33;border-radius:50%;width:520px;height:520px;pointer-events:none}
+.hero:before{inset-inline-start:-180px;top:-300px}.hero:after{inset-inline-end:-210px;bottom:-410px}
+.hero-grid{position:relative;z-index:1;grid-template-columns:1.08fr .92fr;gap:42px;min-height:250px}
+.hero h1{font-size:clamp(2rem,4vw,3.35rem);line-height:1.2;max-width:18ch}
+.hero h1 span{color:#f0c45f}
+.hero p{color:#d2e9dd;font-size:1.02rem;max-width:58ch}
+.hero .badge{background:#ffffff12;border-color:#8ce5bd55;color:#effff6}
+.hero .device-art{max-width:290px;filter:drop-shadow(0 22px 28px #0008);transform:scale(1.2)}
+.hero-actions .btn{background:linear-gradient(135deg,#ffe08a,#d89b2b);color:#193324;border:0;font-weight:900}
+.hero-actions .btn-ghost{background:#ffffff10;color:#fff;border:1px solid #a4d9bf}
+.section{padding-top:36px}
+.promo-slide{border-radius:18px;background:linear-gradient(110deg,#032b21,#08704d 60%,#0b3c2c);border:1px solid #49bd8b;color:#fff;box-shadow:0 14px 34px #062d201a;padding:25px}
+.dashboard{grid-template-columns:300px minmax(0,1fr);gap:24px}
+.widget,.policy,.svc-card,.case-card,.tech-section,.submit-box,.review-card{border-radius:16px;border-color:#d8e6de;box-shadow:0 8px 26px #123c2a0b}
+.widget h4,.row-head h2{color:#073c2b}
+.services-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.svc-card{padding:18px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.svc-card:hover{transform:translateY(-4px);border-color:#63b88d;box-shadow:0 15px 28px #0c57351c}
+.svc-card .emoji{width:44px;height:44px;border-radius:13px;background:#e5f3eb;display:grid;place-items:center}
+.svc-card .btn{align-self:stretch;text-align:center}
+.service-cover{height:160px;border-radius:12px}
+.submit-box{max-width:700px;padding:30px}
+.form-row input,.form-row select,.form-row textarea{border-radius:10px;padding:12px;border-color:#d4e2da}
+.case-grid{gap:14px}.case-card{padding:18px;background:linear-gradient(145deg,#fff,#f1f8f4)}
+.trust-banner{background:linear-gradient(135deg,#e2f1e9,#f9f5e8);border:1px solid #d6e8dc;border-radius:18px}
+.tech-section{background:linear-gradient(135deg,#062f24,#08704d);color:#f4fff8;border:1px solid #27865e}
+.tech-section p,.tech-section .tech-item{color:#e0f3e8}
+.tech-item{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px}
+footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #1c805a}
+.owner-side,.admin-sidebar{background:#042c21}
+.admin-nav.active,.admin-nav:hover{background:#e6f2eb;color:#075238}
+.auth-dialog{border-radius:20px}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr;text-align:center}.hero h1{margin-inline:auto}.hero p{margin-inline:auto}.hero-badges,.hero-actions{justify-content:center}.hero .device-art{max-width:190px}.dashboard{grid-template-columns:1fr}.services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wrap{padding-inline:15px}.topbar-inner{padding:10px 14px;gap:8px}.brand-text small{font-size:.5rem}.top-actions .btn{padding:8px 12px}.hero{padding:32px 0}.hero h1{font-size:1.85rem}.services-grid{grid-template-columns:1fr}.svc-card{display:grid;grid-template-columns:48px 1fr;align-items:center}.svc-card .emoji{grid-row:span 2}.svc-card .price,.svc-card .note,.svc-card .btn{grid-column:2}.svc-card .btn{width:100%}.submit-box{padding:20px}.section{padding-top:26px}}
+
 </style>
 </head>
 <body>
@@ -215,7 +266,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 <div id="view-site">
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>APPLE DIAGNOSTICS & REPAIR</small></div></div>
+    <div class="brand"><div class="brand-mark">U</div><div class="brand-text"><b>Unlocly</b><small>APPLE FIRST · MULTI-BRAND SERVICES</small></div></div>
     <ul class="main-nav">
       <li><a href="#submit">ارفع جهازك</a></li>
       <li><a href="#services">الخدمات</a></li>
@@ -237,9 +288,9 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
   <div class="wrap hero-grid">
     <div>
       <div class="hero-badges"><span class="badge">🍏 خدمات متخصصة لأجهزة Apple</span></div>
-      <h1>خدمات Apple بتشخيص واضح ومتابعة موثوقة</h1>
-      <p>قدّم طلب فحص أو صيانة أو دعم برمجي، وتابع حالة الطلب من حسابك. أي استعادة حساب تتم عبر القنوات الرسمية وبعد التحقق من الملكية.</p>
-      <div class="hero-badges"><span class="badge">📱 iPhone</span><span class="badge">📱 iPad</span><span class="badge">🛠️ تشخيص وصيانة</span><span class="badge">🌍 خدمة عن بُعد لأي دولة</span></div>
+      <h1>منصة <span>Unlocly</span> لخدمات الهواتف الذكية</h1>
+      <p>خبرة خدمات Apple في المقدمة، مع خدمات مختارة لأجهزة Xiaomi وSamsung وHONOR، ودعم فني وصيانة عن بُعد للفنيين والعملاء حول العالم. كل طلب يمر بمراجعة واضحة ومتابعة من حسابك.</p>
+      <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span></div>
       <div class="hero-actions"><a href="#submit" class="btn">ارفع جهازك دلوقتي</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
     </div>
     <div>
@@ -258,7 +309,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 
 <section class="section wrap">
   <div class="carousel" id="promoCarousel">
-    <div class="slide"><div class="promo-slide">Unlocly · تشخيص وصيانة ودعم فني لأجهزة Apple</div></div>
+    <div class="slide"><div class="promo-slide">Unlocly · Apple أولاً، وخدمات متعددة العلامات التجارية ودعم فني عن بُعد</div></div>
     <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button></div><button class="next">›</button></div>
   </div>
 </section>
@@ -269,7 +320,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
     <p>سجّل دخولك أولًا لإرسال الطلب وحفظه في حسابك ومتابعة تحديثاته.</p>
     <div class="form-row"><label>اسمك</label><input type="text" id="f_name" placeholder="الاسم بالكامل"></div>
     <div class="form-row"><label>رقم الواتساب</label><input type="tel" id="f_phone" placeholder="01xxxxxxxxx"></div>
-    <div class="form-row"><label>نوع الجهاز</label><select id="f_device"><option>iPhone</option><option>iPad</option></select></div>
+    <div class="form-row"><label>نوع الجهاز</label><select id="f_device"><option>iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Xiaomi</option><option>Samsung</option><option>HONOR</option></select></div>
     <div class="form-row"><label>الموديل</label><input type="text" id="f_model" placeholder="مثال: iPhone 13 Pro"></div>
     <div class="form-row"><label>تفاصيل إضافية (اختياري)</label><textarea id="f_customer_notes" rows="3" maxlength="1500" placeholder="اشرح المشكلة باختصار"></textarea></div>
     <div class="form-row"><label>آخر 4 أرقام من رقم الجهاز (اختياري)</label><input type="text" id="f_last4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="آخر أربعة أرقام فقط"></div>
@@ -288,7 +339,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
   <aside class="sidebar">
     <div class="widget">
       <h4>فريق الدعم الفني</h4>
-      <p style="font-size:.8rem;color:var(--text-dim);margin:0 0 10px">خبرة أكتر من 5 سنين في خدمات أبل وصيانة السوفت وير عن بعد.</p>
+      <p style="font-size:.8rem;color:var(--text-dim);margin:0 0 10px">منصة متخصصة في خدمات Apple، مع دعم فني متعدد العلامات التجارية وخدمات عن بُعد.</p>
       <a href="#submit" class="btn" style="width:100%;text-align:center;display:block">تواصل الآن</a>
     </div>
     <div class="widget"><h4>متابعة الطلبات</h4><p style="font-size:.8rem;color:var(--text-dim);margin:0">سجّل دخولك لمشاهدة طلباتك وحالتها من لوحة حسابك.</p><button class="btn" id="accountOrdersBtn" type="button">طلباتي</button></div>
@@ -306,7 +357,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
       <div class="policy-line">يتم توضيح نطاق العمل والتكلفة والمدة قبل بدء أي إصلاح.</div>
     </div>
 
-    <div class="row-head" id="services"><h2>خدماتنا</h2><a href="#">عرض الكل</a></div>
+    <div class="row-head" id="services"><h2>كتالوج الخدمات</h2><a href="#">عرض الكل</a></div>
     <div class="services-grid" id="servicesGrid"><div class="svc-card"><div class="emoji">⌛</div><h3>جاري تحميل الخدمات</h3><div class="note">يتم جلب الكتالوج مباشرة من Unlocly</div></div></div>
   </section>
 </main>
@@ -325,7 +376,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 
 <section class="section wrap" id="technicians">
   <div class="tech-section">
-    <h2 style="margin:0 0 8px">خدمات عن بُعد للفنيين ومحلات الصيانة</h2>
+    <h2 style="margin:0 0 8px">مركز دعم فني وصيانة عن بُعد للفنيين ومحلات الصيانة</h2>
     <p style="color:var(--text-dim);margin:0">لو عندك محل أو ورشة صيانة، نقدر ندعمك عن بُعد في:</p>
     <div class="tech-list">
       <div class="tech-item">🛠️ حل أعطال السوفت وير المعقدة (بوت لوب، فلاشة فاشلة)</div>
@@ -338,7 +389,7 @@ footer{background:var(--header);color:#d8d7c8;padding:30px 0;}
 
 <footer id="contact">
   <div class="wrap foot-row">
-    <div class="foot-social"><span>📸</span><span>📘</span><span>🐦</span></div>
+    <div class="foot-social"><span>📸</span><span>📘</span><span>✈️</span></div><div><b>Abdalla Ayman</b><br><small>Founder · Unlocly</small></div>
     <div>تواصل معنا عبر نموذج الطلب داخل الموقع</div>
     <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a> · <a href="#owner">إدارة النظام</a></div>
   </div>

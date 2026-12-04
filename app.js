@@ -179,85 +179,92 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   }
 });
 
-async function loadServices() {
-  const grid = $("servicesGrid");
-  const select = $("f_service");
-  const { data, error } = await supabase
-    .from("services")
-    .select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path")
-    .eq("status", "active")
-    .order("name_ar", { ascending: true });
-  if (error) {
-    grid.textContent = "تعذر تحميل الخدمات حاليًا. حاول مرة أخرى لاحقًا.";
-    select.innerHTML = '<option value="">تعذر تحميل الخدمات</option>';
-    console.error("catalog load failed", error.message);
-    return;
-  }
-  serviceCache = data || [];
-  const {data: activeCategories, error: categoryError} = await supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order");
-  const categories = categoryError ? [] : (activeCategories || []);
-  select.replaceChildren();
-  const empty = document.createElement("option");
-  empty.value = "";
-  empty.textContent = "اختر الخدمة المطلوبة";
-  select.append(empty);
-  grid.replaceChildren();
-  if (!serviceCache.length) {
-    grid.textContent = "سيتم إضافة الخدمات المعتمدة إلى الكتالوج قريبًا.";
-    return;
-  }
-  const sectionMap = new Map();
-  categories.forEach(category => {
-    const section=document.createElement("section"); section.className="category-section";
-    const heading=document.createElement("header"); heading.className="category-heading";
-    const slug=category.slug||"";
-    heading.dataset.brand=slug.includes("apple")?"apple":slug.includes("xiaomi")?"xiaomi":slug.includes("samsung")?"samsung":slug.includes("honor")?"honor":slug.includes("remote")||slug.includes("technician")?"remote":"other";
-    const copy=document.createElement("div"); const title=document.createElement("h3"); title.textContent=category.name_ar;
-    const desc=document.createElement("p"); desc.textContent=category.description_ar||"خدمات متخصصة حسب نوع الجهاز واحتياجك"; copy.append(title,desc);
-    const symbol=document.createElement("div"); symbol.className="category-symbol"; symbol.textContent=heading.dataset.brand==="apple"?"":heading.dataset.brand==="xiaomi"?"●":heading.dataset.brand==="samsung"?"S":heading.dataset.brand==="honor"?"H":heading.dataset.brand==="remote"?"🌐":"✦";
-    heading.append(copy,symbol); const body=document.createElement("div"); body.className="category-services";
-    const cards=document.createElement("div"); cards.className="services-grid"; body.append(cards); section.append(heading,body); grid.append(section); sectionMap.set(category.id,cards);
-  });
-  serviceCache.forEach((service) => {
-    const option = document.createElement("option");
-    option.value = service.id;
-    option.textContent = service.name_ar;
-    select.append(option);
-
-    const card = document.createElement("article");
-    card.className = "svc-card";
-    card.dataset.search = (service.name_ar + " " + (service.description_ar || "")).toLocaleLowerCase("ar");
-    const icon = document.createElement("div");
-    icon.className = "emoji";
-    icon.textContent = service.service_type === "diagnostics" ? "🔎" :
-      service.service_type === "repair" ? "🛠️" :
-      service.service_type === "network_eligibility" ? "📶" :
-      service.service_type === "account_recovery" ? "🧾" :
-      service.service_type === "software_support" ? "💻" : "🎓";
-    if (service.image_path) { const image = document.createElement("img"); image.loading="lazy"; image.alt=service.name_ar; image.className="service-cover"; image.src=supabase.storage.from("service-media").getPublicUrl(service.image_path).data.publicUrl; card.append(image); }
-    const title = document.createElement("h3");
-    title.textContent = service.name_ar;
-    const price = document.createElement("div");
-    price.className = "price";
-    price.textContent = service.price == null ? "السعر بعد مراجعة تفاصيل الطلب" : new Intl.NumberFormat("ar-EG").format(service.price) + " " + service.currency;
-    const note = document.createElement("div");
-    note.className = "note";
-    note.textContent = service.description_ar || "تفاصيل الخدمة متاحة عند تقديم الطلب";
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "btn";
-    button.textContent = "اطلب الخدمة";
-    button.addEventListener("click", () => openServiceOrder(service));
-    card.append(icon, title, price, note, button);
-    const target=sectionMap.get(service.category_id);
-    if(target) target.append(card); else grid.append(card);
-  });
+let catalogCategories=[];
+let catalogSelectedCategory=null;
+let catalogServices=[];
+function brandForCategory(category){
+ const slug=(category.slug||"").toLowerCase();
+ if(slug.includes("apple")) return "apple";
+ if(slug.includes("xiaomi")) return "xiaomi";
+ if(slug.includes("samsung")) return "samsung";
+ if(slug.includes("honor")) return "honor";
+ if(slug.includes("remote")||slug.includes("technician")) return "remote";
+ return "other";
+}
+function serviceBrand(service){
+ const category=catalogCategories.find(c=>c.id===service.category_id);
+ const brand=category?brandForCategory(category):"other";
+ if(brand!=="other") return brand;
+ if(["consultation"].includes(service.service_type)) return "remote";
+ return "apple";
+}
+function categoryServices(category){
+ return catalogServices.filter(s=>serviceBrand(s)===brandForCategory(category) || s.category_id===category.id);
+}
+function renderCatalogCategories(){
+ const grid=$("servicesGrid");grid.replaceChildren();
+ $("catalogStepTitle").textContent="الأقسام الرئيسية";
+ $("catalogStepHint").textContent="اختر القسم لعرض الخدمات المتاحة داخله";
+ $("catalogBackBtn").hidden=true;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> الأقسام";
+ const brands=["apple","xiaomi","samsung","honor","remote"];
+ const labels={apple:["خدمات Apple","","تشخيص وصيانة ودعم أجهزة iPhone وiPad وMac وغيرها"],xiaomi:["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO والدعم الفني"],samsung:["خدمات Samsung","S","خدمات أجهزة Galaxy والتشخيص والصيانة"],honor:["خدمات HONOR","H","خدمات أجهزة HONOR والدعم الفني"],remote:["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد للأجهزة ومراكز الصيانة"]};
+ const roots=brands.map(brand=>catalogCategories.find(c=>brandForCategory(c)===brand)).filter(Boolean);
+ roots.forEach(category=>{
+  const brand=brandForCategory(category),meta=labels[brand],count=categoryServices(category).length;
+  const tile=document.createElement("button");tile.type="button";tile.className="category-tile";tile.dataset.brand=brand;
+  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent=meta[1];
+  const title=document.createElement("h3");title.textContent=meta[0];
+  const desc=document.createElement("p");desc.textContent=meta[2];
+  const bottom=document.createElement("div");bottom.className="tile-bottom";
+  const qty=document.createElement("span");qty.className="tile-count";qty.textContent=count+" خدمة";
+  const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
+  bottom.append(qty,go);tile.append(icon,title,desc,bottom);
+  tile.addEventListener("click",()=>renderCatalogServices(category));
+  grid.append(tile);
+ });
+ if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
+}
+function renderCatalogServices(category){
+ catalogSelectedCategory=category;
+ const grid=$("servicesGrid");grid.replaceChildren();
+ const brand=brandForCategory(category);
+ const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد"};
+ $("catalogStepTitle").textContent=titles[brand]||category.name_ar;
+ $("catalogStepHint").textContent="اختر الخدمة لعرض التفاصيل وإرسال طلبك";
+ $("catalogBackBtn").hidden=false;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
+ const list=categoryServices(category);
+ if(!list.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
+ list.forEach(service=>{
+  const card=document.createElement("article");card.className="catalog-service-card";
+  const icon=document.createElement("div");icon.className="emoji";icon.textContent=service.service_type==="diagnostics"?"🔎":service.service_type==="repair"?"🛠️":service.service_type==="network_eligibility"?"📶":service.service_type==="account_recovery"?"🧾":service.service_type==="software_support"?"💻":"🎓";
+  if(service.image_path){const image=document.createElement("img");image.loading="lazy";image.alt=service.name_ar;image.className="service-cover";image.src=supabase.storage.from("service-media").getPublicUrl(service.image_path).data.publicUrl;card.append(image);}
+  const title=document.createElement("h3");title.textContent=service.name_ar;
+  const price=document.createElement("div");price.className="price";price.textContent=service.price==null?"السعر بعد مراجعة تفاصيل الطلب":new Intl.NumberFormat("ar-EG").format(service.price)+" "+service.currency;
+  const note=document.createElement("div");note.className="note";note.textContent=service.description_ar||"تفاصيل الخدمة متاحة عند تقديم الطلب";
+  const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="عرض التفاصيل وطلب الخدمة";button.addEventListener("click",()=>openServiceOrder(service));
+  card.append(icon,title,price,note,button);grid.append(card);
+ });
+}
+$("catalogBackBtn")?.addEventListener("click",()=>{catalogSelectedCategory=null;renderCatalogCategories();});
+async function loadServices(){
+ const grid=$("servicesGrid"),select=$("f_service");
+ const [serviceResult,categoryResult]=await Promise.all([
+  supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
+  supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
+ ]);
+ if(serviceResult.error||categoryResult.error){grid.textContent="تعذر تحميل الأقسام والخدمات حاليًا. حاول مرة أخرى لاحقًا.";console.error("catalog load failed",serviceResult.error?.message,categoryResult.error?.message);return;}
+ serviceCache=serviceResult.data||[];catalogServices=serviceCache;catalogCategories=categoryResult.data||[];
+ select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
+ serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
+ renderCatalogCategories();
 }
 
 const searchInput = document.querySelector(".search-box input");
 searchInput?.addEventListener("input", () => {
   const term = searchInput.value.trim().toLocaleLowerCase("ar");
-  document.querySelectorAll("#servicesGrid .svc-card").forEach((card) => {
+  document.querySelectorAll("#servicesGrid .catalog-service-card").forEach((card) => {
     card.hidden = !!term && !card.dataset.search.includes(term);
   });
 });

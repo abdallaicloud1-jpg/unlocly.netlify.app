@@ -371,6 +371,140 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 @media(max-width:850px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.catalog-grid{grid-template-columns:1fr}.category-tile{min-height:160px;padding:18px}.catalog-toolbar{align-items:flex-start}.catalog-intro{text-align:right}}
 
+
+/* UNLOCLY — Emerald & Gold premium redesign */
+:root{
+ --bg:#061711;--panel:#0c241a;--panel-2:#112e22;--border:#24533d;
+ --text:#edf7ef;--text-dim:#a6c0af;--header:#031b13;--header-2:#0b3d2a;
+ --gold:#e8bf63;--btn-text:#f7fff9;color-scheme:dark;
+}
+:root[data-theme="light"]{
+ --bg:#f4f7f3;--panel:#fff;--panel-2:#eaf1eb;--border:#d7e3d8;
+ --text:#14291e;--text-dim:#65796b;--header:#08291d;--header-2:#14543a;
+ --gold:#c99a36;--btn-text:#fff;color-scheme:light;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -15%,#174a3328 0,transparent 48%),var(--bg);color:var(--text)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(#d6b45a12 .7px,transparent .7px);background-size:24px 24px}
+.wrap{max-width:1380px}
+.topbar{background:rgba(2,20,14,.94);border-bottom:1px solid #b78d3b44;box-shadow:0 12px 35px #0005}
+.topbar-inner{max-width:1380px;min-height:76px}
+.brand-mark{background:linear-gradient(145deg,#f4d98b,#b77c24);color:#08291d;box-shadow:0 0 26px #d9ac4c55;border:1px solid #f8e3a4}
+.brand-text b{font-size:1.4rem;letter-spacing:.4px}.brand-text small{color:#c4d8c9}
+.main-nav a{color:#d7e8dc}.main-nav a:hover{color:var(--gold)}
+.icon-btn{background:#123b2a;border:1px solid #3e7858}
+.search-row{background:#071c14;border-color:#1d4933}
+.search-box{background:#0d281c;border-color:#315b42;color:#e8bf63;box-shadow:0 8px 28px #0003}
+.search-box input{color:var(--text)}
+.hero{padding:66px 0 60px;background:radial-gradient(ellipse at 22% 55%,#0d6848 0,#073a29 39%,#031a12 78%);border-bottom:1px solid #b58b3c66}
+.hero:before,.hero:after{border-color:#d9b65a2b}
+.hero-grid{max-width:1200px;min-height:330px;grid-template-columns:1.15fr .85fr;gap:55px}
+.hero h1{font-size:clamp(2.25rem,4.5vw,4rem);letter-spacing:-.5px;color:#f5fff7}
+.hero h1 span{color:#f0c96c;text-shadow:0 4px 30px #e6b94d35}
+.hero p{color:#c5dfcf;font-size:1.05rem;line-height:2}
+.hero .badge{background:#ffffff0e;border-color:#c4a45b66;color:#eaf8ee}
+.hero .device-art{max-width:330px;filter:drop-shadow(0 25px 40px #0009)}
+.hero-actions .btn{background:linear-gradient(135deg,#f5d987,#c58c2b);color:#142c1e;box-shadow:0 8px 26px #d8a33c35}
+.hero-actions .btn-ghost{background:#ffffff0a;border-color:#b6d9c055;color:#f3fff7}
+.section{padding-top:42px}
+.promo-slide{background:linear-gradient(110deg,#06281c,#0a6242 55%,#092d20);border:1px solid #b99548;border-radius:16px;color:#f7e4b0;box-shadow:0 16px 45px #0005}
+.carousel-nav button{background:#102d20;border-color:#a98743;color:#f4d27c}
+.dot-btn{background:#41624d}.dot-btn.active{background:#e8bf63}
+.catalog-explorer{padding:48px 30px 54px;margin-top:42px;background:linear-gradient(145deg,#0b2419,#071a12);border:1px solid #2a5c40;border-radius:28px;box-shadow:0 24px 70px #0005}
+.catalog-intro{text-align:right;max-width:none;margin:0 0 30px}
+.catalog-kicker{color:#f0d38c;background:#b78a3420;border-color:#b78a3466}
+.catalog-intro h2,.catalog-toolbar strong{color:#f2f7ee}
+.catalog-intro p,.catalog-toolbar small,.catalog-breadcrumb{color:#a9c2af}
+.catalog-toolbar{border-bottom:1px solid #31563e;padding-bottom:14px}
+.catalog-breadcrumb span{color:#e7bd5a}
+.catalog-grid{gap:18px}
+.category-tile{min-height:220px;background:linear-gradient(145deg,#102c20,#0b2117);border-color:#315a40;color:#edf8ee;box-shadow:0 12px 32px #0004}
+.category-tile:before{background:#d6ae4c13}
+.category-tile:hover{border-color:#d3aa4e;box-shadow:0 20px 42px #0006}
+.category-tile[data-brand="apple"]{background:linear-gradient(145deg,#103b2a,#0b2419);border-color:#3b7954}
+.category-tile[data-brand="xiaomi"]{background:linear-gradient(145deg,#3a2816,#1d2418);border-color:#8e6632}
+.category-tile[data-brand="samsung"]{background:linear-gradient(145deg,#142d36,#0d211e);border-color:#426d79}
+.category-tile[data-brand="honor"]{background:linear-gradient(145deg,#28213b,#171c24);border-color:#65517e}
+.category-tile[data-brand="remote"]{background:linear-gradient(145deg,#12353a,#0b211f);border-color:#3c7775}
+.category-tile[data-brand="rental"]{background:linear-gradient(145deg,#3b321b,#1d2418);border-color:#a9873e}
+.category-tile .tile-icon{background:#071b13;color:#f0ca70;border:1px solid #b18a3c66;box-shadow:0 8px 22px #0005}
+.category-tile h3{color:#f4e6bd;font-size:1.22rem}
+.category-tile p{color:#b3c9b8;line-height:1.8}
+.category-tile .tile-bottom{color:#f0c96c}
+.category-tile .tile-count{background:#ffffff0b;border-color:#b18a3c55;color:#f4d88e}
+.catalog-service-card{background:linear-gradient(150deg,#102a1e,#0b2017);border-color:#315940;color:#eff8ef;box-shadow:0 12px 30px #0004}
+.catalog-service-card .emoji{background:#183c2a;color:#f0c96c;border:1px solid #9d7b3d55}
+.catalog-service-card h3{color:#f5e8c7}
+.catalog-service-card .price{color:#e9c36b}
+.catalog-service-card .note{color:#a9c0af}
+.catalog-empty{background:#0c241a;border-color:#416b4d;color:#c3d8c8}
+.catalog-footnote{background:#102f20;border:1px solid #315d3e;color:#c8ddcb}
+.catalog-footnote span{color:#f0c86d}
+.dashboard{grid-template-columns:300px minmax(0,1fr);gap:24px}
+.widget,.policy,.case-card,.tech-section,.review-card,.submit-box{background:var(--panel);border-color:var(--border);color:var(--text);box-shadow:0 12px 32px #0003}
+.widget h4,.row-head h2{color:#f1d58d}
+.policy-line,.forum-item,.catalog-short-description{color:var(--text-dim)}
+.badge{background:#102d20;border-color:#355b40;color:#d7e8da}
+.case-card{background:linear-gradient(145deg,#102b1e,#0b2117)}
+.trust-banner{background:linear-gradient(120deg,#173b27,#332b18);border:1px solid #94753c;color:#f4e3b4}
+.trust-banner p{color:#c8d7c6}
+.tech-section{background:linear-gradient(120deg,#06281c,#0b6141);border-color:#a1813c}
+.tech-section p,.tech-section .tech-item{color:#d9e9dc}
+.tech-item{background:#ffffff0b;border-color:#ffffff22}
+footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
+.foot-social span{background:#123523;border:1px solid #a9873d55}
+.btn{background:linear-gradient(135deg,#08734e,#03402f);border-color:#25875b;color:#fff}
+.btn-ghost{background:#ffffff08;border-color:#52765d;color:var(--text)}
+.order-backdrop{background:#020b07dd}
+.order-card{background:#0d2419;border-color:#31563d;color:#eaf5ec}
+.order-card-head{background:linear-gradient(100deg,#075037,#b18a3c);color:#fff8df}
+.order-service-head h2{color:#f3e5bf}
+.order-service-icon{background:#153b28;border-color:#c49a48;color:#f3d47f}
+.order-time{background:#183d2a;color:#f0d17b}
+.order-total{background:#102f20;border-color:#416b4b;color:#dcebdc}
+.order-total strong{color:#f1cd70}
+.order-step{background:#0c241a;border-color:#315b40;color:#e8f4e9}
+.order-step.highlight{border-color:#c39b4c}
+.order-step-title{color:#f0d27d}
+.order-step-number{background:#0a724b;color:#fff}
+.order-field label{color:#d3e3d4}
+.order-field input,.order-field select,.order-field textarea{background:#071b13;border-color:#42664b;color:#f1f7ef}
+.order-notes{color:#c0d3c2}
+.order-notes li:before{background:#16875a}
+.order-info-tile{background:#10291c;border-color:#315b40;color:#eaf5eb}
+.order-info-tile span{color:#adc3b1}
+.order-pay-note,.order-payment-detail{background:#172e20;border-color:#8b713a;color:#e7d49c}
+.order-payment-option{background:#0a2117;border-color:#345940;color:#e8f5e9}
+.order-payment-option b{color:#f2e5c1}
+.order-payment-option small{color:#a9c0ae}
+.order-payment-option:has(input:checked){background:#123d29;border-color:#d3ae5b}
+.order-payment-empty{background:#10271b;border-color:#55724e;color:#bdcfbd}
+.order-close{background:#102a1d;color:#f0d17b;border:1px solid #a9873d}
+.auth-dialog{background:#0d2419;border-color:#3c6547;color:#eff7ef}
+.auth-close{background:#183b29;color:#f0d17b}
+.auth-tabs{background:#071b13}
+.auth-tab.active{background:#0c704a}
+.auth-message.error{color:#ff9c88}.auth-message.success{color:#8cdda9}
+.account-head{background:#143524}
+.account-wallet{border-color:#315b40}
+.admin-shell{background:#061711}
+.admin-sidebar{background:#041b12;border-color:#31563d}
+.admin-brand b{color:#f0d17b;font-size:1.25rem}
+.admin-nav{color:#c9dccd}
+.admin-nav.active,.admin-nav:hover{background:#143b28;color:#f2d68b}
+.admin-main{background:#061711}
+.admin-card,.admin-stat,.admin-notice{background:#0d2419;border-color:#31563d;color:#eaf5eb}
+.admin-card h3{color:#f0d58e}
+.admin-form input:not([type=checkbox]),.admin-form select,.admin-form textarea{background:#071b13;border-color:#42664b;color:#eff7ef}
+.admin-table th{background:#143322;color:#e7d49c}
+.admin-table td{color:#d9e8dc}
+.admin-table button,.admin-table select{background:#173b28;border-color:#527653;color:#f1e5c4}
+.admin-table th,.admin-table td{border-color:#294b35}
+.admin-empty{color:#adc3b1}
+.order-result{background:#143523;color:#e7f5e9}
+@media(max-width:900px){.catalog-explorer{padding:32px 18px}.hero-grid{min-height:0}.hero{padding:45px 0}.dashboard{grid-template-columns:1fr}}
+@media(max-width:560px){.catalog-explorer{margin-inline:10px;border-radius:20px;padding:26px 14px}.category-tile{min-height:180px}.hero{padding:35px 0}.hero .device-art{max-width:210px}.topbar-inner{min-height:66px}}
+
 </style>
 </head>
 <body>
@@ -399,10 +533,10 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-badges"><span class="badge">🍏 خدمات متخصصة لأجهزة Apple</span></div>
+      <div class="hero-badges"><span class="badge">✦ APPLE FIRST · MULTI-BRAND PLATFORM</span><span class="badge">دعم فني موثوق على مدار الساعة</span></div>
       <h1>منصة <span>Unlocly</span> لخدمات الهواتف الذكية</h1>
-      <p>خبرة خدمات Apple في المقدمة، مع خدمات مختارة لأجهزة Xiaomi وSamsung وHONOR، ودعم فني وصيانة عن بُعد للفنيين والعملاء حول العالم. كل طلب يمر بمراجعة واضحة ومتابعة من حسابك.</p>
-      <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span></div>
+      <p>منصة متخصصة تبدأ بخدمات Apple وتتوسع إلى Xiaomi وSamsung وHONOR، مع التشخيص والدعم الفني عن بُعد وتأجير أدوات الفنيين. تجربة منظمة، تفاصيل واضحة، ومتابعة لكل طلب من حسابك.</p>
+      <div class="hero-badges"><span class="badge">🍏 خدمات Apple الأساسية</span><span class="badge">📱 Xiaomi</span><span class="badge">📱 Samsung</span><span class="badge">📱 HONOR</span><span class="badge">🌍 دعم عن بُعد</span><span class="badge">🧰 أدوات للإيجار</span></div>
       <div class="hero-actions"><a href="#submit" class="btn">استكشف الأقسام</a><a href="#services" class="btn-ghost btn">شوف الخدمات</a></div>
     </div>
     <div>
@@ -422,7 +556,7 @@ footer{background:linear-gradient(110deg,#021f18,#064531);border-top:1px solid #
 <section class="section wrap">
   <div class="carousel" id="promoCarousel">
     <div class="slide"><div class="promo-slide">Unlocly · Apple أولاً، وخدمات متعددة العلامات التجارية ودعم فني عن بُعد</div></div>
-    <div class="carousel-nav"><button class="prev">‹</button><div class="dots"><button class="dot-btn"></button></div><button class="next">›</button></div>
+    <div class="carousel-nav"><button class="prev" aria-label="السابق">‹</button><div class="dots"><button class="dot-btn" aria-label="الشريحة الأولى"></button></div><button class="next" aria-label="التالي">›</button></div>
   </div>
 </section>
 

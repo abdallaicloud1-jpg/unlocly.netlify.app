@@ -213,93 +213,53 @@ function categoryServices(category){
  return catalogServices.filter(s=>s.category_id===category.id || (brand!=="other" && serviceBrand(s)===brand));
 }
 function renderCatalogCategories(){
- const grid=$("servicesGrid");grid.replaceChildren();
+ const grid=$("servicesGrid");
+ if(!grid) throw new Error("عنصر عرض الأقسام غير موجود في الصفحة.");
+ grid.replaceChildren();
  $("catalogStepTitle").textContent="الأقسام الرئيسية";
  $("catalogStepHint").textContent="اختر القسم لعرض الخدمات المتاحة داخله";
  $("catalogBackBtn").hidden=true;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> الأقسام";
- const brands=["apple","xiaomi","samsung","huawei","honor","remote","rental","activation","boxes","credit"];
- const labels={apple:["خدمات Apple","","تشخيص وصيانة ودعم أجهزة iPhone وiPad وMac وغيرها"],xiaomi:["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO والدعم الفني"],samsung:["خدمات Samsung","S","خدمات أجهزة Galaxy والتشخيص والصيانة"],huawei:["خدمات Huawei","H","خدمات أجهزة Huawei والتشخيص والصيانة والدعم الفني"],honor:["خدمات HONOR","H","خدمات أجهزة HONOR والدعم الفني"],remote:["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد للأجهزة ومراكز الصيانة"],rental:["أدوات للإيجار","🧰","استأجر أدوات ومعدات الفنيين حسب مدة الإيجار والتوفر"],activation:["تفعيلات البرامج","⚡","تفعيلات البرامج والخدمات البرمجية المرخصة"],boxes:["بوكسات السوفت وير","🧩","أدوات وبوكسات السوفت وير ودعمها الفني"],credit:["شحن الكريديت","💳","شحن أرصدة الخدمات ومزودي البرامج"]};
- const rootSlugs={apple:"apple-services",xiaomi:"xiaomi-services",samsung:"samsung-services",huawei:"huawei-services",honor:"honor-services",remote:"remote-support",rental:"tools-rental",activation:"software-activations",boxes:"software-boxes",credit:"credit-topup"};
- const roots=brands.map(brand=>catalogCategories.find(c=>c.slug===rootSlugs[brand])).filter(Boolean);
+ const preferred=["apple-services","xiaomi-services","samsung-services","honor-services","huawei-services","remote-support","tools-rental","software-activations","software-boxes","credit-topup"];
+ const labels={
+  "apple-services":["خدمات Apple","","تشخيص وصيانة ودعم أجهزة Apple"],
+  "xiaomi-services":["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO"],
+  "samsung-services":["خدمات Samsung","S","خدمات أجهزة Galaxy"],
+  "honor-services":["خدمات HONOR","H","خدمات أجهزة HONOR"],
+  "huawei-services":["خدمات Huawei","H","خدمات أجهزة Huawei"],
+  "remote-support":["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد"],
+  "tools-rental":["أدوات للإيجار","🧰","أدوات ومعدات الفنيين حسب التوفر"],
+  "software-activations":["تفعيلات البرامج","⚡","تفعيلات البرامج والخدمات المرخصة"],
+  "software-boxes":["بوكسات السوفت وير","🧩","أدوات وبوكسات السوفت وير ودعمها الفني"],
+  "credit-topup":["شحن الكريديت","💳","شحن أرصدة الخدمات ومزودي البرامج"]
+ };
+ const roots=catalogCategories.filter(c=>!c.parent_id).sort((x,y)=>{
+  const ix=preferred.indexOf(x.slug),iy=preferred.indexOf(y.slug);
+  if(ix<0&&iy<0)return (x.sort_order||0)-(y.sort_order||0);
+  if(ix<0)return 1;if(iy<0)return -1;return ix-iy;
+ });
  roots.forEach(category=>{
-  const brand=brandForCategory(category),meta=labels[brand],count=brand==="apple"?APPLE_CHECK_SERVICES.length:categoryServices(category).length;
-  const tile=document.createElement("button");tile.type="button";tile.className="category-tile";tile.dataset.brand=brand;
-  const icon=document.createElement("span");icon.className="tile-icon";
-   const logoUrls={apple:"https://cdn.simpleicons.org/apple/FFFFFF",xiaomi:"https://cdn.simpleicons.org/xiaomi/FF6900",samsung:"https://cdn.simpleicons.org/samsung/1428A0",huawei:"https://cdn.simpleicons.org/huawei/CF0A2C"};
-   if(logoUrls[brand]){const logo=document.createElement("img");logo.src=logoUrls[brand];logo.alt=brand+" logo";logo.loading="lazy";logo.decoding="async";icon.append(logo);}
-   else if(brand==="rental"){icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
-   else icon.textContent=meta[1];
+  const meta=labels[category.slug]||[category.name_ar||category.name_en||"قسم الخدمات","▦",category.description_ar||"استعرض الخدمات المتاحة داخل هذا القسم"];
+  const tile=document.createElement("button");tile.type="button";tile.className="category-tile";
+  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent=meta[1];
   const title=document.createElement("h3");title.textContent=meta[0];
   const desc=document.createElement("p");desc.textContent=meta[2];
   const bottom=document.createElement("div");bottom.className="tile-bottom";
-  const qty=document.createElement("span");qty.className="tile-count";qty.textContent=count+" خدمة";
+  const qty=document.createElement("span");qty.className="tile-count";
+  const children=catalogCategories.filter(c=>c.parent_id===category.id);
+  const count=category.slug==="apple-services"?APPLE_CHECK_SERVICES.length:categoryServices(category).length+children.length;
+  qty.textContent=count+" خدمة";
   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
-  tile.addEventListener("click",()=>{if(brand==="rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else renderCatalogServices(category);});
+  tile.addEventListener("click",()=>{if(category.slug==="tools-rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else renderCatalogServices(category);});
   grid.append(tile);
  });
- if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
+ if(!roots.length){
+  const empty=document.createElement("div");empty.className="catalog-empty";empty.setAttribute("role","status");
+  empty.textContent="لا توجد أقسام نشطة حاليًا. راجع حالة الأقسام من لوحة المالك.";
+  grid.append(empty);
+ }
 }
-const RENTAL_TOOL_CATEGORIES = [
- {name:"UnlockTool",icon:"🔓",services:[
-  ["UnlockTool | إيجار 6 ساعات (4 Source)",51.33],
-  ["UnlockTool | إيجار 6 ساعات (4 Source) (24x7)",51.92],
-  ["UnlockTool | إيجار 6 ساعات (1 Source)",48.38],
-  ["UnlockTool | إيجار 6 ساعات | Api 2 (4 Source)",54.28],
-  ["UnlockTool | إيجار حساب 6 ساعات (3 Source)",45.43],
-  ["UnlockTool | إيجار حساب 6 ساعات (2 Source)",70.80],
-  ["UnlockTool | إيجار 12 ساعة (1 Source)",96.17],
-  ["UnlockTool | إيجار حساب 12 ساعة (3 Source)",76.11],
-  ["UnlockTool | إيجار حساب 24 ساعة (3 Source)",92.04]
- ]},
- {name:"DFT PRO Tool",icon:"🧰",services:[
-  ["DFT PRO Tool | حساب 40 ساعة (2 Source)",162.25],
-  ["DFT PRO Tool | حساب 40 ساعة (1 Source)",118.00],
-  ["Dft Pro Tool Rent 48 Hour",129.80],
-  ["Dft Pro Tool Rent [48 Hours]",122.13],
-  ["Dft Pro Tool Rent 48 Hour [Emergency]",128.62]
- ]},
- {name:"TSM-Tool-PRO",icon:"🧰",services:[
-  ["Tsm tool [12H]",92.63],
-  ["Tsm tool [24H]",124.49],
-  ["TSM-Tools Rent [5 hours] | Source #2",76.70],
-  ["Tsm tool [6H]",66.67],
-  ["TSM Tool Pro/TSM Pro Edition Rent (5 Hours) - [instant-Auto API 24x7]",61.95],
-  ["TSM-Tools Rent [Time: 6 Hours] | Source #2",73.75],
-  ["TSM-Tools Rent [5 hours] V1",64.31],
-  ["TSM TOOL RENT 5 Hour V2 (Emergency)",64.90],
-  ["TSM Tool | حساب 5 ساعات (1 Source)",70.80],
-  ["TSM Tools | حساب 5 ساعات (2 Source)",88.50]
- ]},
- {name:"TFM Tool",icon:"🧰",services:[
-  ["TFM Tool | حساب 6 ساعات (2 Source)",103.25],
-  ["TFM Tool | إيجار 5 ساعات (1 Source)",59.00],
-  ["TFM Tool | إيجار 6 ساعات (4 Source)",62.54]
- ]},
- {name:"EFT PRO",icon:"🧰",services:[
-  ["EFT_Pro Digital Tool Login | (6 Hours) #1",79.06],
-  ["EFT_Pro Digital Tool Login | (12 Hours) #2",96.76],
-  ["إعادة فتح البوكس والدونجل للطلبات الخاصة بـ EFT فقط (1 Source)",0.00],
-  ["EFT_Pro Digital Tool Login | (24 Hours) #3",113.87],
-  ["EFT PRO | إيجار حساب 60 دقيقة (1 Source)",123.90],
-  ["EFT PRO | إيجار دونجل 30 دقيقة (3 Source)",85.55]
- ]},
- {name:"SK Unlocker",icon:"🧰",services:[
-  ["SK Unlocker PRO+Tablet | إيجار حساب 12 ساعة (3 Source)",86.73],
-  ["SK Unlocker PRO+Tablet | إيجار حساب 24 ساعة (3 Source)",107.38],
-  ["SK Unlocker PRO+Tablet | إيجار حساب 6 ساعات (3 Source)",65.49]
- ]}
-];
-const RENTAL_TOOL_NAMES = [
- "UnlockTool","DFT PRO Tool","Octoplus","TSM-Tool-PRO","TFM Tool","CM2 Dongle",
- "AMT Android Multi Tool","AndroidWinTool (AWT)","CP-Tools","MDM FIX Tool",
- "CF Tools","SK Unlocker","Pandora Tool","SIGMA PLUS","UMT BOX","EFT PRO",
- "Samsung Tool CellTool","MST MobileSea","Hydra Tool","KG Killer Tool",
- "Griffin-Unlocker","AnonySHU Tool","Z3X -- SamS Tool","TR-TOOLS",
- "RENT TOOLS","TMT Pro","RENT TOOLS 2"
-];
-let selectedRentalTool=null;
 function renderRentalTools(category){
  document.body.classList.add("rental-explorer-open");
  const grid=$("servicesGrid");grid.replaceChildren();
@@ -522,56 +482,52 @@ $("catalogBackBtn")?.addEventListener("click",()=>{
 });
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");
- if(!grid||!select)return;
+ if(!grid) return;
  grid.innerHTML='<div class="catalog-loading" role="status">جاري تجهيز الأقسام والخدمات...</div>';
- const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بعد 10 ثوانٍ. تحقق من الاتصال ثم أعد المحاولة.")),10000));
+ const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تحميل "+label+" بعد 10 ثوانٍ.")),10000))]);
  try{
-  const [serviceResult,categoryResult]=await Promise.race([
-   Promise.all([
-    supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
-    supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
-   ]),
-   timeout
-  ]);
-  if(serviceResult.error)throw serviceResult.error;
-  if(categoryResult.error)throw categoryResult.error;
-  serviceCache=serviceResult.data||[];
-  catalogServices=serviceCache;
-  catalogCategories=categoryResult.data||[];
-  select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
-  serviceCache.forEach(service=>select.add(new Option(service.name_ar,service.id)));
+  const categoryPromise=withTimeout(supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order"),"الأقسام");
+  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),"الخدمات");
+  const [categoryResult,serviceResult]=await Promise.allSettled([categoryPromise,servicePromise]);
+  if(categoryResult.status==="rejected") throw categoryResult.reason;
+  if(categoryResult.value.error) throw categoryResult.value.error;
+  catalogCategories=categoryResult.value.data||[];
+  if(serviceResult.status==="fulfilled"&&!serviceResult.value.error){
+   serviceCache=serviceResult.value.data||[];
+   catalogServices=serviceCache;
+  }else{
+   serviceCache=[];catalogServices=[];
+   console.error("services query failed",serviceResult.status==="rejected"?serviceResult.reason:serviceResult.value.error);
+  }
+  if(select){
+   select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
+   serviceCache.forEach(service=>select.add(new Option(service.name_ar,service.id)));
+  }
   renderCatalogCategories();
-  const categoryCount=$("homeCategoryCount");
-  if(categoryCount)categoryCount.textContent=String(catalogCategories.length);
-  const serviceCount=$("homeServiceCount");
-  if(serviceCount)serviceCount.textContent=String(serviceCache.length);
+  const categoryCount=$("homeCategoryCount");if(categoryCount)categoryCount.textContent=String(catalogCategories.length);
+  const serviceCount=$("homeServiceCount");if(serviceCount)serviceCount.textContent=String(serviceCache.length);
+  if(serviceResult.status==="rejected"||(serviceResult.status==="fulfilled"&&serviceResult.value.error)){
+   const warning=document.createElement("p");warning.className="catalog-load-warning";warning.setAttribute("role","status");
+   warning.textContent="الأقسام ظاهرة، لكن تعذر تحميل الخدمات. أعد المحاولة بعد قليل.";
+   grid.prepend(warning);
+   console.error("catalog services unavailable");
+   window.dispatchEvent(new CustomEvent("unlocly:catalog-failed"));
+   return;
+  }
   console.info("Catalog ready",{categories:catalogCategories.length,services:serviceCache.length});
   window.dispatchEvent(new CustomEvent("unlocly:catalog-ready"));
  }catch(error){
   console.error("catalog load failed",error);
   grid.replaceChildren();
-  const panel=document.createElement("div");
-  panel.className="catalog-empty catalog-load-error";
-  panel.setAttribute("role","alert");
-  const heading=document.createElement("strong");
-  heading.textContent="تعذر تجهيز الأقسام والخدمات";
-  const detail=document.createElement("p");
-  detail.textContent=error?.message||"حدث خطأ غير متوقع أثناء تحميل الكتالوج.";
-  const retry=document.createElement("button");
-  retry.type="button";
-  retry.className="btn";
-  retry.textContent="إعادة المحاولة";
-  retry.addEventListener("click",()=>{
-   retry.disabled=true;
-   retry.textContent="جاري إعادة المحاولة...";
-   loadServices();
-  });
-  panel.append(heading,detail,retry);
-  grid.append(panel);
+  const panel=document.createElement("div");panel.className="catalog-empty catalog-load-error";panel.setAttribute("role","alert");
+  const heading=document.createElement("strong");heading.textContent="تعذر تحميل الأقسام";
+  const detail=document.createElement("p");detail.textContent=error?.message||"حدث خطأ غير متوقع أثناء تحميل الكتالوج.";
+  const retry=document.createElement("button");retry.type="button";retry.className="btn";retry.textContent="إعادة المحاولة";
+  retry.addEventListener("click",()=>{retry.disabled=true;retry.textContent="جاري إعادة المحاولة...";loadServices();});
+  panel.append(heading,detail,retry);grid.append(panel);
   window.dispatchEvent(new CustomEvent("unlocly:catalog-failed"));
  }
 }
-
 // Start the public catalog immediately; do not wait for auth/account initialization.
 void loadServices();
 

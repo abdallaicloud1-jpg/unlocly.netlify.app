@@ -236,7 +236,7 @@ function renderCatalogCategories(){
   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=count+" خدمة";
   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
-  tile.addEventListener("click",()=>renderCatalogServices(category));
+  tile.addEventListener("click",()=>{if(brand==="rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else renderCatalogServices(category);});
   grid.append(tile);
  });
  if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
@@ -301,6 +301,7 @@ const RENTAL_TOOL_NAMES = [
 ];
 let selectedRentalTool=null;
 function renderRentalTools(category){
+ document.body.classList.add("rental-explorer-open");
  const grid=$("servicesGrid");grid.replaceChildren();
  $("catalogStepTitle").textContent="أدوات للإيجار";
  $("catalogStepHint").textContent="اختر الأداة لعرض الخدمات المتاحة وأسعار الإيجار";
@@ -330,10 +331,39 @@ function renderRentalServices(tool){
   const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=tool.icon;
   const title=document.createElement("h3");title.textContent=name;
   const amount=document.createElement("div");amount.className="price";amount.textContent=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
-  const note=document.createElement("div");note.className="note";note.textContent="تفاصيل الخدمة وطريقة الطلب ستُضاف في الخطوة التالية";
-  card.append(icon,title,amount,note);grid.append(card);
+  const note=document.createElement("div");note.className="note";note.textContent="راجع تفاصيل الخدمة قبل تقديم الطلب";
+  const button=document.createElement("button");button.type="button";button.className="btn rental-request-btn";button.textContent="طلب الخدمة";button.addEventListener("click",()=>openRentalRequest(tool,name,price));
+  card.append(icon,title,amount,note,button);grid.append(card);
  });
 }
+let selectedRentalRequest=null;
+function openRentalRequest(tool,serviceName,price){
+ selectedRentalRequest={tool:tool.name,serviceName,price};
+ $("rentalRequestTool").textContent=tool.name;
+ $("rentalRequestService").textContent=serviceName;
+ $("rentalRequestPrice").textContent=new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
+ $("rentalRequestName").value=currentUser?.user_metadata?.display_name||"";
+ $("rentalRequestPhone").value=currentUser?.user_metadata?.phone||"";
+ $("rentalRequestNote").value="";
+ $("rentalRequestMessage").textContent="";
+ $("rentalRequestBackdrop").classList.add("open");
+ $("rentalRequestBackdrop").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+}
+function closeRentalRequest(){
+ $("rentalRequestBackdrop").classList.remove("open");
+ $("rentalRequestBackdrop").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+}
+$("rentalRequestClose")?.addEventListener("click",closeRentalRequest);
+$("rentalRequestCancel")?.addEventListener("click",closeRentalRequest);
+$("rentalRequestBackdrop")?.addEventListener("click",e=>{if(e.target===$("rentalRequestBackdrop"))closeRentalRequest();});
+$("rentalRequestContinue")?.addEventListener("click",()=>{
+ if(!selectedRentalRequest)return;
+ const name=$("rentalRequestName").value.trim(),phone=$("rentalRequestPhone").value.trim();
+ if(!name||!phone){$("rentalRequestMessage").textContent="اكتب الاسم ورقم التواصل أولًا.";return;}
+ $("rentalRequestMessage").textContent="تمت مراجعة بيانات المعاينة. إرسال الطلب والدفع سيتم تفعليهما في مرحلة ربط الطلبات بعد اعتماد تفاصيل الخدمة.";
+});
 function renderCatalogServices(category){
  catalogSelectedCategory=category;
  if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
@@ -365,6 +395,7 @@ function renderCatalogServices(category){
 }
 $("catalogBackBtn")?.addEventListener("click",()=>{
  if(selectedRentalTool){selectedRentalTool=null;const category=catalogCategories.find(c=>c.slug==="tools-rental");if(category){renderRentalTools(category);return;}}
+ if(document.body.classList.contains("rental-explorer-open")){document.body.classList.remove("rental-explorer-open");catalogSelectedCategory=null;renderCatalogCategories();return;}
  catalogSelectedCategory=null;renderCatalogCategories();
 });
 async function loadServices(){

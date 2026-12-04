@@ -1031,11 +1031,26 @@ async function loadAdminCustomers(){
  catch(e){root.textContent=e.message;}
 }
 $("adminRefreshBtn")?.addEventListener("click",refreshAdmin);
+async function openOwnerWorkspace(){
+ $("view-owner").style.display="none";
+ $("view-site").style.display="";
+ if(!currentUser){openAuth("login");return;}
+ try{
+  await adminCall("admin_dashboard_summary");
+  $("view-site").style.display="none";
+  $("view-owner").style.display="";
+  showAdminPanel("overview");
+  await refreshAdmin();
+ }catch(error){
+  history.replaceState(null,"",location.pathname+location.search);
+  adminNotice("هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.",true);
+  alert("الدخول إلى مساحة الإدارة مخصص للحسابات المعتمدة فقط.");
+ }
+}
 window.addEventListener("hashchange",()=>{
- const isOwner=location.hash==="#owner";
- $("view-site").style.display=isOwner?"none":"";
- $("view-owner").style.display=isOwner?"":"none";
- if(isOwner){showAdminPanel("overview");refreshAdmin();}
+ if(location.hash==="#owner"){void openOwnerWorkspace();return;}
+ $("view-site").style.display="";
+ $("view-owner").style.display="none";
 });
-if(location.hash==="#owner"){ $("view-site").style.display="none";$("view-owner").style.display="";refreshAdmin(); }
+if(location.hash==="#owner"){void openOwnerWorkspace();}
 

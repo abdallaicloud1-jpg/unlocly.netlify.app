@@ -646,6 +646,27 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
  footer{padding-bottom:10px}
 }
 
+
+.home-account-details{margin-top:16px;padding:22px;border:1px solid #886f3f;border-radius:22px;background:linear-gradient(145deg,#102b1d,#071a12);box-shadow:0 16px 38px #0005}
+.home-account-details[hidden]{display:none}
+.home-section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.home-section-head small{color:#e3c16c;font-size:.65rem;font-weight:900;letter-spacing:1.2px}
+.home-section-head h2{margin:4px 0 0;color:#f3dfae;font-size:1.15rem}
+.home-section-head button{border:0;background:transparent;color:#e7c36d;font:inherit;font-size:.78rem;cursor:pointer}
+.account-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.account-stat-grid article{display:grid;justify-items:center;gap:5px;padding:17px 10px;border:1px solid #8e743d77;border-radius:16px;background:linear-gradient(145deg,#173b27,#0c2116);text-align:center}
+.account-stat-grid article span{font-size:1.35rem;color:#e5c16b}
+.account-stat-grid article b{font-size:1.3rem;color:#f6e6bd}
+.account-stat-grid article small{font-size:.72rem;color:#b9cdbd}
+.recent-head{margin-top:23px}
+.home-recent-orders{display:grid;gap:8px}
+.home-recent-orders>p{margin:0;padding:15px;color:#b8cbbd;border:1px dashed #55734f;border-radius:13px}
+.home-recent-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border:1px solid #365a3d;border-radius:13px;background:#ffffff08}
+.home-recent-row b{display:block;color:#f0e2bd;font-size:.84rem}
+.home-recent-row small{display:block;color:#adc3b2;font-size:.7rem;margin-top:4px}
+.home-recent-row em{font-style:normal;white-space:nowrap;color:#e6c66f;font-size:.72rem}
+@media(max-width:620px){.home-account-details{padding:15px}.account-stat-grid{gap:7px}.account-stat-grid article{padding:12px 5px}.account-stat-grid article small{font-size:.62rem}.account-stat-grid article b{font-size:1.05rem}.home-recent-row{padding:10px}.home-recent-row b{font-size:.72rem}.home-recent-row em{font-size:.64rem}}
+
 </style>
 </head>
 <body>
@@ -697,6 +718,16 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 <section class="wrap home-account" id="homeAccount" hidden>
   <div class="home-account-copy"><small>WELCOME BACK TO UNLOCLY</small><h2>مرحباً بك، <span id="homeAccountName">عميل Unlocly</span></h2><p>كل خدماتك وطلباتك ومحفظتك في مكان واحد.</p></div>
   <div class="home-account-actions"><a href="#submit" class="home-quick-link">⌕ <span>الخدمات</span></a><button type="button" class="home-quick-link" id="homeOrdersBtn">▤ <span>طلباتي</span></button><button type="button" class="home-quick-link" id="homeWalletBtn">▣ <span>محفظتي</span></button></div>
+</section>
+<section class="wrap home-account-details" id="homeAccountDetails" hidden>
+  <div class="home-section-head"><div><small>YOUR UNLOCLY SPACE</small><h2>إحصائيات حسابك</h2></div><button type="button" id="homeAllOrdersBtn">كل الطلبات ←</button></div>
+  <div class="account-stat-grid">
+    <article><span>▤</span><b id="homePendingCount">—</b><small>طلبات قيد المتابعة</small></article>
+    <article><span>✓</span><b id="homeCompletedCount">—</b><small>طلبات مكتملة</small></article>
+    <article><span>▣</span><b id="homeWalletSummary">—</b><small>رصيد المحفظة</small></article>
+  </div>
+  <div class="home-section-head recent-head"><div><small>RECENT ACTIVITY</small><h2>آخر الطلبات</h2></div></div>
+  <div id="homeRecentOrders" class="home-recent-orders"><p>سجّل الدخول لعرض آخر طلباتك.</p></div>
 </section>
 <section class="wrap premium-highlights" aria-label="مميزات Unlocly"><article><span></span><div><b>Apple أولاً</b><small>تخصص في خدمات أجهزة Apple</small></div></article><article><span>✦</span><div><b>أقسام متعددة</b><small>Xiaomi · Samsung · HONOR</small></div></article><article><span>⌁</span><div><b>دعم عن بُعد</b><small>مساندة فنية منظمة</small></div></article><article><span>🧰</span><div><b>أدوات للإيجار</b><small>قسم مستقل للأدوات والمعدات</small></div></article></section>
 <section class="wrap campaign-zone" aria-label="العروض والحملات">

@@ -505,6 +505,7 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 @media(max-width:900px){.catalog-explorer{padding:32px 18px}.hero-grid{min-height:0}.hero{padding:45px 0}.dashboard{grid-template-columns:1fr}}
 @media(max-width:560px){.catalog-explorer{margin-inline:10px;border-radius:20px;padding:26px 14px}.category-tile{min-height:180px}.hero{padding:35px 0}.hero .device-art{max-width:210px}.topbar-inner{min-height:66px}}
 
+.premium-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:-24px;position:relative;z-index:3}.premium-highlights article{display:flex;align-items:center;gap:13px;padding:17px 18px;border:1px solid #a9873d66;border-radius:15px;background:linear-gradient(145deg,#102b1e,#0a2117);box-shadow:0 14px 32px #0005}.premium-highlights article>span{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:13px;background:#d9b65a18;border:1px solid #c49b4b66;color:#f0d17b;font-size:1.25rem}.premium-highlights b,.premium-highlights small{display:block}.premium-highlights b{color:#f3dfaa;font-size:.9rem}.premium-highlights small{color:#a9c0af;font-size:.72rem;margin-top:3px}@media(max-width:850px){.premium-highlights{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}}@media(max-width:520px){.premium-highlights{grid-template-columns:1fr}.premium-highlights article{padding:13px}}
 </style>
 </head>
 <body>
@@ -553,6 +554,7 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
   </div>
 </section>
 
+<section class="wrap premium-highlights" aria-label="مميزات Unlocly"><article><span></span><div><b>Apple أولاً</b><small>تخصص في خدمات أجهزة Apple</small></div></article><article><span>✦</span><div><b>أقسام متعددة</b><small>Xiaomi · Samsung · HONOR</small></div></article><article><span>⌁</span><div><b>دعم عن بُعد</b><small>مساندة فنية منظمة</small></div></article><article><span>🧰</span><div><b>أدوات للإيجار</b><small>قسم مستقل للأدوات والمعدات</small></div></article></section>
 <section class="section wrap">
   <div class="carousel" id="promoCarousel">
     <div class="slide"><div class="promo-slide">Unlocly · Apple أولاً، وخدمات متعددة العلامات التجارية ودعم فني عن بُعد</div></div>
@@ -838,7 +840,7 @@ initCarousel('promoCarousel');
   }
   var saved=null;
   try{ saved=localStorage.getItem('unlocly-theme'); }catch(e){}
-  apply(saved);
+  apply(saved || 'dark');
   btn.addEventListener('click', function(){
     var cur=root.getAttribute('data-theme');
     var next = cur==='dark' ? 'light' : 'dark';

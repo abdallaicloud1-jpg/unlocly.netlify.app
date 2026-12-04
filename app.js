@@ -223,7 +223,7 @@ function renderCatalogCategories(){
  const rootSlugs={apple:"apple-services",xiaomi:"xiaomi-services",samsung:"samsung-services",huawei:"huawei-services",honor:"honor-services",remote:"remote-support",rental:"tools-rental",activation:"software-activations",boxes:"software-boxes",credit:"credit-topup"};
  const roots=brands.map(brand=>catalogCategories.find(c=>c.slug===rootSlugs[brand])).filter(Boolean);
  roots.forEach(category=>{
-  const brand=brandForCategory(category),meta=labels[brand],count=categoryServices(category).length;
+  const brand=brandForCategory(category),meta=labels[brand],count=brand==="apple"?APPLE_CHECK_SERVICES.length:categoryServices(category).length;
   const tile=document.createElement("button");tile.type="button";tile.className="category-tile";tile.dataset.brand=brand;
   const icon=document.createElement("span");icon.className="tile-icon";
    const logoUrls={apple:"https://cdn.simpleicons.org/apple/FFFFFF",xiaomi:"https://cdn.simpleicons.org/xiaomi/FF6900",samsung:"https://cdn.simpleicons.org/samsung/1428A0",huawei:"https://cdn.simpleicons.org/huawei/CF0A2C"};
@@ -486,7 +486,7 @@ function renderCatalogServices(category){
    const title=document.createElement("h3");title.textContent=child.name_ar;
    const desc=document.createElement("p");desc.textContent=child.description_ar||"خدمات الفحص والتشخيص";
    const bottom=document.createElement("div");bottom.className="tile-bottom";
-   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=categoryServices(child).length+" خدمة";
+   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=(child.slug==="apple-checks"?APPLE_CHECK_SERVICES.length:categoryServices(child).length)+" خدمة";
    const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
    bottom.append(qty,go);tile.append(icon,title,desc,bottom);
    tile.addEventListener("click",()=>renderCatalogServices(child));grid.append(tile);

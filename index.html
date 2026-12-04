@@ -539,6 +539,113 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 @media(max-width:900px){.campaign-zone{grid-template-columns:1fr}.campaign-main{min-height:290px}.campaign-side{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.campaign-zone{margin-top:22px;gap:12px}.campaign-main{padding:24px 18px;min-height:360px}.campaign-copy{max-width:100%}.campaign-art{inset:auto 0 0 0;height:145px;opacity:.72}.campaign-device{font-size:2.2rem}.phone-one{width:75px;height:125px}.phone-two{width:65px;height:110px}.campaign-side{grid-template-columns:1fr}.campaign-card{padding:17px}.founder-feature{padding:16px;gap:12px}.founder-monogram{width:50px;height:50px}.founder-copy h2{font-size:1.05rem}.founder-copy p{font-size:.75rem}.founder-signature{display:none}}
 
+
+/* Responsive storefront layout inspired by supplied mobile reference */
+.home-account{margin-top:20px;padding:20px 24px;border:1px solid #a98643;border-radius:22px;background:linear-gradient(110deg,#183b27,#071a12);display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 16px 38px #0005}
+.home-account[hidden]{display:none}
+.home-account-copy small,.promo-heading small{color:#e8c56e;font-size:.7rem;font-weight:900;letter-spacing:1.2px}
+.home-account-copy h2{color:#f4dfaa;margin:5px 0;font-size:1.35rem}.home-account-copy p{color:#c1d5c5;margin:0;font-size:.84rem}
+.home-account-actions{display:flex;gap:9px}
+.home-quick-link{min-width:84px;border:1px solid #b8954c66;border-radius:14px;padding:11px 14px;background:#ffffff0d;color:#f4e3b7;text-align:center;font:inherit;text-decoration:none;cursor:pointer;display:grid;gap:4px;justify-items:center}
+.home-quick-link span{font-size:.75rem}
+.promo-showcase{padding-top:34px}
+.promo-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:15px;gap:12px}
+.promo-heading h2{margin:5px 0 0;color:#f3dfad;font-size:1.35rem}
+.promo-heading>span{color:#d9bd7c;font-size:.8rem}
+.promo-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:14px}
+.promo-card{position:relative;isolation:isolate;min-height:190px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;padding:23px;border-radius:20px;border:1px solid #a9873d88;text-decoration:none;color:#fff2ca;box-shadow:0 16px 38px #0005}
+.promo-card:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;inset-inline-end:-50px;bottom:-90px;background:#eac96b18;filter:blur(4px)}
+.promo-apple{background:radial-gradient(circle at 80% 50%,#1c6844,#0a2d1d 60%,#06170f)}
+.promo-tech{background:linear-gradient(125deg,#0c3c3a,#10231e 80%)}
+.promo-rental{background:linear-gradient(125deg,#48371a,#1c281b 75%)}
+.promo-chip{border:1px solid #e9c56e88;border-radius:99px;padding:5px 9px;color:#f2d58a;font-size:.62rem;font-weight:900;letter-spacing:1px}
+.promo-card strong{font-size:1.25rem;line-height:1.4;position:relative;z-index:1}
+.promo-card small{color:#c8d7c8;font-size:.78rem;max-width:27ch;position:relative;z-index:1}
+.promo-card>b{color:#f0ce77;font-size:.8rem;margin-top:5px}
+.promo-visual{position:absolute;inset-inline-end:22px;bottom:10px;font-style:normal;font-size:5.8rem;opacity:.18;color:#f3d47c;filter:drop-shadow(0 10px 12px #0008)}
+.home-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}
+.home-metrics>div{display:flex;flex-direction:column;gap:5px;padding:17px 20px;border:1px solid #95783f88;border-radius:16px;background:linear-gradient(145deg,#153724,#0a2116);box-shadow:0 12px 28px #0004}
+.home-metrics b{color:#f1d17e;font-size:1.35rem}.home-metrics span{color:#c2d4c4;font-size:.78rem}
+.home-benefits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px auto}
+.home-benefits article{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #846c3d88;border-radius:15px;background:linear-gradient(145deg,#102a1d,#081b12)}
+.home-benefits article>span{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#d5b15b1c;color:#edcd79;font-size:1.4rem}
+.home-benefits b,.home-benefits small{display:block}.home-benefits b{color:#f2dfaf;font-size:.85rem}.home-benefits small{color:#b4c8b8;font-size:.7rem;margin-top:3px}
+.mobile-bottom-nav{display:none}
+@media(min-width:1100px){.catalog-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.category-tile{min-height:210px}.catalog-explorer{padding:42px 36px}.campaign-zone{margin-top:46px}}
+@media(max-width:900px){.promo-grid{grid-template-columns:1fr 1fr}.promo-apple{grid-column:1/-1}.home-benefits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+ body{padding-bottom:82px}
+ .wrap{padding-inline:13px}
+ .topbar-inner{min-height:64px}
+ .main-nav{display:none}
+ .top-actions .btn:not(#authOpenBtn){display:none}
+ .brand-text b{font-size:1rem}.brand-text small{font-size:.48rem}
+ .hero{padding:25px 0 24px}
+ .hero-grid{display:flex;flex-direction:column-reverse;gap:5px;text-align:right;min-height:0}
+ .hero-grid>div:last-child{align-self:center;height:112px}
+ .hero .device-art{max-width:155px;max-height:112px}
+ .hero h1{font-size:1.75rem;max-width:none;margin:12px 0}
+ .hero p{font-size:.83rem;line-height:1.85}
+ .hero-badges{justify-content:flex-start;gap:6px}
+ .hero-badges .badge{font-size:.65rem;padding:5px 8px}
+ .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .hero-actions .btn{padding:10px 8px;font-size:.8rem}
+ .premium-highlights{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+ .premium-highlights article{padding:11px;gap:8px}
+ .premium-highlights article>span{width:34px;height:34px}
+ .premium-highlights b{font-size:.75rem}.premium-highlights small{font-size:.63rem}
+ .campaign-zone{margin-top:18px}
+ .campaign-main{min-height:285px;padding:20px 16px}
+ .campaign-copy{max-width:100%}
+ .campaign-copy h2{font-size:1.45rem}
+ .campaign-copy p{font-size:.77rem;max-width:30ch}
+ .campaign-art{height:112px;opacity:.55}
+ .campaign-side{grid-template-columns:1fr}
+ .campaign-card{padding:13px}
+ .campaign-card h3{font-size:.9rem}.campaign-card p{font-size:.72rem}
+ .founder-feature{padding:13px;margin-top:12px}
+ .founder-copy h2{font-size:1rem}.founder-copy p{font-size:.68rem}
+ .promo-showcase{padding-top:24px}
+ .promo-heading h2{font-size:1.08rem}
+ .promo-grid{grid-template-columns:1fr 1fr;gap:8px}
+ .promo-card{min-height:175px;padding:13px;border-radius:15px}
+ .promo-apple{grid-column:1/-1;min-height:190px}
+ .promo-card strong{font-size:1rem}.promo-card small{font-size:.67rem}
+ .promo-visual{font-size:4.2rem}
+ .home-account{margin-top:13px;padding:14px;display:block}
+ .home-account-copy h2{font-size:1rem}.home-account-copy p{font-size:.72rem}
+ .home-account-actions{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr)}
+ .home-quick-link{min-width:0;padding:9px 5px;font-size:.85rem}
+ .home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+ .home-metrics>div{padding:13px}.home-metrics b{font-size:1.1rem}.home-metrics span{font-size:.68rem}
+ .catalog-explorer{margin-top:20px;padding:23px 13px}
+ .catalog-intro h2{font-size:1.25rem}
+ .catalog-intro p{font-size:.78rem}
+ .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .category-tile{min-height:150px;padding:12px;border-radius:15px}
+ .category-tile .tile-icon{width:42px;height:42px;font-size:1.3rem;margin-bottom:9px}
+ .category-tile h3{font-size:.85rem}.category-tile p{font-size:.68rem;line-height:1.55;margin-bottom:9px}
+ .category-tile .tile-bottom{font-size:.65rem;gap:4px;flex-wrap:wrap}
+ .category-tile .tile-count{padding:3px 7px}
+ .catalog-service-card{padding:12px;gap:7px}
+ .catalog-service-card h3{font-size:.85rem}
+ .catalog-service-card .note{font-size:.7rem;min-height:0}
+ .catalog-service-card .btn{font-size:.72rem;padding:9px 7px}
+ .home-benefits{grid-template-columns:1fr 1fr;gap:8px;margin:18px auto}
+ .home-benefits article{padding:10px;gap:7px}.home-benefits article>span{width:32px;height:32px}
+ .home-benefits b{font-size:.72rem}.home-benefits small{font-size:.62rem}
+ .dashboard{display:block}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .sidebar .widget{padding:12px}.sidebar .widget p{font-size:.68rem!important}
+ .main-col{margin-top:15px}
+ .case-grid{grid-template-columns:1fr}
+ .foot-row{padding-bottom:20px}
+ .mobile-bottom-nav{position:fixed;z-index:1000;inset:auto 9px 9px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));border:1px solid #b99750;border-radius:20px;background:#071c13f2;backdrop-filter:blur(18px);box-shadow:0 12px 35px #0009}
+ .mobile-bottom-nav a,.mobile-bottom-nav button{display:grid;justify-items:center;gap:3px;padding:5px 2px;border:0;border-radius:12px;background:transparent;color:#d7e3d4;text-decoration:none;font:inherit}
+ .mobile-bottom-nav span{font-size:1.2rem;line-height:1.1}.mobile-bottom-nav small{font-size:.62rem}
+ .mobile-bottom-nav .active{background:linear-gradient(145deg,#d6b15c,#92702f);color:#102618;font-weight:900}
+ footer{padding-bottom:10px}
+}
+
 </style>
 </head>
 <body>
@@ -587,6 +694,10 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
   </div>
 </section>
 
+<section class="wrap home-account" id="homeAccount" hidden>
+  <div class="home-account-copy"><small>WELCOME BACK TO UNLOCLY</small><h2>مرحباً بك، <span id="homeAccountName">عميل Unlocly</span></h2><p>كل خدماتك وطلباتك ومحفظتك في مكان واحد.</p></div>
+  <div class="home-account-actions"><a href="#submit" class="home-quick-link">⌕ <span>الخدمات</span></a><button type="button" class="home-quick-link" id="homeOrdersBtn">▤ <span>طلباتي</span></button><button type="button" class="home-quick-link" id="homeWalletBtn">▣ <span>محفظتي</span></button></div>
+</section>
 <section class="wrap premium-highlights" aria-label="مميزات Unlocly"><article><span></span><div><b>Apple أولاً</b><small>تخصص في خدمات أجهزة Apple</small></div></article><article><span>✦</span><div><b>أقسام متعددة</b><small>Xiaomi · Samsung · HONOR</small></div></article><article><span>⌁</span><div><b>دعم عن بُعد</b><small>مساندة فنية منظمة</small></div></article><article><span>🧰</span><div><b>أدوات للإيجار</b><small>قسم مستقل للأدوات والمعدات</small></div></article></section>
 <section class="wrap campaign-zone" aria-label="العروض والحملات">
   <div class="campaign-main">
@@ -607,13 +718,18 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 <section class="wrap founder-feature" aria-label="هوية المؤسس">
   <div class="founder-monogram">AA</div><div class="founder-copy"><small>FOUNDER · UNLOCLY</small><h2>Abdalla Ayman</h2><p>رؤية تقنية متخصصة في خدمات Apple وiCloud، مع منصة تجمع خدمات الأجهزة والدعم الفني عن بُعد في تجربة واحدة.</p></div><div class="founder-signature">ABDALLA<br>AYMAN</div>
 </section>
-<section class="section wrap">
-  <div class="carousel" id="promoCarousel">
-    <div class="slide"><div class="promo-slide">Unlocly · Apple أولاً، وخدمات متعددة العلامات التجارية ودعم فني عن بُعد</div></div>
-    <div class="carousel-nav"><button class="prev" aria-label="السابق">‹</button><div class="dots"><button class="dot-btn" aria-label="الشريحة الأولى"></button></div><button class="next" aria-label="التالي">›</button></div>
+<section class="section wrap promo-showcase" aria-label="عروض Unlocly">
+  <div class="promo-heading"><div><small>UNLOCLY OFFERS & SPOTLIGHT</small><h2>العروض والحملات المميزة</h2></div><span>اكتشف الجديد</span></div>
+  <div class="promo-grid">
+    <a class="promo-card promo-apple" href="#submit"><span class="promo-chip">APPLE SERVICES</span><strong>خدمات Apple<br>في مكان واحد</strong><small>اكتشف خدمات الفحص والتشخيص والدعم</small><b>استكشف الخدمات ←</b><i class="promo-visual apple-visual"></i></a>
+    <a class="promo-card promo-tech" href="#technicians"><span class="promo-chip">REMOTE SUPPORT</span><strong>دعم فني عن بُعد<br>للفنيين والمحترفين</strong><small>مساندة فنية منظمة حسب احتياجك</small><b>اعرف المزيد ←</b><i class="promo-visual tech-visual">⌁</i></a>
+    <a class="promo-card promo-rental" href="#submit"><span class="promo-chip">TOOLS RENTAL</span><strong>أدوات ومعدات<br>للإيجار</strong><small>تصفح الأدوات المتاحة وشروط الإيجار</small><b>تصفح القسم ←</b><i class="promo-visual rental-visual">🧰</i></a>
   </div>
 </section>
 
+<section class="wrap home-metrics" aria-label="مميزات المنصة">
+  <div><b id="homeCategoryCount">—</b><span>أقسام رئيسية</span></div><div><b id="homeServiceCount">—</b><span>خدمات متاحة</span></div><div><b>24/7</b><span>طلب ومتابعة إلكترونية</span></div><div><b>Global</b><span>خدمات عن بُعد</span></div>
+</section>
 <section class="section wrap catalog-explorer" id="submit">
   <div class="catalog-intro">
     <span class="catalog-kicker">UNLOCLY SERVICE CENTER</span>
@@ -660,6 +776,12 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
   </section>
 </main>
 
+<section class="wrap home-benefits">
+  <article><span>♧</span><div><b>خدمات متخصصة</b><small>Apple أولاً مع علامات تجارية متعددة</small></div></article>
+  <article><span>◈</span><div><b>متابعة واضحة</b><small>اعرف حالة طلبك من حسابك</small></div></article>
+  <article><span>⌁</span><div><b>دعم فني عن بُعد</b><small>مساندة للفنيين والعملاء</small></div></article>
+  <article><span>🧰</span><div><b>تأجير الأدوات</b><small>قسم مستقل للأدوات والمعدات</small></div></article>
+</section>
 <section class="section wrap" id="work">
   <div class="row-head"><h2>أعمالنا السابقة</h2><a href="#">عرض الكل</a></div>
   <div class="reach-strip">
@@ -692,6 +814,13 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
     <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a> · <a href="#owner">إدارة النظام</a></div>
   </div>
 </footer>
+<nav class="mobile-bottom-nav" aria-label="التنقل الرئيسي">
+  <a class="active" href="#"><span>⌂</span><small>الرئيسية</small></a>
+  <a href="#submit"><span>▦</span><small>الخدمات</small></a>
+  <button type="button" id="mobileOrdersBtn"><span>▤</span><small>طلباتي</small></button>
+  <a href="#technicians"><span>◉</span><small>الدعم الفني</small></a>
+  <button type="button" id="mobileAccountBtn"><span>♙</span><small>حسابي</small></button>
+</nav>
 </div>
 
 <div id="view-owner" style="display:none">

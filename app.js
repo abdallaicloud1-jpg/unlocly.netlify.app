@@ -249,8 +249,13 @@ function renderCatalogServices(category){
  if(!list.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
  list.forEach(service=>{
   const card=document.createElement("article");card.className="catalog-service-card";
-  const icon=document.createElement("div");icon.className="emoji";icon.textContent=service.service_type==="diagnostics"?"🔎":service.service_type==="repair"?"🛠️":service.service_type==="network_eligibility"?"📶":service.service_type==="account_recovery"?"🧾":service.service_type==="software_support"?"💻":"🎓";
+  const icon=document.createElement("div");icon.className="emoji";
+  const logoUrls={apple:"https://cdn.simpleicons.org/apple/FFFFFF",xiaomi:"https://cdn.simpleicons.org/xiaomi/FF6900",samsung:"https://cdn.simpleicons.org/samsung/1428A0",huawei:"https://cdn.simpleicons.org/huawei/CF0A2C"};
+  const brand=serviceBrand(service);
   if(service.image_path){const image=document.createElement("img");image.loading="lazy";image.alt=service.name_ar;image.className="service-cover";image.src=supabase.storage.from("service-media").getPublicUrl(service.image_path).data.publicUrl;card.append(image);}
+  if(logoUrls[brand]){const logo=document.createElement("img");logo.className="service-brand-logo";logo.src=logoUrls[brand];logo.alt=brand+" logo";logo.loading="lazy";icon.append(logo);}
+  else if(brand==="rental"){icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
+  else icon.textContent=service.service_type==="diagnostics"?"🔎":service.service_type==="repair"?"🛠️":service.service_type==="network_eligibility"?"📶":service.service_type==="account_recovery"?"🧾":service.service_type==="software_support"?"💻":"🎓";
   card.dataset.search=(service.name_ar+" "+(service.description_ar||"")).toLocaleLowerCase("ar");
   const title=document.createElement("h3");title.textContent=service.name_ar;
   const price=document.createElement("div");price.className="price";price.textContent=service.price==null?"السعر بعد مراجعة تفاصيل الطلب":new Intl.NumberFormat("ar-EG").format(service.price)+" "+service.currency;

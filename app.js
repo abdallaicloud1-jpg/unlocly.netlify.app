@@ -52,10 +52,10 @@ backdrop?.addEventListener("click", (event) => { if (event.target === backdrop) 
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && backdrop.classList.contains("open")) closeAuth(); });
 authTabs.forEach((tab) => tab.addEventListener("click", () => setAuthMode(tab.dataset.mode)));
 $("accountOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
-$("homeOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
-$("homeWalletBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
-$("mobileOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
-$("mobileAccountBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
+$("homeOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount("orders") : openAuth("login"));
+$("homeWalletBtn")?.addEventListener("click", () => currentUser ? showAccount("wallet") : openAuth("login"));
+$("mobileOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount("orders") : openAuth("login"));
+$("mobileAccountBtn")?.addEventListener("click", () => currentUser ? showAccount("account") : openAuth("login"));
 
 function statusLabel(status) {
   return ({
@@ -347,7 +347,7 @@ $("rentalPaymentContinue")?.addEventListener("click",()=>{
  const method=$("rentalPaymentMethod").value;
  if(!method){$("rentalPaymentMessage").textContent="اختر وسيلة الدفع أولًا.";return;}
  $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;
- $("rentalConfirmAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
+ $("rentalReviewAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
  $("rentalConfirmService").textContent=selectedRentalRequest.serviceName;
  setRentalStep(3);
 });
@@ -571,7 +571,7 @@ async function refreshHomeDashboard(){
 }
 $("homeAllOrdersBtn")?.addEventListener("click",()=>currentUser?showAccount():openAuth("login"));
 
-async function showAccount() {
+async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
   $("accountPanel").hidden = false;
@@ -583,6 +583,10 @@ async function showAccount() {
   refreshHomeDashboard();
   const orders = $("myOrders");
   orders.textContent = "جاري تحميل طلباتك...";
+  requestAnimationFrame(()=>{
+    const targetEl=target==="wallet"?$("myWallet")?.closest(".account-wallet"):target==="account"?$("accountPanel"):orders;
+    targetEl?.scrollIntoView({behavior:"smooth",block:"start"});
+  });
   const { data, error } = await supabase
     .from("orders")
     .select("id,order_number,service_name_snapshot,device_model,status,created_at")

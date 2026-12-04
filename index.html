@@ -754,6 +754,32 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
 .rental-request-actions .btn{flex:1;padding:13px}
 @media(max-width:760px){body.rental-explorer-open #servicesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rental-request-dialog{padding:18px 14px;border-radius:18px}.rental-progress{gap:4px;padding:9px}.rental-progress div{min-width:42px}.rental-progress i{max-width:28px}.rental-request-summary{grid-template-columns:auto 1fr}.rental-summary-price{grid-column:1/-1;text-align:start;display:flex;gap:8px;align-items:center}.rental-payment-placeholder{align-items:flex-start;flex-direction:column}.rental-payment-placeholder span{text-align:start}}
 
+
+/* Rental price visibility and guided service/payment flow */
+.rental-service-card .price{display:inline-flex!important;align-items:center;justify-content:center;background:#e4f3eb!important;color:#176b4f!important;border:1px solid #9acdb5!important;font-size:1rem!important;font-weight:900!important;padding:8px 15px!important;border-radius:999px!important;opacity:1!important;text-shadow:none!important}
+.rental-service-card .note{color:var(--text-dim)!important}
+.rental-step-screen[hidden]{display:none!important}
+.rental-detail-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:.85rem}
+.rental-detail-line span{color:var(--text-dim)}
+.rental-detail-line strong{text-align:end}
+.rental-payment-title{text-align:center;margin:18px 0 5px;font-size:1.15rem}
+.rental-payment-subtitle{color:var(--text-dim);text-align:center;font-size:.84rem;margin:0 0 14px}
+.rental-payment-amount{display:flex;justify-content:space-between;align-items:center;background:#eef6f1;border:1px solid #d2e5d9;border-radius:14px;padding:14px;margin:14px 0;color:#244b3c}
+.rental-payment-amount small{display:block;color:#62766c;font-size:.76rem}
+.rental-payment-amount strong{font-size:1.3rem;color:#173d30}
+.rental-payment-amount span{border-radius:9px;background:#347e65;color:white;padding:8px 12px;font-size:.82rem}
+.rental-payment-label{display:block;font-weight:800;margin:14px 0 7px;font-size:.88rem}
+.rental-payment-select{display:block;width:100%;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:13px;font:inherit}
+.rental-payment-instructions{margin-top:12px;padding:14px;background:#fff5d9;border:1px solid #ead9a8;border-radius:13px;color:#5d4a20}
+.rental-payment-instructions ul{padding-inline-start:20px;margin:8px 0 0;font-size:.82rem;line-height:1.9}
+.rental-confirm-list{border:1px solid var(--border);border-radius:13px;padding:8px 14px;margin:14px 0}
+.rental-confirm-list div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rental-confirm-list div:last-child{border:0}
+.rental-confirm-list span{color:var(--text-dim)}
+.rental-complete-mark{width:62px;height:62px;margin:22px auto 12px;border-radius:50%;display:grid;place-items:center;background:#e1f2e8;color:#247454;font-size:2rem;font-weight:900}
+.rental-request-actions{flex-wrap:wrap}
+.rental-request-actions .btn{min-width:0}
+
 </style>
 </head>
 <body>
@@ -1105,18 +1131,37 @@ body.rental-explorer-open .catalog-footnote{margin-top:auto}
 <div class="rental-request-backdrop" id="rentalRequestBackdrop" aria-hidden="true">
  <section class="rental-request-dialog" role="dialog" aria-modal="true" aria-labelledby="rentalRequestHeading">
   <button class="rental-request-close" id="rentalRequestClose" type="button" aria-label="إغلاق">×</button>
-  <header class="rental-request-head"><span class="catalog-kicker">UNLOCLY · RENTAL REQUEST</span><h2 id="rentalRequestHeading">بيانات طلب الإيجار</h2><p>راجع الخدمة والسعر ثم أدخل بيانات التواصل</p></header>
+  <header class="rental-request-head"><span class="catalog-kicker">UNLOCLY · RENTAL REQUEST</span><h2 id="rentalRequestHeading">بيانات الخدمة</h2><p id="rentalRequestSubtitle">راجع وصف الخدمة ومدتها وسعرها قبل المتابعة</p></header>
   <div class="rental-progress"><div class="active"><b>1</b><span>البيانات</span></div><i></i><div><b>2</b><span>الدفع</span></div><i></i><div><b>3</b><span>التأكيد</span></div><i></i><div><b>4</b><span>الاستلام</span></div></div>
-  <div class="rental-request-summary"><div class="rental-summary-icon">🧰</div><div><small id="rentalRequestTool"></small><strong id="rentalRequestService"></strong></div><div class="rental-summary-price"><small>السعر الظاهر</small><b id="rentalRequestPrice"></b></div></div>
-  <div class="rental-request-info"><b>تفاصيل الخدمة</b><p>سيتم إضافة تعليمات ومتطلبات هذه الخدمة بعد استلام تفاصيلها منك. لن نطلب بيانات دخول الأداة أو كلمات المرور داخل هذه الشاشة.</p></div>
-  <div class="rental-request-fields"><h3>أدخل بيانات التواصل</h3><label>الاسم<input id="rentalRequestName" maxlength="80" placeholder="الاسم بالكامل"></label><label>رقم التواصل<input id="rentalRequestPhone" type="tel" maxlength="24" placeholder="رقم الهاتف أو واتساب"></label><label>ملاحظات إضافية<textarea id="rentalRequestNote" rows="3" maxlength="500" placeholder="أي ملاحظة تخص طلب الإيجار (اختياري)"></textarea></label></div>
-  <div class="rental-payment-placeholder"><b>وسيلة الدفع</b><span>سيتم عرض وسائل الدفع بعد تجهيز مرحلة الطلبات والدفع.</span></div>
-  <div class="rental-request-total"><b>الإجمالي الظاهر</b><strong id="rentalRequestPriceCopy">—</strong></div>
+  <div class="rental-request-summary"><div class="rental-summary-icon">🧰</div><div><small id="rentalRequestTool"></small><strong id="rentalRequestService"></strong></div><div class="rental-summary-price"><small>السعر</small><b id="rentalRequestPrice"></b></div></div>
+  <section class="rental-step-screen" data-step="1">
+   <div class="rental-request-info"><b>تفاصيل الخدمة</b><p id="rentalServiceDescription"></p><div class="rental-detail-line"><span>المدة</span><strong id="rentalServiceDuration"></strong></div><div class="rental-detail-line"><span>تفاصيل الباقة</span><strong id="rentalServiceAccess"></strong></div></div>
+   <div class="rental-request-total"><b>الإجمالي النهائي</b><strong id="rentalRequestPriceCopy">—</strong></div>
+   <div class="rental-request-actions"><button class="btn" id="rentalRequestContinue" type="button">متابعة للدفع ←</button><button class="btn btn-ghost" id="rentalRequestCancel" type="button">إغلاق</button></div>
+  </section>
+  <section class="rental-step-screen" data-step="2" hidden>
+   <h3 class="rental-payment-title">ادفع بطريقة سهلة</h3><p class="rental-payment-subtitle">اختر وسيلة الدفع، وستظهر بيانات التحويل الرسمية بعد ربط وسائل الدفع الخاصة بالمنصة.</p>
+   <div class="rental-payment-amount"><div><small>المبلغ المطلوب تحويله (للحظ)</small><strong id="rentalPaymentAmount"></strong></div><span>نسخ المبلغ</span></div>
+   <label class="rental-payment-label" for="rentalPaymentMethod">اختر وسيلة الدفع</label>
+   <select id="rentalPaymentMethod" class="rental-payment-select"><option value="">اختر وسيلة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option><option value="usdt_trc20">USDT TRC20</option><option value="binance_pay">Binance Pay</option></select>
+   <div class="rental-payment-placeholder"><b>بيانات التحويل</b><span>ستظهر هنا بيانات التحويل التي يعتمدها مالك المنصة، ولا توجد بيانات دفع مفعّلة في هذه المعاينة.</span></div>
+   <div class="rental-payment-instructions"><b>تعليمات الدفع</b><ul><li>تأكد من المبلغ ووسيلة الدفع قبل التحويل.</li><li>لا تحول إلى رقم أو محفظة غير معتمدة داخل المنصة.</li><li>بعد تفعيل الدفع ستظهر خطوة إدخال بيانات التحويل وإثباته.</li></ul></div>
+   <label class="rental-payment-label" for="rentalPayerPhone">رقم الهاتف المحوِّل (يُطلب بعد تفعيل الدفع)</label><input id="rentalPayerPhone" class="rental-payment-select" type="tel" placeholder="سيُفعّل لاحقًا" disabled>
+   <div class="rental-request-total"><b>المبلغ المطلوب</b><strong id="rentalConfirmAmount">—</strong></div>
+   <div class="rental-request-message" id="rentalPaymentMessage" role="status"></div>
+   <div class="rental-request-actions"><button class="btn" id="rentalPaymentContinue" type="button">متابعة</button><button class="btn btn-ghost" id="rentalPaymentBack" type="button">تعديل بيانات الخدمة</button></div>
+  </section>
+  <section class="rental-step-screen" data-step="3" hidden>
+   <h3 class="rental-payment-title">مراجعة الطلب</h3><div class="rental-confirm-list"><div><span>الخدمة</span><b id="rentalConfirmService"></b></div><div><span>وسيلة الدفع</span><b id="rentalConfirmMethod"></b></div><div><span>الإجمالي</span><b id="rentalConfirmAmount"></b></div></div>
+   <p class="rental-payment-subtitle">سيتم تفعيل إرسال الطلب ورفع إثبات الدفع بعد ربط قاعدة الطلبات ووسائل الدفع المعتمدة.</p>
+   <div class="rental-request-actions"><button class="btn" id="rentalConfirmOrder" type="button">تأكيد ومتابعة</button><button class="btn btn-ghost" id="rentalConfirmBack" type="button">رجوع</button></div>
+  </section>
+  <section class="rental-step-screen" data-step="4" hidden>
+   <div class="rental-complete-mark">✓</div><h3 class="rental-payment-title">اكتملت معاينة خطوات الطلب</h3><p class="rental-payment-subtitle">تم عرض تفاصيل الخدمة والدفع والتأكيد. لم يتم إنشاء طلب حقيقي أو تنفيذ أي تحويل مالي.</p><button class="btn" id="rentalRequestDone" type="button">إغلاق</button>
+  </section>
   <div class="rental-request-message" id="rentalRequestMessage" role="status"></div>
-  <div class="rental-request-actions"><button class="btn" id="rentalRequestContinue" type="button">متابعة</button><button class="btn btn-ghost" id="rentalRequestCancel" type="button">رجوع</button></div>
  </section>
-</div>
-<div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
+</div><div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
   <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="auth-close" id="authCloseBtn" type="button" aria-label="إغلاق">×</button>
     <div class="auth-brand">UNLOCLY · حساب العميل</div>

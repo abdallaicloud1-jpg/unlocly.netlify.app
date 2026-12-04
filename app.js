@@ -236,13 +236,170 @@ function renderCatalogCategories(){
   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=count+" خدمة";
   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
-  tile.addEventListener("click",()=>renderCatalogServices(category));
+  tile.addEventListener("click",()=>{if(brand==="rental"){renderRentalTools(category);document.body.classList.add("rental-explorer-open");}else renderCatalogServices(category);});
   grid.append(tile);
  });
  if(!grid.children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لا توجد أقسام متاحة حاليًا.";grid.append(empty);}
 }
+const RENTAL_TOOL_CATEGORIES = [
+ {name:"UnlockTool",icon:"🔓",services:[
+  ["UnlockTool | إيجار 6 ساعات (4 Source)",51.33],
+  ["UnlockTool | إيجار 6 ساعات (4 Source) (24x7)",51.92],
+  ["UnlockTool | إيجار 6 ساعات (1 Source)",48.38],
+  ["UnlockTool | إيجار 6 ساعات | Api 2 (4 Source)",54.28],
+  ["UnlockTool | إيجار حساب 6 ساعات (3 Source)",45.43],
+  ["UnlockTool | إيجار حساب 6 ساعات (2 Source)",70.80],
+  ["UnlockTool | إيجار 12 ساعة (1 Source)",96.17],
+  ["UnlockTool | إيجار حساب 12 ساعة (3 Source)",76.11],
+  ["UnlockTool | إيجار حساب 24 ساعة (3 Source)",92.04]
+ ]},
+ {name:"DFT PRO Tool",icon:"🧰",services:[
+  ["DFT PRO Tool | حساب 40 ساعة (2 Source)",162.25],
+  ["DFT PRO Tool | حساب 40 ساعة (1 Source)",118.00],
+  ["Dft Pro Tool Rent 48 Hour",129.80],
+  ["Dft Pro Tool Rent [48 Hours]",122.13],
+  ["Dft Pro Tool Rent 48 Hour [Emergency]",128.62]
+ ]},
+ {name:"TSM-Tool-PRO",icon:"🧰",services:[
+  ["Tsm tool [12H]",92.63],
+  ["Tsm tool [24H]",124.49],
+  ["TSM-Tools Rent [5 hours] | Source #2",76.70],
+  ["Tsm tool [6H]",66.67],
+  ["TSM Tool Pro/TSM Pro Edition Rent (5 Hours) - [instant-Auto API 24x7]",61.95],
+  ["TSM-Tools Rent [Time: 6 Hours] | Source #2",73.75],
+  ["TSM-Tools Rent [5 hours] V1",64.31],
+  ["TSM TOOL RENT 5 Hour V2 (Emergency)",64.90],
+  ["TSM Tool | حساب 5 ساعات (1 Source)",70.80],
+  ["TSM Tools | حساب 5 ساعات (2 Source)",88.50]
+ ]},
+ {name:"TFM Tool",icon:"🧰",services:[
+  ["TFM Tool | حساب 6 ساعات (2 Source)",103.25],
+  ["TFM Tool | إيجار 5 ساعات (1 Source)",59.00],
+  ["TFM Tool | إيجار 6 ساعات (4 Source)",62.54]
+ ]},
+ {name:"EFT PRO",icon:"🧰",services:[
+  ["EFT_Pro Digital Tool Login | (6 Hours) #1",79.06],
+  ["EFT_Pro Digital Tool Login | (12 Hours) #2",96.76],
+  ["إعادة فتح البوكس والدونجل للطلبات الخاصة بـ EFT فقط (1 Source)",0.00],
+  ["EFT_Pro Digital Tool Login | (24 Hours) #3",113.87],
+  ["EFT PRO | إيجار حساب 60 دقيقة (1 Source)",123.90],
+  ["EFT PRO | إيجار دونجل 30 دقيقة (3 Source)",85.55]
+ ]},
+ {name:"SK Unlocker",icon:"🧰",services:[
+  ["SK Unlocker PRO+Tablet | إيجار حساب 12 ساعة (3 Source)",86.73],
+  ["SK Unlocker PRO+Tablet | إيجار حساب 24 ساعة (3 Source)",107.38],
+  ["SK Unlocker PRO+Tablet | إيجار حساب 6 ساعات (3 Source)",65.49]
+ ]}
+];
+const RENTAL_TOOL_NAMES = [
+ "UnlockTool","DFT PRO Tool","Octoplus","TSM-Tool-PRO","TFM Tool","CM2 Dongle",
+ "AMT Android Multi Tool","AndroidWinTool (AWT)","CP-Tools","MDM FIX Tool",
+ "CF Tools","SK Unlocker","Pandora Tool","SIGMA PLUS","UMT BOX","EFT PRO",
+ "Samsung Tool CellTool","MST MobileSea","Hydra Tool","KG Killer Tool",
+ "Griffin-Unlocker","AnonySHU Tool","Z3X -- SamS Tool","TR-TOOLS",
+ "RENT TOOLS","TMT Pro","RENT TOOLS 2"
+];
+let selectedRentalTool=null;
+function renderRentalTools(category){
+ document.body.classList.add("rental-explorer-open");
+ const grid=$("servicesGrid");grid.replaceChildren();
+ $("catalogStepTitle").textContent="أدوات للإيجار";
+ $("catalogStepHint").textContent="اختر الأداة لعرض الخدمات المتاحة وأسعار الإيجار";
+ $("catalogBackBtn").hidden=false;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار";
+ RENTAL_TOOL_NAMES.forEach(name=>{
+  const data=RENTAL_TOOL_CATEGORIES.find(item=>item.name===name);
+  const card=document.createElement("button");card.type="button";card.className="catalog-service-card rental-tool-card rental-tool-button";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=data?.icon||"🧰";
+  const title=document.createElement("h3");title.textContent=name;
+  const note=document.createElement("div");note.className="note";note.textContent=data?data.services.length+" خدمات متاحة":"الخدمات والتفاصيل ستُضاف لاحقًا";
+  card.append(icon,title,note);
+  if(data) card.addEventListener("click",()=>renderRentalServices(data));
+  else card.disabled=true;
+  grid.append(card);
+ });
+}
+function renderRentalServices(tool){
+ selectedRentalTool=tool;
+ const grid=$("servicesGrid");grid.replaceChildren();
+ $("catalogStepTitle").textContent=tool.name;
+ $("catalogStepHint").textContent="الخدمات والأسعار كما وردت في الصور المرسلة";
+ $("catalogBackBtn").hidden=false;
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار <span>›</span> "+tool.name;
+ tool.services.forEach(([name,price])=>{
+  const card=document.createElement("article");card.className="catalog-service-card rental-service-card";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=tool.icon;
+  const title=document.createElement("h3");title.textContent=name;
+  const amount=document.createElement("div");amount.className="price";amount.textContent=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
+  const note=document.createElement("div");note.className="note";note.textContent="راجع تفاصيل الخدمة قبل تقديم الطلب";
+  const button=document.createElement("button");button.type="button";button.className="btn rental-request-btn";button.textContent="طلب الخدمة";button.addEventListener("click",()=>openRentalRequest(tool,name,price));
+  card.append(icon,title,amount,note,button);grid.append(card);
+ });
+}
+let selectedRentalRequest=null;
+let selectedRentalRequest=null;
+let rentalRequestStep=1;
+function rentalFormatPrice(price){return new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";}
+function setRentalStep(step){
+ rentalRequestStep=step;
+ const screens=[...document.querySelectorAll(".rental-step-screen")];
+ screens.forEach(el=>el.hidden=Number(el.dataset.step)!==step);
+ document.querySelectorAll(".rental-progress div").forEach((el,index)=>{
+  el.classList.toggle("active",index+1===step);
+  el.classList.toggle("done",index+1<step);
+  const b=el.querySelector("b");if(b)b.textContent=index+1<step?"✓":String(index+1);
+ });
+ $("rentalRequestHeading").textContent=step===1?"بيانات الخدمة":step===2?"الدفع":step===3?"تأكيد الطلب":"استلام الطلب";
+ $("rentalRequestSubtitle").textContent=step===1?"راجع وصف الخدمة ومدتها وسعرها قبل المتابعة":step===2?"اختر وسيلة الدفع وراجع بيانات التحويل":step===3?"راجع ملخص الطلب قبل التأكيد":"تفاصيل الخطوة التالية";
+}
+function openRentalRequest(tool,serviceName,price){
+ selectedRentalRequest={tool:tool.name,serviceName,price};
+ $("rentalRequestTool").textContent=tool.name;
+ $("rentalRequestService").textContent=serviceName;
+ $("rentalRequestPrice").textContent=rentalFormatPrice(price);
+ $("rentalRequestPriceCopy").textContent=rentalFormatPrice(price);
+ $("rentalPaymentAmount").textContent=rentalFormatPrice(price);
+ $("rentalConfirmAmount").textContent=rentalFormatPrice(price);
+ const sixHours=/6 ساعات/i.test(serviceName);
+ $("rentalServiceDuration").textContent=sixHours?"مدة الإيجار: 6 ساعات":"مدة الإيجار موضحة في اسم الخدمة";
+ $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\d+\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
+ $("rentalServiceDescription").textContent=tool.name==="UnlockTool"?"خدمة إيجار وصول مؤقت إلى خدمة UnlockTool حسب الباقة المختارة. راجع مدة الإيجار وعدد المصادر الموضحين في اسم الخدمة.":"خدمة إيجار مؤقتة حسب الباقة والمدة الموضحتين في اسم الخدمة.";
+ $("rentalPaymentMethod").value="";
+ $("rentalPayerPhone").value="";
+ $("rentalPaymentMessage").textContent="";
+ $("rentalRequestMessage").textContent="";
+ $("rentalRequestBackdrop").classList.add("open");
+ $("rentalRequestBackdrop").setAttribute("aria-hidden","false");
+ document.body.style.overflow="hidden";
+ setRentalStep(1);
+}
+function closeRentalRequest(){
+ $("rentalRequestBackdrop").classList.remove("open");
+ $("rentalRequestBackdrop").setAttribute("aria-hidden","true");
+ document.body.style.overflow="";
+}
+$("rentalRequestClose")?.addEventListener("click",closeRentalRequest);
+$("rentalRequestCancel")?.addEventListener("click",closeRentalRequest);
+$("rentalRequestBackdrop")?.addEventListener("click",e=>{if(e.target===$("rentalRequestBackdrop"))closeRentalRequest();});
+$("rentalRequestContinue")?.addEventListener("click",()=>setRentalStep(2));
+$("rentalPaymentBack")?.addEventListener("click",()=>setRentalStep(1));
+$("rentalPaymentContinue")?.addEventListener("click",()=>{
+ const method=$("rentalPaymentMethod").value;
+ if(!method){$("rentalPaymentMessage").textContent="اختر وسيلة الدفع أولًا.";return;}
+ $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;
+ $("rentalConfirmAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
+ $("rentalConfirmService").textContent=selectedRentalRequest.serviceName;
+ setRentalStep(3);
+});
+$("rentalConfirmBack")?.addEventListener("click",()=>setRentalStep(2));
+$("rentalRequestDone")?.addEventListener("click",closeRentalRequest);
+$("rentalConfirmOrder")?.addEventListener("click",()=>{
+ $("rentalRequestMessage").textContent="هذه معاينة لتصميم الطلب فقط. لن يتم إرسال طلب أو تنفيذ دفع حتى ربط النظام واعتماد بيانات الدفع الرسمية.";
+ setRentalStep(4);
+});
 function renderCatalogServices(category){
  catalogSelectedCategory=category;
+ if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
  const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار",activation:"تفعيلات البرامج",boxes:"بوكسات السوفت وير",credit:"شحن الكريديت"};
@@ -269,21 +426,45 @@ function renderCatalogServices(category){
   card.append(icon,title,price,note,button);grid.append(card);
  });
 }
-$("catalogBackBtn")?.addEventListener("click",()=>{catalogSelectedCategory=null;renderCatalogCategories();});
+$("catalogBackBtn")?.addEventListener("click",()=>{
+ if(selectedRentalTool){selectedRentalTool=null;const category=catalogCategories.find(c=>c.slug==="tools-rental");if(category){renderRentalTools(category);return;}}
+ if(document.body.classList.contains("rental-explorer-open")){document.body.classList.remove("rental-explorer-open");catalogSelectedCategory=null;renderCatalogCategories();return;}
+ catalogSelectedCategory=null;renderCatalogCategories();
+});
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");
- const [serviceResult,categoryResult]=await Promise.all([
-  supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
-  supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
- ]);
- if(serviceResult.error||categoryResult.error){grid.textContent="تعذر تحميل الأقسام والخدمات حاليًا. حاول مرة أخرى لاحقًا.";console.error("catalog load failed",serviceResult.error?.message,categoryResult.error?.message);return;}
- serviceCache=serviceResult.data||[];catalogServices=serviceCache;catalogCategories=categoryResult.data||[];
- select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
- serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
- renderCatalogCategories();
- const categoryCount=$("homeCategoryCount"); if(categoryCount) categoryCount.textContent=String(catalogCategories.length);
- const serviceCount=$("homeServiceCount"); if(serviceCount) serviceCount.textContent=String(serviceCache.length);
+ if(!grid||!select)return;
+ grid.innerHTML='<div class="catalog-loading" role="status">جاري تجهيز الأقسام والخدمات...</div>';
+ const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بقاعدة البيانات. تحقق من الاتصال ثم أعد المحاولة.")),12000));
+ try{
+  const [serviceResult,categoryResult]=await Promise.race([
+   Promise.all([
+    supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
+    supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
+   ]),timeout
+  ]);
+  if(serviceResult.error)throw serviceResult.error;
+  if(categoryResult.error)throw categoryResult.error;
+  serviceCache=serviceResult.data||[];catalogServices=serviceCache;catalogCategories=categoryResult.data||[];
+  select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
+  serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
+  renderCatalogCategories();
+  const categoryCount=$("homeCategoryCount"); if(categoryCount) categoryCount.textContent=String(catalogCategories.length);
+  const serviceCount=$("homeServiceCount"); if(serviceCount) serviceCount.textContent=String(serviceCache.length);
+  console.info("Catalog ready",{categories:catalogCategories.length,services:serviceCache.length});
+ }catch(error){
+  console.error("catalog load failed",error);
+  grid.replaceChildren();
+  const panel=document.createElement("div");panel.className="catalog-empty catalog-load-error";
+  const heading=document.createElement("strong");heading.textContent="تعذر تجهيز الأقسام والخدمات";
+  const detail=document.createElement("p");detail.textContent=error.message||"تعذر الاتصال بالخادم. حاول مرة أخرى.";
+  const retry=document.createElement("button");retry.type="button";retry.className="btn";retry.textContent="إعادة المحاولة";retry.addEventListener("click",loadServices);
+  panel.append(heading,detail,retry);grid.append(panel);
+ }
 }
+
+// Start the public catalog immediately; do not wait for auth/account initialization.
+void loadServices();
 
 const searchInput = document.querySelector(".search-box input");
 searchInput?.addEventListener("input", () => {
@@ -384,8 +565,15 @@ supabase.auth.onAuthStateChange((_event, session) => {
     queueMicrotask(() => showAccount());
   }
 });
-const { data: initialAuth } = await supabase.auth.getUser();
-currentUser = initialAuth?.user || null;
+let initialAuth=null;
+try{
+ const authResult=await Promise.race([
+  supabase.auth.getUser(),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error("auth_timeout")),7000))
+ ]);
+ initialAuth=authResult.data;
+}catch(error){console.warn("Initial session lookup delayed; continuing public catalog startup.",error);}
+currentUser = initialAuth?.user || currentUser || null;
 updateAuthButton();
 
 authForm?.addEventListener("submit", async (event) => {
@@ -481,7 +669,7 @@ $("submitBtn")?.addEventListener("click", async () => {
   showAccount();
 });
 
-await loadServices();
+// Catalog loading is started above and is intentionally independent of auth startup.
 
 /* Account recovery */
 $("forgotPasswordBtn")?.addEventListener("click", async () => {

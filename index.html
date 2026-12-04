@@ -705,6 +705,55 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
 .learning-coming{color:#d8bd7c;opacity:.9}
 .learning-card{cursor:default}
 
+
+/* Rental catalog dedicated workspace */
+body.rental-explorer-open{overflow:hidden}
+body.rental-explorer-open .catalog-explorer{position:fixed;inset:0;z-index:75;display:flex;flex-direction:column;overflow:auto;max-width:none;width:100%;margin:0;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,calc((100vw - 1080px)/2)) calc(env(safe-area-inset-bottom,0px) + 28px);background:var(--bg)}
+body.rental-explorer-open .catalog-intro{display:none}
+body.rental-explorer-open .catalog-toolbar{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 14px}
+body.rental-explorer-open #servicesGrid{width:100%;max-width:1080px;margin:12px auto;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}
+body.rental-explorer-open .catalog-footnote{margin-top:auto}
+.rental-tool-button{appearance:none;-webkit-appearance:none;width:100%;font:inherit;color:var(--text);cursor:pointer}
+.rental-tool-button:disabled{opacity:.7;cursor:default}
+.rental-service-card{align-items:center;text-align:center;min-height:190px;justify-content:center;gap:9px}
+.rental-service-card h3{font-size:.84rem;overflow-wrap:anywhere;margin:0}
+.rental-service-card .price{font-weight:800;color:var(--header-2);background:var(--panel-2);border-radius:999px;padding:3px 10px}
+.rental-request-btn{margin-top:5px;min-width:130px}
+.rental-request-backdrop{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,22,16,.62);backdrop-filter:blur(8px);overflow:auto}
+.rental-request-backdrop.open{display:flex}
+.rental-request-dialog{position:relative;width:min(100%,760px);max-height:94vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.25)}
+.rental-request-close{position:absolute;top:14px;inset-inline-end:14px;border:0;background:var(--panel-2);color:var(--text);border-radius:50%;width:38px;height:38px;font-size:25px;cursor:pointer}
+.rental-request-head{text-align:center;padding:8px 36px 16px}
+.rental-request-head h2{margin:7px 0;font-size:1.35rem}
+.rental-request-head p{margin:0;color:var(--text-dim);font-size:.85rem}
+.rental-progress{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px auto 18px;max-width:560px;background:var(--panel-2);border:1px solid var(--border);border-radius:14px;padding:12px}
+.rental-progress div{display:grid;justify-items:center;gap:4px;color:var(--text-dim);font-size:.7rem;min-width:48px}
+.rental-progress b{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--border)}
+.rental-progress .active{color:var(--header-2);font-weight:800}
+.rental-progress .active b{background:var(--header-2);color:white}
+.rental-progress i{height:2px;flex:1;background:var(--border);max-width:60px}
+.rental-request-summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:13px;padding:14px;background:var(--panel-2);border:1px solid var(--border);border-radius:14px}
+.rental-summary-icon{width:54px;height:54px;border-radius:12px;background:var(--panel);display:grid;place-items:center;font-size:1.7rem}
+.rental-request-summary small{display:block;color:var(--text-dim);font-size:.75rem}
+.rental-request-summary strong{display:block;font-size:.9rem}
+.rental-summary-price{text-align:end}
+.rental-summary-price b{color:var(--header-2);font-size:1rem}
+.rental-request-info,.rental-payment-placeholder{margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:13px}
+.rental-request-info b,.rental-payment-placeholder b{display:block;margin-bottom:5px}
+.rental-request-info p{margin:0;color:var(--text-dim);font-size:.82rem}
+.rental-request-fields{margin-top:16px}
+.rental-request-fields h3{font-size:1rem;margin:0 0 10px}
+.rental-request-fields label{display:block;font-size:.82rem;font-weight:700;margin:10px 0}
+.rental-request-fields input,.rental-request-fields textarea{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.rental-payment-placeholder{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel-2);font-size:.82rem}
+.rental-payment-placeholder span{color:var(--text-dim);text-align:end}
+.rental-request-total{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:14px;background:var(--panel-2);border:1px solid var(--border);border-radius:12px}
+.rental-request-total strong{color:var(--header-2);font-size:1.15rem}
+.rental-request-message{min-height:22px;margin-top:8px;color:var(--header-2);font-size:.82rem}
+.rental-request-actions{display:flex;gap:10px;margin-top:8px}
+.rental-request-actions .btn{flex:1;padding:13px}
+@media(max-width:760px){body.rental-explorer-open #servicesGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rental-request-dialog{padding:18px 14px;border-radius:18px}.rental-progress{gap:4px;padding:9px}.rental-progress div{min-width:42px}.rental-progress i{max-width:28px}.rental-request-summary{grid-template-columns:auto 1fr}.rental-summary-price{grid-column:1/-1;text-align:start;display:flex;gap:8px;align-items:center}.rental-payment-placeholder{align-items:flex-start;flex-direction:column}.rental-payment-placeholder span{text-align:start}}
+
 </style>
 </head>
 <body>
@@ -1053,6 +1102,20 @@ footer{background:#02170f;border-top:1px solid #a9873d66;color:#cbdccf}
   </div>
 </div>
 
+<div class="rental-request-backdrop" id="rentalRequestBackdrop" aria-hidden="true">
+ <section class="rental-request-dialog" role="dialog" aria-modal="true" aria-labelledby="rentalRequestHeading">
+  <button class="rental-request-close" id="rentalRequestClose" type="button" aria-label="إغلاق">×</button>
+  <header class="rental-request-head"><span class="catalog-kicker">UNLOCLY · RENTAL REQUEST</span><h2 id="rentalRequestHeading">بيانات طلب الإيجار</h2><p>راجع الخدمة والسعر ثم أدخل بيانات التواصل</p></header>
+  <div class="rental-progress"><div class="active"><b>1</b><span>البيانات</span></div><i></i><div><b>2</b><span>الدفع</span></div><i></i><div><b>3</b><span>التأكيد</span></div><i></i><div><b>4</b><span>الاستلام</span></div></div>
+  <div class="rental-request-summary"><div class="rental-summary-icon">🧰</div><div><small id="rentalRequestTool"></small><strong id="rentalRequestService"></strong></div><div class="rental-summary-price"><small>السعر الظاهر</small><b id="rentalRequestPrice"></b></div></div>
+  <div class="rental-request-info"><b>تفاصيل الخدمة</b><p>سيتم إضافة تعليمات ومتطلبات هذه الخدمة بعد استلام تفاصيلها منك. لن نطلب بيانات دخول الأداة أو كلمات المرور داخل هذه الشاشة.</p></div>
+  <div class="rental-request-fields"><h3>أدخل بيانات التواصل</h3><label>الاسم<input id="rentalRequestName" maxlength="80" placeholder="الاسم بالكامل"></label><label>رقم التواصل<input id="rentalRequestPhone" type="tel" maxlength="24" placeholder="رقم الهاتف أو واتساب"></label><label>ملاحظات إضافية<textarea id="rentalRequestNote" rows="3" maxlength="500" placeholder="أي ملاحظة تخص طلب الإيجار (اختياري)"></textarea></label></div>
+  <div class="rental-payment-placeholder"><b>وسيلة الدفع</b><span>سيتم عرض وسائل الدفع بعد تجهيز مرحلة الطلبات والدفع.</span></div>
+  <div class="rental-request-total"><b>الإجمالي الظاهر</b><strong id="rentalRequestPriceCopy">—</strong></div>
+  <div class="rental-request-message" id="rentalRequestMessage" role="status"></div>
+  <div class="rental-request-actions"><button class="btn" id="rentalRequestContinue" type="button">متابعة</button><button class="btn btn-ghost" id="rentalRequestCancel" type="button">رجوع</button></div>
+ </section>
+</div>
 <div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
   <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="auth-close" id="authCloseBtn" type="button" aria-label="إغلاق">×</button>

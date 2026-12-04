@@ -266,6 +266,8 @@ async function loadServices(){
  select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
  serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
  renderCatalogCategories();
+ const categoryCount=$("homeCategoryCount"); if(categoryCount) categoryCount.textContent=String(catalogCategories.length);
+ const serviceCount=$("homeServiceCount"); if(serviceCount) serviceCount.textContent=String(serviceCache.length);
 }
 
 const searchInput = document.querySelector(".search-box input");

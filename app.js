@@ -342,6 +342,7 @@ function openRentalRequest(tool,serviceName,price){
  $("rentalRequestTool").textContent=tool.name;
  $("rentalRequestService").textContent=serviceName;
  $("rentalRequestPrice").textContent=new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
+ $("rentalRequestPriceCopy").textContent=$("rentalRequestPrice").textContent;
  $("rentalRequestName").value=currentUser?.user_metadata?.display_name||"";
  $("rentalRequestPhone").value=currentUser?.user_metadata?.phone||"";
  $("rentalRequestNote").value="";

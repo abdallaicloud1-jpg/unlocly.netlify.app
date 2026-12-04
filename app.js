@@ -433,17 +433,34 @@ $("catalogBackBtn")?.addEventListener("click",()=>{
 });
 async function loadServices(){
  const grid=$("servicesGrid"),select=$("f_service");
- const [serviceResult,categoryResult]=await Promise.all([
-  supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
-  supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
- ]);
- if(serviceResult.error||categoryResult.error){grid.textContent="تعذر تحميل الأقسام والخدمات حاليًا. حاول مرة أخرى لاحقًا.";console.error("catalog load failed",serviceResult.error?.message,categoryResult.error?.message);return;}
- serviceCache=serviceResult.data||[];catalogServices=serviceCache;catalogCategories=categoryResult.data||[];
- select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
- serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
- renderCatalogCategories();
- const categoryCount=$("homeCategoryCount"); if(categoryCount) categoryCount.textContent=String(catalogCategories.length);
- const serviceCount=$("homeServiceCount"); if(serviceCount) serviceCount.textContent=String(serviceCache.length);
+ if(!grid||!select)return;
+ grid.innerHTML='<div class="catalog-loading" role="status">جاري تجهيز الأقسام والخدمات...</div>';
+ const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة الاتصال بقاعدة البيانات. تحقق من الاتصال ثم أعد المحاولة.")),12000));
+ try{
+  const [serviceResult,categoryResult]=await Promise.race([
+   Promise.all([
+    supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),
+    supabase.from("service_categories").select("id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order")
+   ]),timeout
+  ]);
+  if(serviceResult.error)throw serviceResult.error;
+  if(categoryResult.error)throw categoryResult.error;
+  serviceCache=serviceResult.data||[];catalogServices=serviceCache;catalogCategories=categoryResult.data||[];
+  select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
+  serviceCache.forEach(s=>select.add(new Option(s.name_ar,s.id)));
+  renderCatalogCategories();
+  const categoryCount=$("homeCategoryCount"); if(categoryCount) categoryCount.textContent=String(catalogCategories.length);
+  const serviceCount=$("homeServiceCount"); if(serviceCount) serviceCount.textContent=String(serviceCache.length);
+  console.info("Catalog ready",{categories:catalogCategories.length,services:serviceCache.length});
+ }catch(error){
+  console.error("catalog load failed",error);
+  grid.replaceChildren();
+  const panel=document.createElement("div");panel.className="catalog-empty catalog-load-error";
+  const heading=document.createElement("strong");heading.textContent="تعذر تجهيز الأقسام والخدمات";
+  const detail=document.createElement("p");detail.textContent=error.message||"تعذر الاتصال بالخادم. حاول مرة أخرى.";
+  const retry=document.createElement("button");retry.type="button";retry.className="btn";retry.textContent="إعادة المحاولة";retry.addEventListener("click",loadServices);
+  panel.append(heading,detail,retry);grid.append(panel);
+ }
 }
 
 const searchInput = document.querySelector(".search-box input");
@@ -545,8 +562,15 @@ supabase.auth.onAuthStateChange((_event, session) => {
     queueMicrotask(() => showAccount());
   }
 });
-const { data: initialAuth } = await supabase.auth.getUser();
-currentUser = initialAuth?.user || null;
+let initialAuth=null;
+try{
+ const authResult=await Promise.race([
+  supabase.auth.getUser(),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error("auth_timeout")),7000))
+ ]);
+ initialAuth=authResult.data;
+}catch(error){console.warn("Initial session lookup delayed; continuing public catalog startup.",error);}
+currentUser = initialAuth?.user || currentUser || null;
 updateAuthButton();
 
 authForm?.addEventListener("submit", async (event) => {

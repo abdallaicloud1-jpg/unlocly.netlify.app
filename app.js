@@ -15,6 +15,7 @@ let currentUser = null;
 let serviceCache = [];
 let selectedOrderService = null;
 let selectedOrderPayment = null;
+let selectedRentalTool = null;
 
 function message(text, type = "") {
   authMessage.textContent = text;
@@ -263,6 +264,7 @@ function renderCatalogCategories(){
  }
 }
 function renderRentalTools(category){
+ selectedRentalTool = null;
  document.body.classList.add("rental-explorer-open");
  const grid=$("servicesGrid");grid.replaceChildren();
  $("catalogStepTitle").textContent="أدوات للإيجار";

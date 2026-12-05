@@ -1221,6 +1221,21 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 .required-mark{color:#c14e3c}
 @media(max-width:520px){.auth-dialog{padding:24px 18px}.auth-screen h2{font-size:1.4rem}}
 
+ 
+/* WhatsApp support and clearer owner service controls */
+.support-phone{display:block;text-align:center;direction:ltr;margin-top:7px;color:var(--text-dim);font-size:.8rem;font-weight:700}
+.whatsapp-float{position:fixed;z-index:45;bottom:24px;left:24px;display:flex;align-items:center;gap:9px;padding:12px 17px;border-radius:999px;background:#147b48;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 10px 28px #063b2b35;border:1px solid #ffffff50}
+.whatsapp-float span{font-size:1.15rem}.whatsapp-float b{font-size:.82rem}
+.admin-service-tools{display:grid;grid-template-columns:minmax(220px,2fr) minmax(180px,1fr);gap:12px;margin:12px 0}
+.admin-service-tools label{display:grid;gap:6px;font-size:.82rem;font-weight:700}
+.admin-service-tools input,.admin-service-tools select{width:100%;min-width:0;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;padding:10px;font:inherit}
+.admin-service-summary{font-size:.8rem;color:var(--text-dim);margin:8px 0 12px;line-height:1.8}
+#adminServiceNewBtn{margin:0 0 14px}
+@media(max-width:620px){
+ .whatsapp-float{left:12px;bottom:92px;padding:10px 13px}
+ .whatsapp-float b{font-size:.74rem}
+ .admin-service-tools{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -1364,7 +1379,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
     <div class="widget">
       <h4>فريق الدعم الفني</h4>
       <p style="font-size:.8rem;color:var(--text-dim);margin:0 0 10px">منصة متخصصة في خدمات Apple، مع دعم فني متعدد العلامات التجارية وخدمات عن بُعد.</p>
-      <a href="#submit" class="btn" style="width:100%;text-align:center;display:block">تواصل الآن</a>
+      <a href="https://wa.me/201018945038" class="btn" style="width:100%;text-align:center;display:block" target="_blank" rel="noopener noreferrer">تواصل عبر واتساب</a><small class="support-phone">01018945038</small>
     </div>
     <div class="widget"><h4>متابعة الطلبات</h4><p style="font-size:.8rem;color:var(--text-dim);margin:0">سجّل دخولك لمشاهدة طلباتك وحالتها من لوحة حسابك.</p><button class="btn" id="accountOrdersBtn" type="button">طلباتي</button></div>
     <div class="widget" id="forum" hidden>
@@ -1420,15 +1435,16 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 <footer id="contact">
   <div class="wrap foot-row">
     <div class="foot-social"><span>📸</span><span>📘</span><span>✈️</span></div><div><b>Abdalla Ayman</b><br><small>Founder · Unlocly</small></div>
-    <div>تواصل معنا عبر نموذج الطلب داخل الموقع</div>
+    <div>الدعم الفني عبر واتساب: <a href="https://wa.me/201018945038" target="_blank" rel="noopener noreferrer" dir="ltr">01018945038</a></div>
     <div>© 2026 Unlocly · <a href="#submit">تقديم طلب</a></div>
   </div>
 </footer>
+<a class="whatsapp-float" href="https://wa.me/201018945038" target="_blank" rel="noopener noreferrer" aria-label="تواصل مع الدعم الفني عبر واتساب"><span aria-hidden="true">◉</span><b>واتساب الدعم</b></a>
 <nav class="mobile-bottom-nav" aria-label="التنقل الرئيسي">
   <a class="active" href="#top"><span>⌂</span><small>الرئيسية</small></a>
   <a href="#submit"><span>▦</span><small>الخدمات</small></a>
   <button type="button" id="mobileOrdersBtn"><span>▤</span><small>طلباتي</small></button>
-  <a href="#technicians"><span>◉</span><small>الدعم الفني</small></a>
+  <a href="https://wa.me/201018945038" target="_blank" rel="noopener noreferrer"><span>◉</span><small>واتساب الدعم</small></a>
   <button type="button" id="mobileAccountBtn"><span>♙</span><small>حسابي</small></button>
 </nav>
 </div>
@@ -1456,6 +1472,8 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
       <section class="admin-panel" id="admin-services">
         <div class="admin-card">
           <h3>إضافة أو تعديل خدمة</h3>
+          <p>اختر خدمة من الجدول لتعديل بياناتها، أو ابدأ خدمة جديدة. المسودات تظهر هنا ويمكنك مراجعتها دون نشرها.</p>
+          <button class="btn btn-ghost" type="button" id="adminServiceNewBtn">＋ إضافة خدمة جديدة</button>
           <form id="adminServiceForm" class="admin-form">
             <input type="hidden" id="adminServiceId">
             <label>اسم الخدمة<input id="adminServiceName" required maxlength="160"></label>
@@ -1471,7 +1489,15 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
             <button class="btn btn-ghost" type="button" id="adminServiceClear">تفريغ النموذج</button>
           </form>
         </div>
-        <div class="admin-card"><h3>كتالوج الخدمات</h3><div id="adminServices" class="admin-table-wrap">تحميل الخدمات...</div></div>
+        <div class="admin-card">
+          <h3>كتالوج الخدمات</h3>
+          <div class="admin-service-tools">
+            <label>ابحث عن خدمة<input id="adminServiceSearch" type="search" placeholder="اسم الخدمة أو الوصف أو القسم"></label>
+            <label>تصفية حسب الحالة<select id="adminServiceStatusFilter"><option value="all">كل الحالات</option><option value="draft">مسودة</option><option value="active">متاحة</option><option value="paused">متوقفة</option><option value="maintenance">صيانة</option></select></label>
+          </div>
+          <div id="adminServiceSummary" class="admin-service-summary" role="status"></div>
+          <div id="adminServices" class="admin-table-wrap">تحميل الخدمات...</div>
+        </div>
         <div class="admin-card">
           <h3>إدارة الأقسام</h3>
           <form id="adminCategoryForm" class="admin-form">

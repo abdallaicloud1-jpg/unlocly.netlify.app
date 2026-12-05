@@ -212,8 +212,14 @@ function serviceBrand(service){
  return "other";
 }
 function categoryServices(category){
- const brand=brandForCategory(category);
- return catalogServices.filter(s=>s.category_id===category.id || (brand!=="other" && serviceBrand(s)===brand));
+ return catalogServices.filter(s=>s.category_id===category.id);
+}
+function categoryServiceCount(category){
+ const childIds=catalogCategories.filter(c=>c.parent_id===category.id).map(c=>c.id);
+ return categoryServices(category).length+childIds.reduce((sum,id)=>{
+  const child=catalogCategories.find(c=>c.id===id);
+  return sum+(child?categoryServiceCount(child):0);
+ },0);
 }
 function renderCatalogCategories(){
  const grid=$("servicesGrid");
@@ -249,8 +255,7 @@ function renderCatalogCategories(){
   const desc=document.createElement("p");desc.textContent=meta[2];
   const bottom=document.createElement("div");bottom.className="tile-bottom";
   const qty=document.createElement("span");qty.className="tile-count";
-  const children=catalogCategories.filter(c=>c.parent_id===category.id);
-  const count=category.slug==="apple-services"?APPLE_CHECK_SERVICES.length:categoryServices(category).length+children.length;
+  const count=categoryServiceCount(category);
   qty.textContent=count+" خدمة";
   const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
   bottom.append(qty,go);tile.append(icon,title,desc,bottom);
@@ -462,7 +467,6 @@ function renderAppleCheckCatalog(){
 }
 function renderCatalogServices(category){
  catalogSelectedCategory=category;
- if(category.slug==="apple-checks"){renderAppleCheckCatalog();return;}
  if(brandForCategory(category)==="rental"){renderRentalTools(category);return;}
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
@@ -479,7 +483,7 @@ function renderCatalogServices(category){
    const title=document.createElement("h3");title.textContent=child.name_ar;
    const desc=document.createElement("p");desc.textContent=child.description_ar||"خدمات الفحص والتشخيص";
    const bottom=document.createElement("div");bottom.className="tile-bottom";
-   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=(child.slug==="apple-checks"?APPLE_CHECK_SERVICES.length:categoryServices(child).length)+" خدمة";
+   const qty=document.createElement("span");qty.className="tile-count";qty.textContent=categoryServiceCount(child)+" خدمة";
    const go=document.createElement("span");go.textContent="استعرض الخدمات ←";
    bottom.append(qty,go);tile.append(icon,title,desc,bottom);
    tile.addEventListener("click",()=>renderCatalogServices(child));grid.append(tile);
@@ -487,7 +491,6 @@ function renderCatalogServices(category){
   $("catalogStepTitle").textContent=(titles[brand]||category.name_ar)+" · الأقسام";
   $("catalogStepHint").textContent="اختر نوع الفحص لعرض الخدمات المتاحة";
   $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
-  return;
  }
  const list=categoryServices(category);
  if(!list.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
@@ -504,8 +507,12 @@ function renderCatalogServices(category){
   const title=document.createElement("h3");title.textContent=service.name_ar;
   const price=document.createElement("div");price.className="price";price.textContent=service.price==null?"السعر بعد مراجعة تفاصيل الطلب":new Intl.NumberFormat("ar-EG").format(service.price)+" "+service.currency;
   const note=document.createElement("div");note.className="note";note.textContent=service.description_ar||"تفاصيل الخدمة متاحة عند تقديم الطلب";
-  const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="عرض التفاصيل وطلب الخدمة";button.addEventListener("click",()=>openServiceOrder(service));
-  card.append(icon,title,price,note,button);grid.append(card);
+  const button=document.createElement("button");button.type="button";button.className="btn";
+  const orderable=service.status==="active"&&Number(service.price)>0;
+  if(orderable){button.textContent="عرض التفاصيل وطلب الخدمة";button.addEventListener("click",()=>openServiceOrder(service));}
+  else{button.disabled=true;button.textContent=service.status==="active"?"السعر يحتاج مراجعة":"قريبًا · غير متاح للطلب";button.title="يمكن تعديل حالة الخدمة وسعرها من لوحة المالك";}
+  const state=document.createElement("span");state.className="service-status";state.textContent=service.status==="active"?(orderable?"متاحة للطلب":"نشطة · بانتظار السعر"):service.status==="paused"?"متوقفة مؤقتًا":service.status==="maintenance"?"تحت الصيانة":"قيد التجهيز";
+  card.append(icon,title,price,note,state,button);grid.append(card);
  });
 }
 $("catalogBackBtn")?.addEventListener("click",()=>{
@@ -536,7 +543,7 @@ async function loadServices(){
  const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تحميل "+label+" بعد 10 ثوانٍ.")),10000))]);
  try{
   const categoryPromise=withTimeout(supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order"),"الأقسام");
-  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path").eq("status","active").order("name_ar"),"الخدمات");
+  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path,status").order("name_ar"),"الخدمات");
   const [categoryResult,serviceResult]=await Promise.allSettled([categoryPromise,servicePromise]);
   if(categoryResult.status==="rejected") throw categoryResult.reason;
   if(categoryResult.value.error) throw categoryResult.value.error;

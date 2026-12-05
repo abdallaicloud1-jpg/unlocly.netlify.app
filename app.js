@@ -698,15 +698,19 @@ authForm?.addEventListener("submit", async (event) => {
   const password = $("authPassword").value;
   const submit = $("authSubmitBtn");
   submit.disabled = true;
-  message("جاري تسجيل الدخول...");
+  message("جاري الاتصال بالخادم والتحقق من بيانات الدخول...");
+  submit.textContent = "جارٍ التحقق...";
   try {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    message("تم تسجيل الدخول بنجاح.", "success");
+    message("تم تسجيل الدخول بنجاح. جاري تحميل حسابك...", "success");
   } catch (error) {
-    message(error.message || "تعذر تسجيل الدخول. راجع البيانات وحاول مرة أخرى.", "error");
+    const raw = String(error?.message || "");
+    const friendly = /invalid login credentials/i.test(raw) ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : /email not confirmed/i.test(raw) ? "يجب تأكيد البريد الإلكتروني أولًا من الرسالة المرسلة إليك." : /network|fetch/i.test(raw) ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : (raw || "تعذر تسجيل الدخول. حاول مرة أخرى.");
+    message(friendly, "error");
   } finally {
     submit.disabled = false;
+    submit.textContent = "تسجيل الدخول";
   }
 });
 

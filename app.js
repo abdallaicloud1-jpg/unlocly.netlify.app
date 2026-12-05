@@ -313,16 +313,15 @@ function setRentalStep(step){
  $("rentalRequestHeading").textContent=step===1?"بيانات الخدمة":step===2?"الدفع":step===3?"تأكيد الطلب":"استلام الطلب";
  $("rentalRequestSubtitle").textContent=step===1?"راجع وصف الخدمة ومدتها وسعرها قبل المتابعة":step===2?"اختر وسيلة الدفع وراجع بيانات التحويل":step===3?"راجع ملخص الطلب قبل التأكيد":"تفاصيل الخطوة التالية";
 }
-function openRentalRequest(tool,serviceName,price){
- selectedRentalRequest={tool:tool.name,serviceName,price};
+function openRentalRequest(tool,serviceName,price,serviceId=null){
+ selectedRentalRequest={tool:tool.name,serviceName,price,serviceId:serviceId||tool.serviceId||null};
  $("rentalRequestTool").textContent=tool.name;
  $("rentalRequestService").textContent=serviceName;
  $("rentalRequestPrice").textContent=rentalFormatPrice(price);
  $("rentalRequestPriceCopy").textContent=rentalFormatPrice(price);
  $("rentalPaymentAmount").textContent=rentalFormatPrice(price);
  $("rentalConfirmAmount").textContent=rentalFormatPrice(price);
- const sixHours=/6 ساعات/i.test(serviceName);
- $("rentalServiceDuration").textContent=sixHours?"مدة الإيجار: 6 ساعات":"مدة الإيجار موضحة في اسم الخدمة";
+ $("rentalServiceDuration").textContent=/6 ساعات/i.test(serviceName)?"مدة الإيجار: 6 ساعات":"مدة الإيجار موضحة في اسم الخدمة";
  $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\d+\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
  $("rentalServiceDescription").textContent=tool.name==="UnlockTool"?"خدمة إيجار وصول مؤقت إلى خدمة UnlockTool حسب الباقة المختارة. راجع مدة الإيجار وعدد المصادر الموضحين في اسم الخدمة.":"خدمة إيجار مؤقتة حسب الباقة والمدة الموضحتين في اسم الخدمة.";
  $("rentalPaymentMethod").value="";
@@ -342,21 +341,52 @@ function closeRentalRequest(){
 $("rentalRequestClose")?.addEventListener("click",closeRentalRequest);
 $("rentalRequestCancel")?.addEventListener("click",closeRentalRequest);
 $("rentalRequestBackdrop")?.addEventListener("click",e=>{if(e.target===$("rentalRequestBackdrop"))closeRentalRequest();});
-$("rentalRequestContinue")?.addEventListener("click",()=>setRentalStep(2));
+$("rentalRequestContinue")?.addEventListener("click",()=>{
+ if(!selectedRentalRequest?.serviceId){$("rentalRequestMessage").textContent="الخدمة غير مرتبطة بمعرّف قاعدة البيانات بعد. لن ننشئ طلبًا غير قابل للربط.";return;}
+ if(!Number.isFinite(Number(selectedRentalRequest.price))||Number(selectedRentalRequest.price)<=0){$("rentalRequestMessage").textContent="سعر هذه الخدمة غير محدد. يرجى مراجعة الإدارة قبل الطلب.";return;}
+ setRentalStep(2);
+});
 $("rentalPaymentBack")?.addEventListener("click",()=>setRentalStep(1));
 $("rentalPaymentContinue")?.addEventListener("click",()=>{
  const method=$("rentalPaymentMethod").value;
+ const phone=$("rentalPayerPhone").value.trim();
  if(!method){$("rentalPaymentMessage").textContent="اختر وسيلة الدفع أولًا.";return;}
+ if(!/^\+?[0-9 ()-]{8,20}$/.test(phone)){$("rentalPaymentMessage").textContent="اكتب رقم الموبايل الذي ستدفع منه بشكل صحيح.";return;}
  $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;
  $("rentalReviewAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
  $("rentalConfirmService").textContent=selectedRentalRequest.serviceName;
+ $("rentalConfirmPhone").textContent=phone;
  setRentalStep(3);
 });
 $("rentalConfirmBack")?.addEventListener("click",()=>setRentalStep(2));
 $("rentalRequestDone")?.addEventListener("click",closeRentalRequest);
-$("rentalConfirmOrder")?.addEventListener("click",()=>{
- $("rentalRequestMessage").textContent="هذه معاينة لتصميم الطلب فقط. لن يتم إرسال طلب أو تنفيذ دفع حتى ربط النظام واعتماد بيانات الدفع الرسمية.";
- setRentalStep(4);
+$("rentalConfirmOrder")?.addEventListener("click",async()=>{
+ const button=$("rentalConfirmOrder");
+ button.disabled=true;
+ button.textContent="جاري إنشاء الطلب...";
+ $("rentalRequestMessage").textContent="";
+ try{
+  const {data,error}=await supabase.rpc("create_guest_order",{
+   p_service_id:selectedRentalRequest.serviceId,
+   p_device_brand:selectedRentalRequest.tool,
+   p_device_model:selectedRentalRequest.serviceName,
+   p_payer_phone:$("rentalPayerPhone").value.trim(),
+   p_payment_method:$("rentalPaymentMethod").value,
+   p_identifier_last4:null,
+   p_customer_notes:"طلب زائر لخدمة إيجار. لا يتطلب إنشاء حساب."
+  });
+  if(error) throw error;
+  $("rentalCreatedNumber").textContent=String(data.order_number);
+  $("rentalCreatedPhone").textContent=$("rentalPayerPhone").value.trim();
+  $("rentalCreatedToken").textContent=data.tracking_token;
+  $("rentalCreatedSummary").textContent="تم حفظ الطلب رقم "+data.order_number+" بإجمالي "+rentalFormatPrice(data.amount)+"، وحالته الآن بانتظار الدفع. لم يتم تأكيد الدفع.";
+  setRentalStep(4);
+ }catch(error){
+  $("rentalRequestMessage").textContent=error.message==="service_price_not_configured"?"سعر الخدمة غير مضبوط في قاعدة البيانات.":"تعذر إنشاء الطلب: "+(error.message||"خطأ غير معروف");
+ }finally{
+  button.disabled=false;
+  button.textContent="تأكيد وإنشاء الطلب";
+ }
 });
 const APPLE_CHECK_SERVICES = [{"name":"اتشك كلين-لوست ايفون - iCloud Clean/Lost Status ✔️","price":1.77},{"name":"✅ اتشيك iCloud كامل | كلين + لوست + الشبكة | iPhone iPad Check | Clean Lost Carrier (1)","price":5.9},{"name":"✅ اتشيك iCloud كامل | كلين + لوست + الشبكة | iPhone iPad Check | Clean Lost Carrier (2)","price":14.75},{"name":"اتشك سولد صغير فقط - Sold By mini Info","price":59},{"name":"اتشك سولد فقط - Sold By Info","price":73.75},{"name":"اتشك كامل للجهاز سولد وكيز - Full GSX ⚡","price":88.5},{"name":"iPHONE MODEL COLOR & CAPACITY","price":1.18},{"name":"XIAOMI | REDMI | POCO WARRANTY INFO","price":4.72},{"name":"APPLE WARRANTY STATUS - BY SERIAL","price":1.18},{"name":"iPHONE CARRIER & CHIMAERA DETECT","price":5.9},{"name":"iPHONE CARRIER & FMI & BLACKLIST - S2","price":12.39},{"name":"APPLE GSX PREMIUM - PROMO","price":34.22},{"name":"BRAZIL BLACKLIST STATUS","price":4.72},{"name":"APPLE ACTIVATION STATUS - PRO","price":1.77},{"name":"UNITY CELLECOR INFO","price":0.59},{"name":"SPARX INFO","price":0.59},{"name":"NOTHING PHONE INFO","price":1.18},{"name":"VERIZON USA STATUS - PRO","price":3.54},{"name":"CSPIRE USA STATUS - PRO","price":4.13},{"name":"TRACFONE USA STATUS - PRO","price":2.95},{"name":"XFINITY USA STATUS - PRO","price":4.13},{"name":"APPLE PART NUMBER - MPN","price":7.08},{"name":"SAMSUNG KNOX GUARD INFO","price":13.57},{"name":"SAMSUNG INFO","price":3.54},{"name":"APPLE GSX REPAIR ELIGIBILITY","price":8.26},{"name":"VIVO | IQOO INFO","price":0.59},{"name":"APPLE CARRIER + MDM & iCLOUD & GSX STATUS","price":17.11},{"name":"APPLE GSX CASES & REPAIRS","price":61.36},{"name":"iPHONE & MAC iCLOUD CLEAN/LOST STATUS","price":9.44},{"name":"AT&T USA STATUS & UNLOCK","price":20.65},{"name":"APPLE GSX PREMIUM DETAILS","price":94.99},{"name":"iPHONE CARRIER & FMI & BLACKLIST","price":5.9},{"name":"APPLE iCLOUD ID HINT","price":23.6},{"name":"DOOGEE INFO","price":2.95},{"name":"WW BLACKLIST STATUS","price":1.77},{"name":"APPLE MDM STATUS","price":10.62},{"name":"KYOCERA INFO","price":2.95},{"name":"APPLE MDM & iCLOUD STATUS","price":11.8},{"name":"OPPO | ONEPLUS | REALME - EUROPE INFO","price":12.39},{"name":"SIM ICCID | IMSI INFO","price":0},{"name":"ASUS INFO","price":3.54},{"name":"iPHONE CARRIER","price":3.54},{"name":"XIAOMI | REDMI | POCO MI LOCK ON/OFF INFO","price":5.31},{"name":"APPLE REPLACEMENTS HISTORY","price":40.71},{"name":"APPLE SERIAL INFO","price":0.59},{"name":"T-MOBILE USA STATUS - PRO","price":2.95},{"name":"MACBOOK & iMAC iCLOUD ON/OFF STATUS","price":8.26},{"name":"BRAND & MODEL INFO","price":0.59},{"name":"APPLE ACTIVATION STATUS","price":1.77},{"name":"GOOGLE PIXEL INFO","price":7.08},{"name":"JAPAN BLACKLIST STATUS","price":3.54},{"name":"AUSTRALIA BLACKLIST STATUS","price":0.59},{"name":"ZTE | NUBIA | REDMAGIC INFO","price":2.95},{"name":"ACER INFO","price":3.54},{"name":"LENOVO INFO","price":3.54},{"name":"CRICKET USA STATUS - PRO","price":8.26},{"name":"KOREA BLACKLIST STATUS","price":1.18},{"name":"ALCATEL INFO","price":3.54},{"name":"HUAWEI INFO","price":5.31},{"name":"MOTOROLA INFO","price":3.54},{"name":"IMEI ⇄ SN CONVERT","price":1.77},{"name":"WW BLACKLIST STATUS - PRO","price":7.08},{"name":"iCLOUD ON/OFF","price":1.18},{"name":"SAMSUNG INFO - PRO","price":5.9},{"name":"APPLE SOLD BY & COUNTRY INFO","price":94.99},{"name":"Full GSX Report - Promo [IMEI/SN]","price":42.48},{"name":"Part Number / MPN (All Models) [IMEI/SN]","price":8.26},{"name":"JP - Rakuten Finance Check 🇯🇵 [IMEI]","price":0.59},{"name":"JP - Mineo Finance Check 🇯🇵 [IMEI]","price":0.59},{"name":"JP - All-in-one Finance Check 🇯🇵 [IMEI]","price":2.36},{"name":"Honor Info [IMEI]","price":3.54},{"name":"Chimaera Blacklist Status 🚫🆕 [IMEI/SN]","price":5.9},{"name":"Apple IMEI/Serial Validator [IMEI/SN]","price":0.59},{"name":"ZTE Info [IMEI/SN]","price":2.36},{"name":"فحص شامل ايفون ايباد - All-in-one (SIM-Lock-Carrier-EID-GSX Enhanced-MDM)","price":14.75},{"name":"اتشك كامل ايفون ايباد All-in-one SIM-Lock-Carrier","price":5.9},{"name":"اتشك كامل ايفون ايباد مصغر All-in-one Mini SIM-Lock","price":2.36},{"name":"فحص التفعيل – Activation Check","price":0.59},{"name":"اتشك شاومي - Xiaomi Info","price":2.36},{"name":"US - NEW - T-Mobile Pro Check 🇺🇸 [IMEI]","price":2.36},{"name":"Samsung Info S2 [IMEI/SN]","price":2.95},{"name":"فحص اجهزه اوبو - OPPO Info [IMEI]","price":11.21},{"name":"اتشك كامل ايفون ايباد All-in-one- SIM-Lock","price":4.72},{"name":"Samsung Info S1 [IMEI/SN]","price":7.67},{"name":"USA Blacklist/Barred Check 🇺🇸 [IMEI]","price":2.36},{"name":"Motorola Info [IMEI/SN]","price":3.54},{"name":"US - TracFone / StraightTalk Status Check 🇺🇸 [IMEI]","price":3.54},{"name":"فحص الضمان ايفون ايباد - Warranty Check","price":0.59},{"name":"OnePlus Info [IMEI]","price":2.95},{"name":"USA ESN Status [IMEI]","price":4.72},{"name":"Huawei Info S2 [IMEI/SN]","price":3.54},{"name":"Samsung Knox Status [IMEI/SN]","price":6.49},{"name":"iTel / Tecno / Infinix Info [IMEI]","price":0.59},{"name":"فحص الضمان برو - Warranty Check Pro","price":1.77},{"name":"Huawei Info S1 [IMEI]","price":5.9},{"name":"US - OLD - Verizon Clean/Lost Check 🇺🇸 [IMEI]","price":2.36},{"name":"Google Pixel Info [IMEI]","price":5.9},{"name":"اتشك هونر كامل - HONOR INFO BY SN OR IMEI","price":4.72},{"name":"US - NEW - Verizon Finance Check 🇺🇸 [IMEI]","price":1.77},{"name":"Purchase Date Check [IMEI/SN]","price":1.77},{"name":"SIM-Lock Status [IMEI/SN]","price":1.18},{"name":"Part Number / MPN [IMEI/SN]","price":5.9},{"name":"US - NEW - AT&T Status Check 🇺🇸 [IMEI]","price":2.36},{"name":"Replacement Status (Active Device) [IMEI/SN]","price":0.59},{"name":"Replaced Status (Original Device) [IMEI/SN]","price":0.59},{"name":"Model + Color + Storage + FMI [IMEI/SN]","price":1.77},{"name":"Model + Color + Storage [IMEI/SN]","price":0.59},{"name":"Purchase Country Check [IMEI/SN]","price":2.36},{"name":"Model/Product Description [IMEI/SN]","price":1.77},{"name":"Model + eSIM + pSIM Compatibility [IMEI]","price":0.59},{"name":"MacBook iCloud Clean/Lost Check","price":13.57},{"name":"MDM On/Off Status S2 [IMEI/SN]","price":14.75},{"name":"MacBook Specifications + FMI + MDM","price":37.17},{"name":"Model + Brand + Manufacturer (by IMEI) [IMEI]","price":0.59},{"name":"MacBook Specifications (No CTO)","price":11.21},{"name":"MacBook FMI On/Off Check","price":8.85},{"name":"Lenovo Laptop Model Check [IMEI/SN]","price":0.59},{"name":"MDM On/Off Status S1 [IMEI/SN]","price":14.75},{"name":"JP - NTT Docomo Status Check 🇯🇵 [IMEI]","price":0.59},{"name":"JP - KDDI Finance Check 🇯🇵 [IMEI]","price":0.59},{"name":"Dell Laptop Model Check [IMEI/SN]","price":0.59},{"name":"Convert IMEI ⇄ IMEI2 ⇄ Serial (No Model) [IMEI]","price":1.18},{"name":"HP Laptop Model Check [IMEI/SN]","price":0.59},{"name":"Free Check Sample [Dev-Exclusive] 🌐 [IMEI/SN]","price":0.59},{"name":"Carrier + SIM-Lock S4 (+ Blacklist Pro) [IMEI/SN]","price":5.9},{"name":"FMI On/Off + MDM Status [IMEI/SN]","price":29.5},{"name":"EID Pro Check (Apple/Samsung/Google) [IMEI]","price":1.77},{"name":"Convert IMEI ⇄ IMEI2 ⇄ Serial [IMEI/SN]","price":1.18},{"name":"FMI On/Off Status 🔒 [IMEI/SN]","price":0.59},{"name":"Blacklist Status 🚨 [IMEI]","price":0.59},{"name":"Carrier + SIM-Lock S2 (+ 🔒 + 🔧) [IMEI/SN]","price":3.54},{"name":"Carrier + SIM-Lock Only [IMEI/SN]","price":2.95},{"name":"US - OLD - T-Mobile Pro Check 🇺🇸 [IMEI]","price":2.95},{"name":"Carrier + SIM-Lock S1 (+ 📵 + 🔧) [IMEI/SN]","price":4.72},{"name":"Carrier + SIM-Lock S3 (+ 📵) [IMEI/SN]","price":3.54},{"name":"فحص هواتف (OPPO, Realme, OnePlus) - IMEI / SERIAL CHECKs","price":11.21},{"name":"اتشك كامل للجهاز سولد وكيز - Full GSX - ايفون ايباد ماك ✅","price":88.5},{"name":"ITEL | INFINIX | TECNO | SONIM INFO","price":null}];
 function checkGroup(name){

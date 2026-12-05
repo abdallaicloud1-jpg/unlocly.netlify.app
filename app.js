@@ -237,11 +237,11 @@ function renderCatalogCategories(){
  $("catalogStepHint").textContent="اختر القسم الرئيسي ثم انتقل بين أقسامه وخدماته";
  $("catalogBackBtn").hidden=true;
  $("catalogBreadcrumb").textContent="الرئيسية / الأقسام";
- const mainSlugs=new Set(["apple-services","tools-rental","software-activations","other-services"]);
+ const mainSlugs=new Set(["apple-services","tools-rental","software-hub","other-services"]);
  const labels={
   "apple-services":["خدمات Apple","","تشخيص وصيانة ودعم أجهزة Apple"],
   "tools-rental":["أدوات إيجار","🧰","الأقسام والأدوات المتاحة للإيجار"],
-  "software-activations":["تفعيل البوكسات وبرامج السوفت وير","⚡","تفعيلات البرامج والبوكسات وخدمات الدعم المرخصة"],
+  "software-hub":["تفعيل البوكسات وبرامج السوفت وير","⚡","تفعيلات البرامج والبوكسات وخدمات الدعم المرخصة"],
   "other-services":["باقي الخدمات","▦","الصيانة والفحوصات والشبكات وباقي الخدمات"]
  };
  const roots=catalogCategories.filter(c=>!c.parent_id&&mainSlugs.has(c.slug))
@@ -495,7 +495,7 @@ function renderCatalogServices(category){
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
  const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار",activation:"تفعيلات البرامج",boxes:"بوكسات السوفت وير",credit:"شحن الكريديت"};
- $("catalogStepTitle").textContent=category.slug==="software-activations"?(category.name_ar||"تفعيل البوكسات وبرامج السوفت وير"):(titles[brand]||category.name_ar);
+ $("catalogStepTitle").textContent=category.slug==="software-hub"?(category.name_ar||"تفعيل البوكسات وبرامج السوفت وير"):(titles[brand]||category.name_ar);
  $("catalogStepHint").textContent="اختر الخدمة لعرض التفاصيل وإرسال طلبك";
  $("catalogBackBtn").hidden=false;
  $("catalogBreadcrumb").textContent=catalogCategoryPath(category);

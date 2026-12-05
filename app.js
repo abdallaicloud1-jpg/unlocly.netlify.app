@@ -10,7 +10,6 @@ const $ = (id) => document.getElementById(id);
 const backdrop = $("authBackdrop");
 const authForm = $("authForm");
 const authMessage = $("authMessage");
-const authTabs = [...document.querySelectorAll(".auth-tab")];
 let authMode = "login";
 let currentUser = null;
 let serviceCache = [];
@@ -21,36 +20,38 @@ function message(text, type = "") {
   authMessage.textContent = text;
   authMessage.className = "auth-message" + (type ? " " + type : "");
 }
+function showAuthScreen(mode = "login") {
+  authMode = mode;
+  $("loginScreen").hidden = mode !== "login";
+  $("signupScreen").hidden = mode !== "signup";
+  $("authTitle").textContent = mode === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
+  $("authPassword").autocomplete = "current-password";
+  $("accountPanel").hidden = true;
+  $("authForm").hidden = false;
+  $("newPasswordRow").hidden = true;
+  $("authPassword").parentElement.hidden = false;
+  $("forgotPasswordBtn").hidden = false;
+  message("");
+}
 function openAuth(mode = "login") {
-  setAuthMode(mode);
+  showAuthScreen(mode);
   backdrop.classList.add("open");
   backdrop.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
-  if (!currentUser) setTimeout(() => $("authEmail").focus(), 50);
+  setTimeout(() => $(mode === "signup" ? "authName" : "authEmail")?.focus(), 50);
 }
 function closeAuth() {
   backdrop.classList.remove("open");
   backdrop.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
 }
-function setAuthMode(mode) {
-  authMode = mode;
-  authTabs.forEach((tab) => tab.classList.toggle("active", tab.dataset.mode === mode));
-  $("authNameRow").hidden = mode !== "signup";
-  $("authPhoneRow").hidden = mode !== "signup";
-  $("authTitle").textContent = mode === "signup" ? "إنشاء حساب جديد" : "تسجيل الدخول";
-  $("authSubmitBtn").textContent = mode === "signup" ? "إنشاء الحساب" : "دخول";
-  $("authPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
-  $("accountPanel").hidden = true;
-  $("authForm").hidden = false;
-  message("");
-}
 
 $("authOpenBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
 $("authCloseBtn")?.addEventListener("click", closeAuth);
 backdrop?.addEventListener("click", (event) => { if (event.target === backdrop) closeAuth(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && backdrop.classList.contains("open")) closeAuth(); });
-authTabs.forEach((tab) => tab.addEventListener("click", () => setAuthMode(tab.dataset.mode)));
+$("showSignupBtn")?.addEventListener("click", () => showAuthScreen("signup"));
+$("showLoginBtn")?.addEventListener("click", () => showAuthScreen("login"));
 $("accountOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount() : openAuth("login"));
 $("homeOrdersBtn")?.addEventListener("click", () => currentUser ? showAccount("orders") : openAuth("login"));
 $("homeWalletBtn")?.addEventListener("click", () => currentUser ? showAccount("wallet") : openAuth("login"));
@@ -662,37 +663,48 @@ currentUser = initialAuth?.user || currentUser || null;
 updateAuthButton();
 
 authForm?.addEventListener("submit", async (event) => {
-  if (!$("newPasswordRow").hidden) return;
   event.preventDefault();
   const email = $("authEmail").value.trim().toLowerCase();
   const password = $("authPassword").value;
   const submit = $("authSubmitBtn");
   submit.disabled = true;
-  message(authMode === "signup" ? "جاري إنشاء الحساب..." : "جاري تسجيل الدخول...");
+  message("جاري تسجيل الدخول...");
   try {
-    if (authMode === "signup") {
-      const displayName = $("authName").value.trim();
-      const phone = $("authPhone").value.trim();
-      if (!displayName) throw new Error("اكتب اسمك أولًا.");
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { display_name: displayName, phone }, emailRedirectTo: window.location.origin + "/" }
-      });
-      if (error) throw error;
-      if (data.session) {
-        message("تم إنشاء الحساب وتسجيل الدخول بنجاح.", "success");
-      } else {
-        message("تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني، ثم ارجع وسجّل الدخول.", "success");
-      }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      message("تم تسجيل الدخول بنجاح.", "success");
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    message("تم تسجيل الدخول بنجاح.", "success");
   } catch (error) {
-    message(error.message || "حدث خطأ غير متوقع. حاول مرة أخرى.", "error");
+    message(error.message || "تعذر تسجيل الدخول. راجع البيانات وحاول مرة أخرى.", "error");
   } finally {
     submit.disabled = false;
+  }
+});
+
+$("signupForm")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const displayName = $("authName").value.trim();
+  const phone = $("authPhone").value.trim();
+  const email = $("signupEmail").value.trim().toLowerCase();
+  const password = $("signupPassword").value;
+  if (!displayName) { message("اكتب الاسم بالكامل.", "error"); return; }
+  if (!/^\+?[0-9\s()-]{8,20}$/.test(phone)) { message("اكتب رقم موبايل صحيحًا مع مفتاح الدولة عند الحاجة.", "error"); return; }
+  const submit = $("signupSubmitBtn");
+  submit.disabled = true;
+  submit.textContent = "جاري إنشاء الحساب...";
+  message("جاري إنشاء حسابك...");
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { data: { display_name: displayName, phone }, emailRedirectTo: window.location.origin + "/" }
+    });
+    if (error) throw error;
+    if (data.session) message("تم إنشاء الحساب بنجاح.", "success");
+    else message("تم إنشاء الحساب. افتح رسالة تأكيد البريد الإلكتروني ثم سجّل الدخول.", "success");
+  } catch (error) {
+    message(error.message || "تعذر إنشاء الحساب. حاول مرة أخرى.", "error");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "إنشاء الحساب";
   }
 });
 

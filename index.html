@@ -1199,6 +1199,23 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
  body,.topbar,.search-box,.catalog-explorer,.category-tile,.catalog-service-card,.mobile-bottom-nav{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
 }
 
+
+.auth-dialog{width:min(100%,460px);padding:30px}
+.auth-brand{display:block;text-align:center;letter-spacing:2.5px;color:var(--text-dim);font-size:.68rem}
+.auth-screen{padding-top:12px}
+.auth-screen h2{text-align:center;font-size:1.55rem;margin:12px 0 4px}
+.auth-screen .auth-subtitle{text-align:center;line-height:1.8;margin-bottom:24px}
+.auth-emblem{width:54px;height:54px;margin:14px auto 8px;border-radius:17px;background:linear-gradient(145deg,#388563,#235d45);color:white;display:grid;place-items:center;font-size:1.7rem;font-weight:900;box-shadow:0 8px 22px #28714b30}
+.auth-screen .form-row{gap:8px;margin-bottom:16px}
+.auth-screen .form-row label{font-weight:800;color:var(--text)}
+.auth-screen .form-row input{min-height:48px;border-radius:10px;padding:12px 14px}
+.auth-primary{width:100%;min-height:49px;border-radius:10px;font-size:.95rem;margin-top:8px;background:linear-gradient(135deg,#328360,#236448)}
+.auth-switch{text-align:center;color:var(--text-dim);font-size:.86rem;margin:22px 0 0}
+.auth-switch button,.auth-forgot{border:0;background:none;color:#287653;font:inherit;font-weight:800;cursor:pointer}
+.auth-forgot{display:block;margin:-6px 0 14px auto;font-size:.82rem}
+.required-mark{color:#c14e3c}
+@media(max-width:520px){.auth-dialog{padding:24px 18px}.auth-screen h2{font-size:1.4rem}}
+
 </style>
 </head>
 <body>
@@ -1583,17 +1600,33 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 </div><div class="auth-backdrop" id="authBackdrop" aria-hidden="true">
   <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="auth-close" id="authCloseBtn" type="button" aria-label="إغلاق">×</button>
-    <div class="auth-brand">UNLOCLY · حساب العميل</div>
-    <h2 id="authTitle">دخول أو إنشاء حساب</h2>
-    <p class="auth-subtitle">حسابك يحفظ طلباتك ويتيح لك متابعة حالتها.</p>
-    <div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="login">تسجيل الدخول</button><button type="button" class="auth-tab" data-mode="signup">حساب جديد</button></div>
-    <form id="authForm">
-      <div class="form-row" id="authNameRow" hidden><label for="authName">الاسم</label><input id="authName" autocomplete="name" maxlength="80"></div>
-      <div class="form-row" id="authPhoneRow" hidden><label for="authPhone">رقم الهاتف (اختياري)</label><input id="authPhone" type="tel" autocomplete="tel" maxlength="24"></div>
-      <div class="form-row"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" required autocomplete="email" maxlength="254"></div>
-      <div class="form-row"><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" required autocomplete="current-password" minlength="8" maxlength="72"></div><button type="button" class="auth-forgot" id="forgotPasswordBtn">نسيت كلمة المرور؟</button><div class="form-row" id="newPasswordRow" hidden><label for="authNewPassword">كلمة المرور الجديدة</label><input id="authNewPassword" type="password" minlength="8" maxlength="72"></div>
-      <button class="btn" id="authSubmitBtn" type="submit" style="width:100%">دخول</button>
-    </form>
+    <div class="auth-brand">UNLOCLY · CUSTOMER ACCESS</div>
+    <div class="auth-screen" id="loginScreen">
+      <div class="auth-emblem">U</div>
+      <h2 id="authTitle">تسجيل الدخول</h2>
+      <p class="auth-subtitle">مرحبًا بعودتك. سجّل الدخول لمتابعة طلباتك ومحفظتك.</p>
+      <form id="authForm">
+        <div class="form-row"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" required autocomplete="email" maxlength="254" placeholder="name@example.com"></div>
+        <div class="form-row"><label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" required autocomplete="current-password" minlength="8" maxlength="72" placeholder="كلمة المرور"></div>
+        <button type="button" class="auth-forgot" id="forgotPasswordBtn">نسيت كلمة المرور؟</button>
+        <div class="form-row" id="newPasswordRow" hidden><label for="authNewPassword">كلمة المرور الجديدة</label><input id="authNewPassword" type="password" minlength="8" maxlength="72"></div>
+        <button class="btn auth-primary" id="authSubmitBtn" type="submit">تسجيل الدخول</button>
+      </form>
+      <p class="auth-switch">ليس لديك حساب؟ <button type="button" id="showSignupBtn">إنشاء حساب جديد</button></p>
+    </div>
+    <div class="auth-screen" id="signupScreen" hidden>
+      <div class="auth-emblem">U</div>
+      <h2>إنشاء حساب جديد</h2>
+      <p class="auth-subtitle">أنشئ حسابك لمتابعة الطلبات واستخدام خدمات المنصة.</p>
+      <form id="signupForm">
+        <div class="form-row"><label for="authName">الاسم</label><input id="authName" autocomplete="name" maxlength="80" required placeholder="الاسم بالكامل"></div>
+        <div class="form-row"><label for="authPhone">رقم الموبايل <span class="required-mark">*</span></label><input id="authPhone" type="tel" autocomplete="tel" maxlength="24" required inputmode="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="form-row"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" required autocomplete="email" maxlength="254" placeholder="name@example.com"></div>
+        <div class="form-row"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" required autocomplete="new-password" minlength="8" maxlength="72"></div>
+        <button class="btn auth-primary" id="signupSubmitBtn" type="submit">إنشاء الحساب</button>
+      </form>
+      <p class="auth-switch">لديك حساب بالفعل؟ <button type="button" id="showLoginBtn">تسجيل الدخول</button></p>
+    </div>
     <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
     <div id="accountPanel" hidden>
       <div class="account-head"><b id="accountName"></b><span id="accountEmail"></span></div>

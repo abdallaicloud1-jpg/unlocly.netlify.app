@@ -711,6 +711,13 @@ function updateAuthButton() {
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthButton();
+  if (currentUser && location.hash === "#owner") {
+    queueMicrotask(() => {
+      closeAuth();
+      void openOwnerWorkspace();
+    });
+    return;
+  }
   if (currentUser && backdrop.classList.contains("open")) {
     queueMicrotask(() => showAccount());
   }

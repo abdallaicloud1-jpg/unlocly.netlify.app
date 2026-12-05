@@ -495,10 +495,10 @@ function renderCatalogServices(category){
  const grid=$("servicesGrid");grid.replaceChildren();
  const brand=brandForCategory(category);
  const titles={apple:"خدمات Apple",xiaomi:"خدمات Xiaomi",samsung:"خدمات Samsung",huawei:"خدمات Huawei",honor:"خدمات HONOR",remote:"الصيانة والدعم عن بُعد",rental:"أدوات للإيجار",activation:"تفعيلات البرامج",boxes:"بوكسات السوفت وير",credit:"شحن الكريديت"};
- $("catalogStepTitle").textContent=titles[brand]||category.name_ar;
+ $("catalogStepTitle").textContent=category.slug==="software-activations"?(category.name_ar||"تفعيل البوكسات وبرامج السوفت وير"):(titles[brand]||category.name_ar);
  $("catalogStepHint").textContent="اختر الخدمة لعرض التفاصيل وإرسال طلبك";
  $("catalogBackBtn").hidden=false;
- $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
+ $("catalogBreadcrumb").textContent=catalogCategoryPath(category);
  const children=catalogCategories.filter(c=>c.parent_id===category.id);
  if(children.length){
   children.forEach(child=>{

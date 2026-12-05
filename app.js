@@ -229,13 +229,15 @@ function renderCatalogCategories(){
  $("catalogStepHint").textContent="اختر القسم لعرض الخدمات المتاحة داخله";
  $("catalogBackBtn").hidden=true;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> الأقسام";
- const preferred=["apple-services","xiaomi-services","samsung-services","honor-services","huawei-services","remote-support","tools-rental","software-activations","software-boxes","credit-topup"];
+ const preferred=["apple-services","xiaomi-services","samsung-services","honor-services","huawei-services","google-pixel-services","other-brand-services","remote-support","tools-rental","software-activations","software-boxes","credit-topup"];
  const labels={
   "apple-services":["خدمات Apple","","تشخيص وصيانة ودعم أجهزة Apple"],
   "xiaomi-services":["خدمات Xiaomi","●","خدمات Xiaomi وRedmi وPOCO"],
   "samsung-services":["خدمات Samsung","S","خدمات أجهزة Galaxy"],
   "honor-services":["خدمات HONOR","H","خدمات أجهزة HONOR"],
   "huawei-services":["خدمات Huawei","H","خدمات أجهزة Huawei"],
+  "google-pixel-services":["خدمات Google Pixel","G","فحوصات وتشخيص أجهزة Google Pixel"],
+  "other-brand-services":["أجهزة وعلامات أخرى","▦","فحوصات وتشخيص باقي العلامات والأجهزة"],
   "remote-support":["الصيانة والدعم عن بُعد","🌐","تشخيص واستشارات فنية عن بُعد"],
   "tools-rental":["أدوات للإيجار","🧰","أدوات ومعدات الفنيين حسب التوفر"],
   "software-activations":["تفعيلات البرامج","⚡","تفعيلات البرامج والخدمات المرخصة"],

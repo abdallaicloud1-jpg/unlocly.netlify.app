@@ -964,7 +964,9 @@ async function loadAdminOrders() {
   const root=$("adminOrders");root.replaceChildren();
   try {
     const data=await adminCall("admin_list_orders");
-    if(!data.length){root.textContent="لا توجد طلبات حتى الآن.";return;}
+    const {data:guestOrders,error:guestError}=await supabase.rpc("admin_list_guest_orders");
+    if(guestError) throw guestError;
+    if(!data.length && !(guestOrders||[]).length){root.textContent="لا توجد طلبات حتى الآن.";return;}
     const rows=data.map(o=>{
       const status=document.createElement("select");
       ["pending","confirmed","in_progress","waiting_customer","completed","rejected","cancelled"].forEach(v=>status.add(new Option(statusLabel(v),v)));
@@ -975,6 +977,17 @@ async function loadAdminOrders() {
       return [o.order_number,o.customer_name||o.customer_email,o.service_name,o.device_model,o.status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,actions];
     });
     root.append(table(["رقم","العميل","الخدمة","الجهاز","الحالة","السعر","إجراء"],rows));
+    if((guestOrders||[]).length){
+      const guestRows=guestOrders.map(o=>[
+        o.order_number,"زائر · "+(o.payer_phone||"—"),o.service_name,
+        [o.device_brand,o.device_model].filter(Boolean).join(" "),
+        o.status+" / "+o.payment_status,
+        o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,
+        "طلب زائر · "+(o.payment_method||"غير محدد")
+      ]);
+      const heading=document.createElement("h3");heading.textContent="طلبات الزوار";heading.style.marginTop="24px";root.append(heading);
+      root.append(table(["رقم","مرجع الموبايل","الخدمة","الجهاز","الحالة","السعر","الدفع"],guestRows));
+    }
   }catch(e){root.textContent=e.message;}
 }
 async function loadAdminServices() {

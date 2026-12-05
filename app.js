@@ -559,7 +559,7 @@ async function loadServices(){
   }
   if(select){
    select.replaceChildren(new Option("اختر الخدمة المطلوبة",""));
-   serviceCache.forEach(service=>select.add(new Option(service.name_ar,service.id)));
+   serviceCache.filter(service=>service.status==="active"&&Number(service.price)>0).forEach(service=>select.add(new Option(service.name_ar,service.id)));
   }
   renderCatalogCategories();
   const categoryCount=$("homeCategoryCount");if(categoryCount)categoryCount.textContent=String(catalogCategories.length);

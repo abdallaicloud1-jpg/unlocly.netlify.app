@@ -221,6 +221,14 @@ function categoryServiceCount(category){
   return sum+(child?categoryServiceCount(child):0);
  },0);
 }
+function catalogCategoryPath(category){
+ const path=[];const seen=new Set();let current=category;
+ while(current&&!seen.has(current.id)){
+  seen.add(current.id);path.unshift(current.name_ar||current.name_en||"قسم");
+  current=current.parent_id?catalogCategories.find(c=>c.id===current.parent_id):null;
+ }
+ return ["الرئيسية",...path].join(" / ");
+}
 function renderCatalogCategories(){
  const grid=$("servicesGrid");
  if(!grid) throw new Error("عنصر عرض الأقسام غير موجود في الصفحة.");
@@ -270,7 +278,7 @@ function renderRentalTools(category){
  $("catalogStepTitle").textContent="أدوات للإيجار";
  $("catalogStepHint").textContent="اختر الأداة لعرض باقات الإيجار المسجلة في قاعدة البيانات";
  $("catalogBackBtn").hidden=false;
- $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار";
+ $("catalogBreadcrumb").textContent=catalogCategoryPath(category);
  const toolCategories=catalogCategories.filter(item=>item.parent_id===category.id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
  if(!toolCategories.length){
   const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لم تتم إضافة أدوات لهذا القسم بعد.";
@@ -293,7 +301,7 @@ function renderRentalServices(tool){
  $("catalogStepTitle").textContent=tool.name_ar;
  $("catalogStepHint").textContent="الباقات والأسعار المسجلة — حالة كل باقة يتحكم بها المالك";
  $("catalogBackBtn").hidden=false;
- $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار <span>›</span> "+tool.name_ar;
+ $("catalogBreadcrumb").textContent=catalogCategoryPath(tool);
  const rows=categoryServices(tool).slice().sort((a,b)=>(a.name_ar||"").localeCompare(b.name_ar||"","ar"));
  if(!rows.length){
   const empty=document.createElement("div");empty.className="catalog-empty";
@@ -427,7 +435,7 @@ function renderAppleCheckCatalog(category){
  $("catalogStepTitle").textContent="الاتشكات وفحص الأجهزة";
  $("catalogStepHint").textContent="ابحث باسم الخدمة أو صفِّ النتائج حسب نوع الفحص";
  $("catalogBackBtn").hidden=false;
- $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> خدمات Apple <span>›</span> "+category.name_ar;
+ $("catalogBreadcrumb").textContent=catalogCategoryPath(category);
  const source=categoryServices(category);
  const groups=["الكل",...new Set(source.map(item=>checkGroup(item.name_ar)))];
  const panel=document.createElement("section");panel.className="check-catalog-panel";
@@ -506,11 +514,11 @@ function renderCatalogServices(category){
   });
   $("catalogStepTitle").textContent=(titles[brand]||category.name_ar)+" · الأقسام";
   $("catalogStepHint").textContent="اختر نوع الفحص لعرض الخدمات المتاحة";
-  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> "+(titles[brand]||category.name_ar);
+  $("catalogBreadcrumb").textContent=catalogCategoryPath(category);
  }
  if(category.slug==="apple-general-checks"){renderAppleCheckCatalog(category);return;}
  const list=categoryServices(category);
- if(!list.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
+ if(!list.length&&!children.length){const empty=document.createElement("div");empty.className="catalog-empty";empty.innerHTML="<strong>القسم جاهز لاستقبال الخدمات</strong><p>سيتم عرض الخدمات هنا بمجرد إضافتها وتفعيلها من لوحة المالك.</p>";grid.append(empty);return;}
  list.forEach(service=>{
   const card=document.createElement("article");card.className="catalog-service-card";
   const icon=document.createElement("div");icon.className="emoji";

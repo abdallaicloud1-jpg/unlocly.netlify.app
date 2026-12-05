@@ -271,40 +271,62 @@ function renderCatalogCategories(){
  }
 }
 function renderRentalTools(category){
- selectedRentalTool = null;
+ selectedRentalTool=null;
  document.body.classList.add("rental-explorer-open");
  const grid=$("servicesGrid");grid.replaceChildren();
  $("catalogStepTitle").textContent="أدوات للإيجار";
- $("catalogStepHint").textContent="اختر الأداة لعرض الخدمات المتاحة وأسعار الإيجار";
+ $("catalogStepHint").textContent="اختر الأداة لعرض باقات الإيجار المسجلة في قاعدة البيانات";
  $("catalogBackBtn").hidden=false;
  $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار";
- RENTAL_TOOL_NAMES.forEach(name=>{
-  const data=RENTAL_TOOL_CATEGORIES.find(item=>item.name===name);
+ const toolCategories=catalogCategories.filter(item=>item.parent_id===category.id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+ if(!toolCategories.length){
+  const empty=document.createElement("div");empty.className="catalog-empty";empty.textContent="لم تتم إضافة أدوات لهذا القسم بعد.";
+  grid.append(empty);return;
+ }
+ toolCategories.forEach(tool=>{
+  const count=categoryServices(tool).length;
   const card=document.createElement("button");card.type="button";card.className="catalog-service-card rental-tool-card rental-tool-button";
-  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=data?.icon||"🧰";
-  const title=document.createElement("h3");title.textContent=name;
-  const note=document.createElement("div");note.className="note";note.textContent=data?data.services.length+" خدمات متاحة":"الخدمات والتفاصيل ستُضاف لاحقًا";
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
+  const title=document.createElement("h3");title.textContent=tool.name_ar;
+  const note=document.createElement("div");note.className="note";note.textContent=count+" باقة مسجلة";
   card.append(icon,title,note);
-  if(data) card.addEventListener("click",()=>renderRentalServices(data));
-  else card.disabled=true;
+  card.addEventListener("click",()=>renderRentalServices(tool));
   grid.append(card);
  });
 }
 function renderRentalServices(tool){
  selectedRentalTool=tool;
  const grid=$("servicesGrid");grid.replaceChildren();
- $("catalogStepTitle").textContent=tool.name;
- $("catalogStepHint").textContent="الخدمات والأسعار كما وردت في الصور المرسلة";
+ $("catalogStepTitle").textContent=tool.name_ar;
+ $("catalogStepHint").textContent="الباقات والأسعار المسجلة — حالة كل باقة يتحكم بها المالك";
  $("catalogBackBtn").hidden=false;
- $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار <span>›</span> "+tool.name;
- tool.services.forEach(([name,price])=>{
+ $("catalogBreadcrumb").innerHTML="الرئيسية <span>›</span> أدوات للإيجار <span>›</span> "+tool.name_ar;
+ const rows=categoryServices(tool).slice().sort((a,b)=>(a.name_ar||"").localeCompare(b.name_ar||"","ar"));
+ if(!rows.length){
+  const empty=document.createElement("div");empty.className="catalog-empty";
+  const heading=document.createElement("strong");heading.textContent="لا توجد باقات مسجلة لهذه الأداة حتى الآن";
+  const detail=document.createElement("p");detail.textContent="القسم موجود في قاعدة البيانات، ويمكنك إضافة الباقات وتحديد أسعارها وحالتها من لوحة المالك.";
+  empty.append(heading,detail);grid.append(empty);return;
+ }
+ rows.forEach(service=>{
   const card=document.createElement("article");card.className="catalog-service-card rental-service-card";
-  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent=tool.icon;
-  const title=document.createElement("h3");title.textContent=name;
-  const amount=document.createElement("div");amount.className="price";amount.textContent=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(price)+" ج.م";
-  const note=document.createElement("div");note.className="note";note.textContent="راجع تفاصيل الخدمة قبل تقديم الطلب";
-  const button=document.createElement("button");button.type="button";button.className="btn rental-request-btn";button.textContent="طلب الخدمة";button.addEventListener("click",()=>openRentalRequest(tool,name,price));
-  card.append(icon,title,amount,note,button);grid.append(card);
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
+  const title=document.createElement("h3");title.textContent=service.name_ar;
+  const amount=document.createElement("div");amount.className="price";
+  amount.textContent=service.price==null?"السعر غير محدد":new Intl.NumberFormat("ar-EG",{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(service.price))+" "+(service.currency||"EGP");
+  const note=document.createElement("div");note.className="note";note.textContent=service.description_ar||"تفاصيل الباقة ومدة الإيجار يراجعها المالك قبل التفعيل";
+  const status=document.createElement("span");status.className="service-status";
+  status.textContent=service.status==="active"?"متاحة للطلب":service.status==="paused"?"متوقفة مؤقتًا":service.status==="maintenance"?"تحت الصيانة":"قيد التجهيز";
+  const button=document.createElement("button");button.type="button";button.className="btn rental-request-btn";
+  const orderable=service.status==="active"&&Number(service.price)>0;
+  if(orderable){
+   button.textContent="طلب الخدمة";
+   button.addEventListener("click",()=>openRentalRequest({name:tool.name_ar,serviceId:service.id},service.name_ar,Number(service.price),service.id));
+  }else{
+   button.disabled=true;
+   button.textContent=service.status==="active"?"السعر يحتاج مراجعة":"قيد التجهيز";
+  }
+  card.append(icon,title,amount,note,status,button);grid.append(card);
  });
 }
 let selectedRentalRequest=null;

@@ -1580,20 +1580,21 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
    <div class="rental-payment-amount"><div><small>المبلغ المطلوب تحويله (للحظ)</small><strong id="rentalPaymentAmount"></strong></div><span>نسخ المبلغ</span></div>
    <label class="rental-payment-label" for="rentalPaymentMethod">اختر وسيلة الدفع</label>
    <select id="rentalPaymentMethod" class="rental-payment-select"><option value="">اختر وسيلة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option><option value="usdt_trc20">USDT TRC20</option><option value="binance_pay">Binance Pay</option></select>
-   <div class="rental-payment-placeholder"><b>بيانات التحويل</b><span>ستظهر هنا بيانات التحويل التي يعتمدها مالك المنصة، ولا توجد بيانات دفع مفعّلة في هذه المعاينة.</span></div>
-   <div class="rental-payment-instructions"><b>تعليمات الدفع</b><ul><li>تأكد من المبلغ ووسيلة الدفع قبل التحويل.</li><li>لا تحول إلى رقم أو محفظة غير معتمدة داخل المنصة.</li><li>بعد تفعيل الدفع ستظهر خطوة إدخال بيانات التحويل وإثباته.</li></ul></div>
-   <label class="rental-payment-label" for="rentalPayerPhone">رقم الهاتف المحوِّل (يُطلب بعد تفعيل الدفع)</label><input id="rentalPayerPhone" class="rental-payment-select" type="tel" placeholder="سيُفعّل لاحقًا" disabled>
+   <div class="rental-payment-placeholder"><b>بيانات التحويل</b><span>بيانات الدفع الإلكتروني ستُعرض من بوابة الدفع بعد ربط Paymob واعتماد مفاتيح الاختبار. لا تحوّل أموالًا من هذه الشاشة حاليًا.</span></div>
+   <div class="rental-payment-instructions"><b>تعليمات الدفع</b><ul><li>تأكد من المبلغ ووسيلة الدفع قبل التحويل.</li><li>لا تحول إلى رقم أو محفظة غير معتمدة داخل المنصة.</li><li>بعد ربط Paymob سيجري التحقق من نتيجة الدفع تلقائيًا من الخادم قبل اعتماد الطلب.</li></ul></div>
+   <label class="rental-payment-label" for="rentalPayerPhone">رقم الموبايل الذي سيتم التحويل منه <span class="required-mark">*</span></label><input id="rentalPayerPhone" class="rental-payment-select" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="01xxxxxxxxx" required>
+   <small class="rental-payment-subtitle">سيُستخدم الرقم كبيان مرجعي لمتابعة الدفع والطلب. لا تشارك رمز التتبع مع أي شخص.</small>
    <div class="rental-request-total"><b>المبلغ المطلوب</b><strong id="rentalConfirmAmount">—</strong></div>
    <div class="rental-request-message" id="rentalPaymentMessage" role="status"></div>
    <div class="rental-request-actions"><button class="btn" id="rentalPaymentContinue" type="button">متابعة</button><button class="btn btn-ghost" id="rentalPaymentBack" type="button">تعديل بيانات الخدمة</button></div>
   </section>
   <section class="rental-step-screen" data-step="3" hidden>
    <h3 class="rental-payment-title">مراجعة الطلب</h3><div class="rental-confirm-list"><div><span>الخدمة</span><b id="rentalConfirmService"></b></div><div><span>وسيلة الدفع</span><b id="rentalConfirmMethod"></b></div><div><span>الإجمالي</span><b id="rentalReviewAmount"></b></div></div>
-   <p class="rental-payment-subtitle">سيتم تفعيل إرسال الطلب ورفع إثبات الدفع بعد ربط قاعدة الطلبات ووسائل الدفع المعتمدة.</p>
+   <p class="rental-payment-subtitle">راجع بياناتك. عند التأكيد سيُنشأ طلب بانتظار الدفع، ولن يعتبر مدفوعًا إلا بعد تحقق بوابة Paymob من العملية.</p><div class="rental-request-info"><b>رقم التحويل</b><p id="rentalConfirmPhone"></p></div>
    <div class="rental-request-actions"><button class="btn" id="rentalConfirmOrder" type="button">تأكيد ومتابعة</button><button class="btn btn-ghost" id="rentalConfirmBack" type="button">رجوع</button></div>
   </section>
   <section class="rental-step-screen" data-step="4" hidden>
-   <div class="rental-complete-mark">✓</div><h3 class="rental-payment-title">اكتملت معاينة خطوات الطلب</h3><p class="rental-payment-subtitle">تم عرض تفاصيل الخدمة والدفع والتأكيد. لم يتم إنشاء طلب حقيقي أو تنفيذ أي تحويل مالي.</p><button class="btn" id="rentalRequestDone" type="button">إغلاق</button>
+   <div class="rental-complete-mark">✓</div><h3 class="rental-payment-title">تم إنشاء طلبك</h3><p class="rental-payment-subtitle" id="rentalCreatedSummary">طلبك محفوظ وبانتظار إتمام الدفع.</p><div class="rental-confirm-list"><div><span>رقم الطلب</span><b id="rentalCreatedNumber"></b></div><div><span>رقم الموبايل المرجعي</span><b id="rentalCreatedPhone"></b></div><div><span>رمز متابعة الطلب</span><b id="rentalCreatedToken"></b></div></div><p class="rental-payment-subtitle">احتفظ برقم الطلب ورمز المتابعة. لا تشارك رمز المتابعة مع أي شخص.</p><button class="btn" id="rentalRequestDone" type="button">إغلاق</button>
   </section>
   <div class="rental-request-message" id="rentalRequestMessage" role="status"></div>
  </section>

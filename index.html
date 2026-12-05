@@ -1478,6 +1478,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
             <input type="hidden" id="adminCategoryId">
             <div class="admin-form-grid"><label>اسم القسم بالعربية<input id="adminCategoryName" required maxlength="100"></label><label>الاسم بالإنجليزية<input id="adminCategoryNameEn" maxlength="100"></label></div>
             <label>وصف القسم<textarea id="adminCategoryDescription" rows="2"></textarea></label>
+            <label>القسم الأعلى<select id="adminCategoryParent"><option value="">قسم رئيسي — بدون قسم أعلى</option></select></label>
             <div class="admin-form-grid-3"><label>معرّف القسم (Slug)<input id="adminCategorySlug" required pattern="[a-z0-9-]{2,80}" placeholder="apple-diagnostics"></label><label>ترتيب العرض<input id="adminCategorySort" type="number" min="0" value="10"></label><label class="admin-check"><input id="adminCategoryActive" type="checkbox" checked> القسم ظاهر للعملاء</label></div>
             <button class="btn" type="submit">حفظ القسم</button><button class="btn btn-ghost" type="button" id="adminCategoryClear">قسم جديد</button>
           </form>

@@ -1164,7 +1164,7 @@ async function openAdminOrderReply(orderId){
    "موديل الجهاز: "+(order.device_model||"—"),
    "الرقم/بيانات الطلب:",
    order.customer_notes||"لا توجد تفاصيل إضافية"
-  ].join("\\n");
+  ].join("\n");
   $("adminOrderResponseCode").value=order.response_code||"";
   $("adminOrderResponseMessage").value=order.response_message||"";
  }catch(error){$("adminOrderRequestDetails").textContent="تعذر تحميل التفاصيل: "+(error.message||error);}

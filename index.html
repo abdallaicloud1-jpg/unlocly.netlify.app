@@ -1710,6 +1710,19 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
  #view-owner .admin-main{padding:24px 20px}
 }
 </style>
+
+<style id="admin-category-save-feedback">
+#adminCategoryForm .admin-field-hint{display:block;margin-top:6px;color:#60786b;font-size:12px;line-height:1.6}
+#adminCategorySaveFeedback{
+ display:block;margin:12px 0 0;padding:11px 14px;border:1px solid #d4e4da;
+ border-radius:12px;background:#f4faf6;color:#174b32;font-size:14px;font-weight:700;line-height:1.7
+}
+#adminCategorySaveFeedback[hidden]{display:none}
+#adminCategorySaveFeedback[data-state="loading"]{background:#f2f7fa;border-color:#cbdce8;color:#315a70}
+#adminCategorySaveFeedback[data-state="success"]{background:#edf8f0;border-color:#a9d8b6;color:#17643b}
+#adminCategorySaveFeedback[data-state="error"]{background:#fff3f1;border-color:#e5b8b2;color:#a52d24}
+#adminCategoryForm button[type="submit"]:disabled{opacity:.72;cursor:wait}
+</style>
 </head>
 <body>
 
@@ -1966,7 +1979,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
             <div class="admin-form-grid"><label>اسم القسم بالعربية<input id="adminCategoryName" required maxlength="100"></label><label>الاسم بالإنجليزية<input id="adminCategoryNameEn" maxlength="100"></label></div>
             <label>وصف القسم<textarea id="adminCategoryDescription" rows="2"></textarea></label>
             <label>القسم الأعلى<select id="adminCategoryParent"><option value="">قسم رئيسي — بدون قسم أعلى</option></select></label>
-            <div class="admin-form-grid-3"><label>معرّف القسم (Slug)<input id="adminCategorySlug" required pattern="[a-z0-9-]{2,80}" placeholder="apple-diagnostics"></label><label>ترتيب العرض<input id="adminCategorySort" type="number" min="0" value="10"></label><label class="admin-check"><input id="adminCategoryActive" type="checkbox" checked> القسم ظاهر للعملاء</label></div>
+            <div class="admin-form-grid-3"><label>معرّف القسم (Slug)<input id="adminCategorySlug" maxlength="80" pattern="[a-z0-9-]{2,80}" placeholder="يُنشأ تلقائيًا عند تركه فارغًا"><small class="admin-field-hint">اختياري — اتركه فارغًا ليتم إنشاؤه تلقائيًا.</small></label><label>ترتيب العرض<input id="adminCategorySort" type="number" min="0" value="10"></label><label class="admin-check"><input id="adminCategoryActive" type="checkbox" checked> القسم ظاهر للعملاء</label></div>
             <div class="admin-editor-actions"><button class="btn" type="submit">حفظ القسم</button><button class="btn btn-ghost" type="button" id="adminCategoryClear">تفريغ النموذج</button></div>
           </form>
         </div>

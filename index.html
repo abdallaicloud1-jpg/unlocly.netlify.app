@@ -1555,6 +1555,76 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 }
 </style>
 
+
+<style id="owner-workspace-ux-refresh">
+#view-owner{isolation:isolate}
+#view-owner .admin-shell{align-items:start}
+#view-owner .admin-sidebar{scrollbar-width:thin;scrollbar-color:#6e9b83 #082c21}
+#view-owner .admin-main{scroll-behavior:smooth}
+#view-owner .admin-panel{min-width:0}
+#view-owner .admin-panel.active{animation:ownerPanelEnter .18s ease-out both}
+@keyframes ownerPanelEnter{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#view-owner .admin-card{margin-block:0 14px}
+#view-owner .admin-card h3{line-height:1.45}
+#view-owner .admin-hierarchy-actions .btn,#view-owner .admin-catalog-toolbar .btn{min-height:42px;border-radius:11px}
+#view-owner .admin-table-wrap{border-radius:14px;box-shadow:0 4px 16px #123d2b0a}
+#view-owner .admin-table{border-collapse:separate;border-spacing:0}
+#view-owner .admin-table th{white-space:nowrap}
+#view-owner .admin-table td{line-height:1.55}
+#view-owner .admin-notice{margin-block:0 14px}
+#adminServiceEditor:not([hidden]),#adminCategoryEditor:not([hidden]){
+ position:fixed!important;inset:50% auto auto 50%!important;transform:translate(-50%,-50%);
+ display:flex;flex-direction:column;isolation:isolate;
+ width:min(760px,calc(100vw - 40px))!important;max-height:min(88dvh,900px)!important;
+ height:auto;overflow:auto;overscroll-behavior:contain;border-radius:22px!important;
+ padding:clamp(18px,2.6vw,28px)!important;box-shadow:0 24px 80px #001b1245!important;
+}
+#adminServiceEditor:not([hidden])::before,#adminCategoryEditor:not([hidden])::before{
+ content:"";position:fixed;inset:-100vmax;z-index:-1;background:rgba(5,24,17,.56);backdrop-filter:blur(5px)
+}
+#adminServiceEditor .admin-editor-heading,#adminCategoryEditor .admin-editor-heading{
+ position:sticky;top:-1px;z-index:4;flex:none;background:var(--panel,#fff);padding:5px 0 14px
+}
+#adminServiceEditor .admin-editor-actions,#adminCategoryEditor .admin-editor-actions{
+ position:sticky;bottom:-1px;z-index:4;flex:none;padding:12px 0 2px;
+ background:var(--panel,#fff);border-top:1px solid var(--border,#dce7e0)
+}
+@media(max-width:900px){
+ #view-owner .admin-sidebar{display:flex!important;flex-direction:row!important;align-items:center;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x proximity;scroll-padding-inline:12px;overscroll-behavior-inline:contain}
+ #view-owner .admin-nav{scroll-snap-align:start;flex:0 0 auto!important}
+ #view-owner .admin-main{padding:14px 12px 30px!important}
+ #view-owner .admin-top{margin-bottom:14px}
+ #view-owner .admin-card{padding:16px!important}
+ #view-owner .admin-root-category-grid,#view-owner .admin-subcategory-grid{gap:10px}
+}
+@media(max-width:600px){
+ #view-owner .admin-top{display:block;padding:25px 14px 14px!important}
+ #view-owner .admin-top .btn{width:100%;min-height:43px}
+ #view-owner .admin-top h1{font-size:1.18rem;line-height:1.5}
+ #view-owner .admin-stats{gap:8px}
+ #view-owner .admin-stat{min-height:82px;padding:12px!important}
+ #view-owner .admin-stat b{font-size:1.25rem}
+ #view-owner .admin-root-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #view-owner .admin-root-category-card{min-height:118px!important}
+ #view-owner .admin-subcategory-card{padding:10px!important}
+ #view-owner .admin-hierarchy-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #view-owner .admin-hierarchy-actions .btn{width:100%;min-width:0}
+ #view-owner .admin-bulk-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #view-owner .admin-bulk-toolbar>strong{grid-column:1/-1}
+ #view-owner .admin-bulk-toolbar .btn{min-width:0;width:100%;font-size:.78rem}
+ #adminServiceEditor:not([hidden]),#adminCategoryEditor:not([hidden]){
+  inset:auto 0 0!important;left:0!important;top:auto!important;transform:none!important;
+  width:100vw!important;max-width:none!important;max-height:min(91dvh,820px)!important;
+  border-radius:22px 22px 0 0!important;padding:17px 14px calc(14px + env(safe-area-inset-bottom,0px))!important;
+  border-bottom:0!important
+ }
+ #adminServiceEditor:not([hidden])::before,#adminCategoryEditor:not([hidden])::before{inset:-100vmax;background:rgba(4,20,14,.48);backdrop-filter:blur(3px)}
+ #adminServiceEditor .admin-editor-heading,#adminCategoryEditor .admin-editor-heading{padding-top:3px}
+ #adminServiceEditor .admin-editor-actions,#adminCategoryEditor .admin-editor-actions{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #adminServiceEditor .admin-editor-actions .btn,#adminCategoryEditor .admin-editor-actions .btn{flex:1 1 42%;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#view-owner .admin-panel.active{animation:none}}
+</style>
 </head>
 <body>
 

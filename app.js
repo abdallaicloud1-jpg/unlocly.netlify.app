@@ -1713,20 +1713,51 @@ function renderAdminCatalogModal(){
 
 function renderAdminCatalogHierarchy(){
  const root=$("adminCategories");if(!root)return;root.replaceChildren();
- const rootCards=[{slug:"apple-services",title:"خدمات Apple",icon:""},{slug:"tools-rental",title:"أدوات للإيجار",icon:"▣"},{slug:"software-hub",title:"تفعيل البوكسات وبرامج السوفت وير",icon:"⌘"},{slug:"other-services",title:"باقي الخدمات",icon:"✦"}];
- const heading=document.createElement("div");heading.className="admin-hierarchy-heading";const title=document.createElement("h3");title.textContent="الأقسام الرئيسية";const hint=document.createElement("p");hint.textContent="اضغط على أي قسم لفتحه في نافذة مستقلة وإدارة أقسامه وخدماته.";heading.append(title,hint);root.append(heading);
- const top=document.createElement("div");top.className="admin-hierarchy-actions";top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));root.append(top);
- const rootRows=rootCards.map(meta=>({meta,category:adminCategoryRows.find(c=>!c.parent_id&&c.slug===meta.slug)})).filter(x=>x.category);
+ const knownRootMeta={
+  "apple-services":{title:"خدمات Apple",icon:""},
+  "tools-rental":{title:"أدوات للإيجار",icon:"▣"},
+  "software-hub":{title:"تفعيل البوكسات وبرامج السوفت وير",icon:"⌘"},
+  "other-services":{title:"باقي الخدمات",icon:"✦"}
+ };
+ const heading=document.createElement("div");heading.className="admin-hierarchy-heading";
+ const title=document.createElement("h3");title.textContent="الأقسام الرئيسية";
+ const hint=document.createElement("p");hint.textContent="كل قسم رئيسي محفوظ في قاعدة البيانات يظهر هنا تلقائيًا. اضغط على أي قسم لإدارة أقسامه الفرعية وخدماته.";
+ heading.append(title,hint);root.append(heading);
+ const top=document.createElement("div");top.className="admin-hierarchy-actions";
+ top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));
+ root.append(top);
+ const rootRows=adminCategoryRows
+  .filter(category=>!category.parent_id)
+  .sort((a,b)=>(Number(a.sort_order)||0)-(Number(b.sort_order)||0)||String(a.name_ar||a.name_en||"").localeCompare(String(b.name_ar||b.name_en||""),"ar"))
+  .map(category=>({category,meta:knownRootMeta[category.slug]||{title:category.name_ar||category.name_en||"قسم جديد",icon:"✦"}}));
  const cards=document.createElement("div");cards.className="admin-root-category-grid";
- rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title+(category.archived_at?" · مؤرشف":"");const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();});card.append(open);
- const rootActions=document.createElement("div");rootActions.className="admin-subcategory-actions";
- rootActions.append(adminBulkButton(category.archived_at?"استعادة":"أرشفة",()=>adminArchiveCategory(category.id,!!category.archived_at),"btn-ghost"));
- rootActions.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(category.id),"btn-ghost"));
- card.append(rootActions);root.appendChild(cards);cards.append(card);});
+ rootRows.forEach(({category,meta})=>{
+  const card=document.createElement("article");card.className="admin-root-category-card-wrap";
+  const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";
+  const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;
+  const name=document.createElement("strong");name.textContent=(category.name_ar||category.name_en||meta.title)+(category.archived_at?" · مؤرشف":"");
+  const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";
+  const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";
+  open.append(icon,name,count,action);
+  open.addEventListener("click",()=>{
+   adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;
+   $("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");
+   saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});
+   renderAdminCatalogModal();
+  });
+  card.append(open);
+  const rootActions=document.createElement("div");rootActions.className="admin-subcategory-actions";
+  rootActions.append(adminBulkButton(category.archived_at?"استعادة":"أرشفة",()=>adminArchiveCategory(category.id,!!category.archived_at),"btn-ghost"));
+  rootActions.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(category.id),"btn-ghost"));
+  card.append(rootActions);cards.append(card);
+ });
  root.append(cards);
- if(!rootRows.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لم يتم العثور على الأقسام الرئيسية الأربعة في قاعدة البيانات.";root.append(empty);}
+ if(!rootRows.length){
+  const empty=document.createElement("p");empty.className="admin-hierarchy-empty";
+  empty.textContent="لا توجد أقسام رئيسية حتى الآن. يمكنك إضافة قسم جديد من الزر أعلاه.";
+  root.append(empty);
+ }
 }
-
 function categoryServiceCountAdmin(category){
  const childIds=adminCategoryRows.filter(c=>c.parent_id===category.id);
  return adminServiceRows.filter(s=>s.category_id===category.id).length+childIds.reduce((n,c)=>n+categoryServiceCountAdmin(c),0);

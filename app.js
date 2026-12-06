@@ -139,6 +139,7 @@ function renderServiceRequestFields(service){
  if(ownerConfirm)ownerConfirm.hidden=!diagnostics;
  const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":mode==="serial_code"?"بيانات الرقم التسلسلي واستلام الكود":"بيانات الفحص";
  root.append(heading);
+ if(mode==="serial_code"){const hint=document.createElement("p");hint.className="order-form-help";hint.textContent="أدخل الرقم التسلسلي بدقة. سيصل طلبك لفريق Unlocly، ويمكنك استلام الكود أو نتيجة الخدمة من تفاصيل طلبك بعد المراجعة.";root.append(hint);}
  (Array.isArray(config.fields)?config.fields:[]).forEach(field=>{
   if(!field||!field.key||!field.label)return;
   const wrap=document.createElement("div");wrap.className="order-field";
@@ -152,6 +153,7 @@ function renderServiceRequestFields(service){
   }else{
    input=document.createElement("input");input.type=field.type==="number"?"number":field.type==="phone"?"tel":"text";
   }
+  if(field.key==="serial_number"){input.placeholder="اكتب الرقم التسلسلي (SN) كما يظهر على الجهاز";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;}
   input.dataset.requestKey=field.key;input.dataset.requestLabel=field.label;
   input.required=!!field.required;input.maxLength=field.type==="textarea"?1200:180;
   label.htmlFor="request_"+field.key;input.id="request_"+field.key;
@@ -1181,7 +1183,7 @@ async function loadAdminOrders() {
       status.value=o.status;
       const save=document.createElement("button");save.type="button";save.textContent="حفظ الحالة";
       save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_order_status",{p_order_id:o.id,p_status:status.value,p_note:"تحديث من لوحة الإدارة"});adminNotice("تم تحديث حالة الطلب.");await loadAdminOrders();}catch(e){adminNotice(e.message,true);save.disabled=false;}});
-      const reply=document.createElement("button");reply.type="button";reply.className="btn";reply.textContent="تفاصيل / إرسال الكود";
+      const reply=document.createElement("button");reply.type="button";reply.className="btn";reply.textContent="تفاصيل / إرسال الرد";
       reply.addEventListener("click",()=>openAdminOrderReply(o.id));
       const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save,reply);
       return [o.order_number,o.customer_name||o.customer_email,o.service_name,o.device_model,o.status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,actions];

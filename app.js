@@ -7,6 +7,10 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 const $ = (id) => document.getElementById(id);
+// Render the catalog dialog at document level so ancestor animations/transforms
+// cannot constrain its fixed backdrop or split the modal across the page.
+const catalogModalPortal = $("adminCatalogModal");
+if (catalogModalPortal && catalogModalPortal.parentElement !== document.body) document.body.append(catalogModalPortal);
 const backdrop = $("authBackdrop");
 const authForm = $("authForm");
 const authMessage = $("authMessage");
@@ -1564,25 +1568,20 @@ function renderAdminCatalogModal(){
   actions.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(child.id),"btn-ghost"));
   card.append(label,count,actions);grid.append(card);
  });body.append(grid);}else{const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد أقسام فرعية داخل هذا المستوى.";body.append(empty);}
- const descendants=adminCategoryDescendants(selected.id);
- const scopeIds=new Set([selected.id,...descendants.map(c=>c.id)]);
- const scopedServices=adminServiceRows.filter(s=>scopeIds.has(s.category_id));
- const serviceHeading=document.createElement("h3");serviceHeading.textContent="الخدمات والأسعار داخل القسم ("+scopedServices.length+")";body.append(serviceHeading);
- const deleteAllScope=adminBulkButton("حذف جميع خدمات القسم وفروعه",()=>adminDeleteServicesInCategories(scopeIds,adminCategoryPath(selected)),"btn-ghost");
- deleteAllScope.classList.add("admin-danger-action");
- body.append(deleteAllScope);
- if(!scopedServices.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد خدمات مسجلة في هذا القسم أو أقسامه الفرعية.";body.append(empty);return;}
- const groups=[selected,...descendants].filter(category=>scopedServices.some(service=>service.category_id===category.id));
- groups.forEach(category=>{
-  const group=document.createElement("section");group.className="admin-service-category-group";
-  const groupHead=document.createElement("div");groupHead.className="admin-service-category-group-head";
-  const groupTitle=document.createElement("h4");groupTitle.textContent=category.name_ar||"خدمات القسم";
-  const groupServices=scopedServices.filter(service=>service.category_id===category.id);
-  const deleteGroup=adminBulkButton("حذف خدمات هذا القسم ("+groupServices.length+")",()=>adminDeleteServicesInCategories(new Set([category.id]),adminCategoryPath(category)),"btn-ghost");
-  deleteGroup.classList.add("admin-danger-action");
-  groupHead.append(groupTitle,deleteGroup);
-  group.append(groupHead);adminRenderServiceSelection(group,groupServices);body.append(group);
- });
+ const directServices=adminServiceRows.filter(service=>service.category_id===selected.id);
+ const serviceSection=document.createElement("section");serviceSection.className="admin-catalog-level-services";
+ const serviceHead=document.createElement("div");serviceHead.className="admin-catalog-level-heading";
+ const serviceTitle=document.createElement("h3");serviceTitle.textContent="خدمات هذا المستوى";
+ const serviceCount=document.createElement("span");serviceCount.className="admin-catalog-count";serviceCount.textContent=directServices.length+" خدمة";
+ serviceHead.append(serviceTitle,serviceCount);serviceSection.append(serviceHead);
+ if(directServices.length){
+  const deleteDirect=adminBulkButton("حذف خدمات هذا القسم ("+directServices.length+")",()=>adminDeleteServicesInCategories(new Set([selected.id]),adminCategoryPath(selected)),"btn-ghost");
+  deleteDirect.classList.add("admin-danger-action");serviceSection.append(deleteDirect);
+  adminRenderServiceSelection(serviceSection,directServices);
+ }else{
+  const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد خدمات مباشرة في هذا المستوى. افتح قسمًا فرعيًا لعرض خدماته.";serviceSection.append(empty);
+ }
+ body.append(serviceSection);
 }
 
 function renderAdminCatalogHierarchy(){

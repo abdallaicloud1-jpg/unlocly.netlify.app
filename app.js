@@ -751,9 +751,7 @@ authForm?.addEventListener("submit", async (event) => {
     currentUser = data.user;
     updateAuthButton();
     message("تم تسجيل الدخول بنجاح. جاري تحميل حسابك...", "success");
-    queueMicrotask(() => {
-      if (backdrop?.classList.contains("open")) void showAccount();
-    });
+    // The SIGNED_IN auth-state listener opens the account panel once.
   } catch (error) {
     const code = String(error?.code || "").toLowerCase();
     const raw = String(error?.message || "");

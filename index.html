@@ -2466,5 +2466,103 @@ body>#adminServiceEditor .admin-editor-actions .btn{min-height:46px;min-width:15
  body>#adminServiceEditor .admin-editor-actions .btn{flex:1;min-width:0}
 }
 </style>
+
+<style id="owner-dialog-visual-final">
+/* Final visual system for owner category/service dialogs */
+body.owner-editor-open{overflow:hidden!important}
+body.owner-editor-open::before{
+ content:"";position:fixed;inset:0;z-index:12000;
+ background:rgba(8,31,23,.58);
+ -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+ pointer-events:none;
+}
+body>#adminCategoryEditor:not([hidden]),
+body>#adminServiceEditor:not([hidden]){
+ isolation:isolate!important;
+ background:#ffffff!important;color:#183f2e!important;
+ border:1px solid #d7e5dc!important;border-radius:20px!important;
+ box-shadow:0 22px 70px rgba(4,35,23,.24)!important;
+}
+body>#adminCategoryEditor:not([hidden])::before,
+body>#adminServiceEditor:not([hidden])::before{content:none!important;display:none!important}
+body>#adminCategoryEditor .admin-editor-heading,
+body>#adminServiceEditor .admin-editor-heading{
+ background:#ffffff!important;border-bottom:1px solid #e2ebe5!important;
+}
+body>#adminCategoryEditor .admin-editor-heading h3,
+body>#adminServiceEditor .admin-editor-heading h3{
+ color:#123f2c!important;font-family:'Cairo',system-ui,sans-serif!important;
+ font-size:24px!important;font-weight:900!important;letter-spacing:0!important;
+}
+body>#adminCategoryEditor .admin-editor-heading p,
+body>#adminServiceEditor .admin-editor-heading p{
+ color:#557365!important;font-size:14px!important;font-weight:600!important;
+}
+body>#adminCategoryEditor .admin-form,
+body>#adminServiceEditor .admin-form{
+ background:#ffffff!important;color:#183f2e!important;
+ font-family:'Cairo',system-ui,sans-serif!important;
+}
+body>#adminCategoryEditor .admin-form label,
+body>#adminServiceEditor .admin-form label{
+ color:#244d39!important;font-size:14px!important;font-weight:800!important;
+ line-height:1.7!important;
+}
+body>#adminCategoryEditor .admin-form input:not([type=checkbox]),
+body>#adminCategoryEditor .admin-form select,
+body>#adminCategoryEditor .admin-form textarea,
+body>#adminServiceEditor .admin-form input:not([type=checkbox]),
+body>#adminServiceEditor .admin-form select,
+body>#adminServiceEditor .admin-form textarea{
+ width:100%;background:#ffffff!important;color:#173d2c!important;
+ border:1px solid #cbded2!important;border-radius:12px!important;
+ box-shadow:inset 0 1px 2px rgba(12,55,34,.035)!important;
+ font-family:'Cairo',system-ui,sans-serif!important;font-size:15px!important;
+ font-weight:600!important;line-height:1.6!important;outline:none;
+}
+body>#adminCategoryEditor .admin-form input:focus,
+body>#adminCategoryEditor .admin-form select:focus,
+body>#adminCategoryEditor .admin-form textarea:focus,
+body>#adminServiceEditor .admin-form input:focus,
+body>#adminServiceEditor .admin-form select:focus,
+body>#adminServiceEditor .admin-form textarea:focus{
+ border-color:#25865a!important;box-shadow:0 0 0 3px rgba(37,134,90,.13)!important;
+}
+body>#adminCategoryEditor .admin-form input::placeholder,
+body>#adminCategoryEditor .admin-form textarea::placeholder,
+body>#adminServiceEditor .admin-form input::placeholder,
+body>#adminServiceEditor .admin-form textarea::placeholder{color:#91a499!important;font-weight:500!important}
+body>#adminCategoryEditor .admin-form select option,
+body>#adminServiceEditor .admin-form select option{background:#fff;color:#173d2c}
+body>#adminCategoryEditor .admin-editor-actions,
+body>#adminServiceEditor .admin-editor-actions{
+ background:#ffffff!important;border-top:1px solid #e2ebe5!important;
+}
+body>#adminCategoryEditor .admin-editor-actions .btn,
+body>#adminServiceEditor .admin-editor-actions .btn{
+ background:#167447!important;color:#fff!important;border:1px solid #167447!important;
+ border-radius:12px!important;font-family:'Cairo',system-ui,sans-serif!important;
+ font-size:14px!important;font-weight:800!important;box-shadow:none!important;
+}
+body>#adminCategoryEditor .admin-editor-actions .btn-ghost,
+body>#adminServiceEditor .admin-editor-actions .btn-ghost,
+body>#adminCategoryEditor .admin-editor-heading .btn-ghost,
+body>#adminServiceEditor .admin-editor-heading .btn-ghost{
+ background:#f4f8f5!important;color:#244d39!important;
+ border:1px solid #d5e3da!important;
+}
+body>#adminCategoryEditor .admin-check,
+body>#adminServiceEditor .admin-check{color:#244d39!important}
+@media(min-width:701px){
+ body>#adminCategoryEditor:not([hidden]),
+ body>#adminServiceEditor:not([hidden]){width:min(880px,calc(100vw - 80px))!important;padding:26px!important}
+}
+@media(max-width:700px){
+ body>#adminCategoryEditor:not([hidden]),
+ body>#adminServiceEditor:not([hidden]){padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))!important}
+ body>#adminCategoryEditor .admin-editor-heading h3,
+ body>#adminServiceEditor .admin-editor-heading h3{font-size:20px!important}
+}
+</style>
 </body>
 </html>

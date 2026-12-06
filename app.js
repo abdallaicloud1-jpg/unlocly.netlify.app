@@ -770,7 +770,9 @@ async function showAccount(target="orders") {
       const responseBox=document.createElement("section");responseBox.className="customer-order-response";
       const responseTitle=document.createElement("strong");responseTitle.textContent="وصل رد الخدمة";
       const code=document.createElement("pre");code.textContent=response.response_code||"";
-      responseBox.append(responseTitle,code);
+      const copy=document.createElement("button");copy.type="button";copy.className="btn btn-ghost customer-order-response-copy";copy.textContent="نسخ الكود";
+      copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(response.response_code||"");copy.textContent="تم النسخ ✓";}catch{copy.textContent="حدد الكود وانسخه يدويًا";}});
+      responseBox.append(responseTitle,code,copy);
       if(response.response_message){const note=document.createElement("p");note.textContent=response.response_message;responseBox.append(note);}
       if(response.responded_at){const date=document.createElement("small");date.textContent="تاريخ الرد: "+new Date(response.responded_at).toLocaleString("ar-EG");responseBox.append(date);}
       row.append(responseBox);
@@ -1156,15 +1158,27 @@ async function openAdminOrderReply(orderId){
   const order=Array.isArray(data)?data[0]:data;
   if(!order)throw new Error("لم يتم العثور على الطلب.");
   $("adminOrderReplyMeta").textContent="طلب #"+order.order_number+" · "+(order.service_name||"خدمة")+" · "+(order.customer_name||order.customer_email||"عميل");
-  $("adminOrderRequestDetails").textContent=[
-   "العميل: "+(order.customer_name||"—"),
-   "البريد: "+(order.customer_email||"—"),
-   "رقم التواصل: "+(order.customer_phone||"—"),
-   "الخدمة: "+(order.service_name||"—"),
-   "موديل الجهاز: "+(order.device_model||"—"),
-   "الرقم/بيانات الطلب:",
-   order.customer_notes||"لا توجد تفاصيل إضافية"
-  ].join("\n");
+  const detailsRoot=$("adminOrderRequestDetails");detailsRoot.replaceChildren();
+  const noteText=String(order.customer_notes||"");
+  const noteLines=noteText.split(/\\r?\\n/);
+  const fields=[];
+  const labels={serial_number:"الرقم التسلسلي (SN)",device_model:"موديل الجهاز",request_note:"ملاحظات العميل",contact_phone:"رقم التواصل",details:"تفاصيل الطلب",account_type:"نوع الحساب",rental_duration:"مدة الإيجار"};
+  noteLines.forEach(line=>{
+   const split=line.indexOf(":");if(split<0)return;
+   const key=line.slice(0,split).trim(),value=line.slice(split+1).trim();
+   if(key==="بيانات النموذج"){
+    try{const parsed=JSON.parse(value);Object.entries(parsed).forEach(([fieldKey,fieldValue])=>fields.push([labels[fieldKey]||fieldKey,String(fieldValue)]));}
+    catch{fields.push(["بيانات النموذج",value]);}
+   }else if(value&&key!=="تعليمات الدفع")fields.push([key,value]);
+  });
+  [["العميل",order.customer_name||"—"],["البريد الإلكتروني",order.customer_email||"—"],["رقم التواصل",order.customer_phone||"—"],["الخدمة",order.service_name||"—"],["الجهاز",order.device_model||"—"],...fields].forEach(([label,value])=>{
+   if(!value||value==="—")return;
+   const item=document.createElement("div");item.className="admin-order-request-item";
+   const key=document.createElement("span");key.textContent=label;
+   const val=document.createElement("strong");val.textContent=value;
+   item.append(key,val);detailsRoot.append(item);
+  });
+  if(!detailsRoot.childElementCount)detailsRoot.textContent="لا توجد تفاصيل إضافية.";
   $("adminOrderResponseCode").value=order.response_code||"";
   $("adminOrderResponseMessage").value=order.response_message||"";
  }catch(error){$("adminOrderRequestDetails").textContent="تعذر تحميل التفاصيل: "+(error.message||error);}

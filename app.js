@@ -1002,22 +1002,40 @@ async function adminCall(fn,args={}) {
   if(error) throw error;
   return data;
 }
+let adminAccess={dashboard:false,orders:false,catalog:false,finance:false,customers:false,staff:false};
+let adminIsOwner=false;
+async function canCallAdmin(fn){
+ try{await adminCall(fn);return true;}catch(error){if(error?.code==="42501"||/permission_denied|owner_only/i.test(error?.message||""))return false;throw error;}
+}
+function applyAdminAccess(){
+ const map={overview:adminAccess.dashboard,orders:adminAccess.orders,services:adminAccess.catalog,finance:adminAccess.finance,staff:adminAccess.staff,customers:adminAccess.customers};
+ document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>{b.hidden=!map[b.dataset.panel];});
+ document.querySelectorAll(".admin-panel").forEach(p=>{const key=p.id.replace("admin-","");p.hidden=!map[key];});
+ const first=Object.keys(map).find(k=>map[k]);
+ if(first)showAdminPanel(first);
+}
 async function refreshAdmin() {
-  if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
-  adminNotice("جاري التحقق من الصلاحيات...");
-  try {
-    const summary=await adminCall("admin_dashboard_summary");
-    const stats=$("adminStats"); stats.replaceChildren();
-    [["العملاء",summary.customers],["طلبات جديدة",summary.orders_pending],["طلبات نشطة",summary.orders_active],["إيداعات معلقة",summary.deposits_pending],["خدمات متاحة",summary.services_active]].forEach(([label,value])=>{
-      const card=document.createElement("div");card.className="admin-stat";
-      const n=document.createElement("b");n.textContent=Number(value||0).toLocaleString("ar-EG");
-      const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
-    });
-    adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
-  } catch(error) {
-    adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
-  }
+ if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
+ adminNotice("جاري التحقق من صلاحيات كل قسم...");
+ try{
+  const [dashboard,orders,catalog,finance,customers,staff]=await Promise.all([
+   canCallAdmin("admin_dashboard_summary"),canCallAdmin("admin_list_orders"),canCallAdmin("admin_list_services"),
+   canCallAdmin("admin_list_deposits"),canCallAdmin("admin_list_customers"),canCallAdmin("admin_list_staff")
+  ]);
+  adminAccess={dashboard,orders,catalog,finance,customers,staff};
+  applyAdminAccess();
+  if(!Object.values(adminAccess).some(Boolean))throw new Error("لا توجد صلاحيات إدارية مفعّلة لهذا الحساب.");
+  const jobs=[];
+  if(dashboard)jobs.push((async()=>{const summary=await adminCall("admin_dashboard_summary");const stats=$("adminStats");stats.replaceChildren();[["العملاء",summary.customers],["طلبات جديدة",summary.orders_pending],["طلبات نشطة",summary.orders_active],["إيداعات معلقة",summary.deposits_pending],["خدمات متاحة",summary.services_active]].forEach(([label,value])=>{const card=document.createElement("div");card.className="admin-stat";const n=document.createElement("b");n.textContent=Number(value||0).toLocaleString("ar-EG");const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);});})());
+  if(orders)jobs.push(loadAdminOrders());
+  if(catalog)jobs.push(loadAdminServices(),loadAdminCategories(),loadAdminProviders());
+  if(finance)jobs.push(loadAdminDeposits());
+  if(staff)jobs.push(loadAdminStaff());
+  if(customers)jobs.push(loadAdminCustomers());
+  const results=await Promise.allSettled(jobs);
+  const failed=results.filter(x=>x.status==="rejected");
+  adminNotice(failed.length?("تم تحميل الصلاحيات، مع تعذر تحميل "+failed.length+" جزء. راجع رسائل كل قسم."):"تم التحقق من صلاحيات الحساب وتحميل الأقسام المسموح بها.");
+ }catch(error){adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);}
 }
 function table(headers,rows) {
   const wrap=document.createElement("div");wrap.className="admin-table-wrap";
@@ -1303,21 +1321,36 @@ async function loadAdminDeposits(){
   root.append(table(["العميل","المبلغ","الوسيلة","الحالة","التاريخ","إجراء"],rows));
  }catch(e){root.textContent=e.message;}
 }
+function resetStaffEditor(){
+ $("adminStaffForm")?.reset();$("staffActive").checked=true;$("staffFormTitle").textContent="إضافة مشرف";$("staffSubmitBtn").textContent="إضافة المشرف";$("staffCancelEdit").hidden=true;
+ document.querySelectorAll(".admin-permissions input").forEach(c=>c.checked=c.value==="dashboard.view");
+}
+$("staffCancelEdit")?.addEventListener("click",resetStaffEditor);
 $("adminStaffForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{
   const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);
-  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true});
-  adminNotice("تمت إضافة الموظف أو تحديث صلاحياته.");$("adminStaffForm").reset();await loadAdminStaff();
+  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:$("staffActive").checked});
+  adminNotice("تم حفظ بيانات المشرف وصلاحياته مباشرة.");resetStaffEditor();await loadAdminStaff();
  }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
 });
 async function loadAdminStaff(){
  const root=$("adminStaff");root.replaceChildren();
  try{
   const data=await adminCall("admin_list_staff");
-  if(!data.length){root.textContent="لا يوجد موظفون.";return;}
-  const rows=data.map(s=>{const remove=document.createElement("button");remove.textContent=s.is_active?"إيقاف":"متوقف";remove.disabled=!s.is_active||s.role==="owner";remove.addEventListener("click",async()=>{try{await adminCall("admin_remove_staff",{p_user_id:s.user_id});await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});return[s.email,s.display_name,s.role,s.is_active?"نشط":"موقوف",s.user_id,remove];});
-  root.append(table(["البريد","الاسم","الدور","الحالة","معرّف الحساب","إجراء"],rows));
+  adminIsOwner=data.some(s=>s.user_id===currentUser?.id&&s.role==="owner"&&s.is_active);
+  if(!data.length){root.textContent="لا يوجد مشرفون.";return;}
+  const rows=data.map(s=>{
+   const actions=document.createElement("div");actions.className="admin-actions";
+   const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل الصلاحيات";edit.disabled=!adminIsOwner||s.role==="owner";
+   edit.addEventListener("click",()=>{ $("staffEmail").value=s.email||"";$("staffEmail").readOnly=true;$("staffRole").value=s.role;$("staffActive").checked=!!s.is_active;document.querySelectorAll(".admin-permissions input").forEach(c=>c.checked=!!s.permissions?.[c.value]);$("staffFormTitle").textContent="تعديل المشرف";$("staffSubmitBtn").textContent="حفظ التعديلات";$("staffCancelEdit").hidden=false;$("staffEmail").scrollIntoView({behavior:"smooth",block:"center"});});
+   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=s.is_active?"إيقاف":"إعادة تفعيل";toggle.disabled=!adminIsOwner||s.role==="owner";
+   toggle.addEventListener("click",async()=>{if(!confirm((s.is_active?"إيقاف":"إعادة تفعيل")+" حساب المشرف "+s.email+"؟"))return;try{await adminCall("admin_upsert_staff",{p_email:s.email,p_role:s.role,p_permissions:s.permissions||{},p_is_active:!s.is_active});adminNotice("تم تحديث حالة المشرف.");await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});
+   actions.append(edit,toggle);
+   return[s.email,s.display_name,s.role,Object.entries(s.permissions||{}).filter(([,v])=>v).map(([k])=>k).join("، ")||"بدون صلاحيات",s.is_active?"نشط":"موقوف",actions];
+  });
+  root.append(table(["البريد","الاسم","الدور","الصلاحيات الفعالة","الحالة","إجراءات"],rows));
+  if(!adminIsOwner)adminNotice("يمكنك الاطلاع على فريق العمل فقط؛ إدارة حسابات المشرفين متاحة للمالك حصريًا.");
  }catch(e){root.textContent=e.message;}
 }
 $("adminPaymentForm")?.addEventListener("submit",async(e)=>{

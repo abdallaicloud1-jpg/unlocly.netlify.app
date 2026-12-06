@@ -2256,5 +2256,100 @@ body.admin-modal-open{overflow-x:hidden;overflow-y:auto}
 #view-owner .admin-service-category-group .admin-service-card-list{margin-top:8px}
 </style>
 </style>
+
+<style id="catalog-hierarchy-clean-layout">
+/* Catalog manager is portaled to body: keep it independent from animated panels */
+body.admin-modal-open{overflow:hidden!important}
+body>#adminCatalogModal.admin-catalog-modal-backdrop{
+ position:fixed!important;inset:0!important;z-index:30000!important;
+ display:grid!important;place-items:center!important;
+ padding:22px!important;background:rgba(5,25,18,.72)!important;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+body>#adminCatalogModal.admin-catalog-modal-backdrop[hidden]{display:none!important}
+body>#adminCatalogModal .admin-catalog-modal{
+ width:min(1080px,96vw)!important;height:min(90dvh,920px)!important;
+ max-height:90dvh!important;overflow:auto!important;overscroll-behavior:contain;
+ padding:24px!important;border:1px solid #c8ded0!important;border-radius:22px!important;
+ background:#fbfdfb!important;color:#173d2c!important;
+ box-shadow:0 24px 90px #001b1280!important;
+}
+body>#adminCatalogModal #adminCatalogModalBody{display:flex;flex-direction:column;gap:18px;min-width:0}
+body>#adminCatalogModal .admin-modal-heading{
+ position:sticky;top:-24px;z-index:8;display:flex;align-items:center;justify-content:space-between;
+ gap:14px;padding:18px 0 14px;margin: -24px 0 0;
+ background:#fbfdfb;border-bottom:1px solid #d8e7dd;
+}
+body>#adminCatalogModal .admin-modal-heading h2{margin:0 0 5px;font-size:clamp(20px,2.4vw,27px);line-height:1.4;color:#123d2b}
+body>#adminCatalogModal .admin-modal-heading p{margin:0;font-size:13px;line-height:1.6;color:#61796b}
+body>#adminCatalogModal .admin-modal-actions{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+body>#adminCatalogModal .admin-modal-actions .btn{min-height:40px;padding:8px 13px;font-size:13px}
+body>#adminCatalogModal .admin-catalog-level-children,
+body>#adminCatalogModal .admin-catalog-level-services{
+ display:flex;flex-direction:column;gap:12px;min-width:0;
+ padding:18px;border:1px solid #d9e7de;border-radius:17px;background:#f5faf6;
+}
+body>#adminCatalogModal .admin-catalog-level-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ padding-bottom:10px;border-bottom:1px solid #dce9e0;
+}
+body>#adminCatalogModal .admin-catalog-level-heading h3{margin:0;font-size:18px;line-height:1.5;color:#174b32}
+body>#adminCatalogModal .admin-catalog-count{
+ flex:none;padding:5px 10px;border-radius:20px;background:#e5f1e8;color:#176342;
+ font-size:13px;font-weight:800;
+}
+body>#adminCatalogModal .admin-subcategory-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+body>#adminCatalogModal .admin-subcategory-card{
+ display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0;
+ padding:14px;border:1px solid #d5e5da;border-radius:14px;background:#fff;
+}
+body>#adminCatalogModal .admin-subcategory-label{font-size:16px;line-height:1.5;color:#153f2d}
+body>#adminCatalogModal .admin-subcategory-card small{color:#627c6c}
+body>#adminCatalogModal .admin-subcategory-actions{display:flex;flex-wrap:wrap;gap:7px}
+body>#adminCatalogModal .admin-subcategory-actions .btn{min-height:38px;padding:8px 11px;font-size:13px}
+body>#adminCatalogModal .admin-catalog-level-services>.admin-danger-action{width:100%}
+body>#adminCatalogModal .admin-service-card-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px;
+}
+body>#adminCatalogModal .admin-service-row-card{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:10px;
+ min-width:0;padding:13px;border:1px solid #d5e5da;border-radius:14px;background:#fff;
+}
+body>#adminCatalogModal .admin-service-row-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+body>#adminCatalogModal .admin-service-row-info strong{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:#123d2b}
+body>#adminCatalogModal .admin-service-row-price{font-size:14px;font-weight:800;color:#176744}
+body>#adminCatalogModal .admin-service-row-status{font-size:12px;color:#647d6e}
+body>#adminCatalogModal .admin-service-row-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+body>#adminCatalogModal .admin-service-row-actions .btn{min-height:36px;padding:7px 10px;font-size:12px}
+body>#adminCatalogModal .admin-bulk-toolbar{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ padding:12px;border:1px solid #dce9e0;border-radius:13px;background:#fff;
+}
+body>#adminCatalogModal .admin-bulk-toolbar strong{grid-column:1/-1}
+body>#adminCatalogModal .admin-bulk-toolbar .btn{min-width:0;white-space:normal;line-height:1.45}
+body>#adminCatalogModal .admin-danger-action{min-height:42px;border:1px solid #e5b8b2!important;border-radius:12px;color:#a52d24!important;background:#fff7f5!important}
+@media(max-width:700px){
+ body>#adminCatalogModal.admin-catalog-modal-backdrop{padding:0!important;place-items:stretch!important}
+ body>#adminCatalogModal .admin-catalog-modal{
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  border:0!important;border-radius:0!important;padding:0 12px calc(14px + env(safe-area-inset-bottom,0px))!important;
+ }
+ body>#adminCatalogModal #adminCatalogModalBody{gap:12px}
+ body>#adminCatalogModal .admin-modal-heading{
+  top:0;padding:calc(12px + env(safe-area-inset-top,0px)) 2px 12px;margin:0;
+  flex-direction:column;align-items:stretch;
+ }
+ body>#adminCatalogModal .admin-modal-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body>#adminCatalogModal .admin-modal-actions .btn{min-width:0;width:100%}
+ body>#adminCatalogModal .admin-catalog-level-children,
+ body>#adminCatalogModal .admin-catalog-level-services{padding:13px;gap:10px}
+ body>#adminCatalogModal .admin-subcategory-grid,
+ body>#adminCatalogModal .admin-service-card-list{grid-template-columns:1fr}
+ body>#adminCatalogModal .admin-subcategory-card{padding:12px}
+ body>#adminCatalogModal .admin-service-row-card{grid-template-columns:auto minmax(0,1fr)}
+}
+</style>
 </body>
 </html>

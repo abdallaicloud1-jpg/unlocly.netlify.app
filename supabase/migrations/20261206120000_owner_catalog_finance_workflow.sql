@@ -5,8 +5,10 @@ alter table public.orders add column if not exists service_cost_snapshot numeric
 alter table public.guest_orders add column if not exists service_cost_snapshot numeric(14,2);
 create or replace function private.capture_service_cost_snapshot() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if new.service_cost_snapshot is null and new.service_id is not null then
+ if new.service_id is not null then
   select s.cost_price into new.service_cost_snapshot from public.services s where s.id=new.service_id;
+ else
+  new.service_cost_snapshot:=null;
  end if;
  return new;
 end; $$;
@@ -70,6 +72,7 @@ create or replace function public.admin_finance_summary(p_from timestamptz defau
 revoke select on table public.services from anon,authenticated;
 grant select (id,category_id,name_ar,name_en,slug,description_ar,description_en,price,currency,estimated_hours,requirements,service_type,status,created_at,updated_at,image_path,provider_id,archived_at,archived_previous_status,archived_by_category_action,request_form_config) on public.services to anon,authenticated;
 revoke select on table public.orders from authenticated;
+revoke insert on table public.orders from authenticated;
 grant select (id,order_number,customer_id,service_id,service_name_snapshot,device_brand,device_model,device_identifier_last4,customer_notes,status,quoted_amount,currency,created_at,updated_at) on public.orders to authenticated;
 revoke all on function public.admin_move_services_to_category(uuid[],uuid),public.admin_set_service_cost(uuid,numeric),public.admin_set_service_request_form(uuid,jsonb),public.admin_finance_summary(timestamptz,timestamptz) from public,anon;
 grant execute on function public.admin_move_services_to_category(uuid[],uuid),public.admin_set_service_cost(uuid,numeric),public.admin_set_service_request_form(uuid,jsonb),public.admin_finance_summary(timestamptz,timestamptz) to authenticated,service_role;

@@ -568,8 +568,8 @@ async function loadServices(){
  grid.innerHTML='<div class="catalog-loading" role="status">جاري تجهيز الأقسام والخدمات...</div>';
  const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تحميل "+label+" بعد 10 ثوانٍ.")),10000))]);
  try{
-  const categoryPromise=withTimeout(supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).order("sort_order"),"الأقسام");
-  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path,status").order("name_ar"),"الخدمات");
+  const categoryPromise=withTimeout(supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).is("archived_at",null).order("sort_order"),"الأقسام");
+  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path,status,archived_at").is("archived_at",null).order("name_ar"),"الخدمات");
   const [categoryResult,serviceResult]=await Promise.allSettled([categoryPromise,servicePromise]);
   if(categoryResult.status==="rejected") throw categoryResult.reason;
   if(categoryResult.value.error) throw categoryResult.value.error;
@@ -1361,15 +1361,38 @@ function adminRenderServiceSelection(root,services){
   const card=document.createElement("article");card.className="admin-service-row-card";
   const select=adminSelectionCheckbox(s.id,adminSelectedServiceIds);
   const info=document.createElement("div");info.className="admin-service-row-info";
-  const name=document.createElement("strong");name.textContent=s.name_ar||"خدمة بدون اسم";
+  const name=document.createElement("strong");name.textContent=(s.archived_at?"[مؤرشفة] ":"")+(s.name_ar||"خدمة بدون اسم");
   const price=document.createElement("span");price.className="admin-service-row-price";price.textContent=s.price==null?"السعر غير محدد":new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(s.price))+" "+(s.currency||"EGP");
   const status=document.createElement("small");status.className="admin-service-row-status";status.textContent=adminServiceStatusLabel(s.status);
   info.append(name,price,status);
   const actions=document.createElement("div");actions.className="admin-service-row-actions";
   actions.append(adminBulkButton("تعديل الخدمة",()=>adminOpenServiceEditor(s),"btn"));
+  actions.append(adminBulkButton(s.archived_at?"استعادة":"أرشفة",()=>adminArchiveService(s.id,!!s.archived_at),"btn-ghost"));
+  actions.append(adminBulkButton("حذف نهائي",()=>adminDeleteService(s.id),"btn-ghost"));
   card.append(select,info,actions);list.append(card);
  });
  root.append(list);
+}
+async function adminArchiveCategory(id,restore=false){
+ if(!confirm(restore?"استعادة القسم وكل فروعه وخدماته؟":"أرشفة القسم وكل فروعه وخدماته؟"))return;
+ try{await adminCall("admin_archive_category",{p_category_id:id,p_restore:restore});adminNotice(restore?"تمت استعادة القسم وفروعه.":"تمت أرشفة القسم وفروعه وخدماته.");await Promise.all([loadAdminCategories(),loadAdminServices(),loadServices()]);if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();}
+ catch(e){adminNotice("تعذر تنفيذ العملية: "+(e.message||e),true);}
+}
+async function adminDeleteCategoryTree(id){
+ if(!confirm("حذف نهائي للقسم وجميع أقسامه الفرعية وخدماته؟ ستبقى الطلبات القديمة محفوظة دون ارتباط بالخدمة المحذوفة."))return;
+ if(!confirm("تأكيد أخير: لا يمكن استعادة الأقسام والخدمات بعد الحذف. هل تتابع؟"))return;
+ try{const n=await adminCall("admin_delete_category_tree",{p_category_id:id});adminNotice("تم حذف "+n+" قسمًا نهائيًا مع الحفاظ على سجل الطلبات.");adminSelectedCategoryIds.clear();await Promise.all([loadAdminCategories(),loadAdminServices(),loadServices()]);if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();}
+ catch(e){adminNotice("تعذر حذف القسم: "+(e.message||e),true);}
+}
+async function adminArchiveService(id,restore=false){
+ if(!confirm(restore?"استعادة الخدمة وإرجاع حالتها السابقة؟":"أرشفة الخدمة وإخفاؤها عن العملاء؟"))return;
+ try{await adminCall("admin_archive_service",{p_service_id:id,p_restore:restore});adminNotice(restore?"تمت استعادة الخدمة.":"تمت أرشفة الخدمة.");await Promise.all([loadAdminServices(),loadServices()]);if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();}
+ catch(e){adminNotice("تعذر تنفيذ العملية: "+(e.message||e),true);}
+}
+async function adminDeleteService(id){
+ if(!confirm("حذف نهائي لهذه الخدمة؟ ستظل الطلبات القديمة محفوظة، وسيُفصل ارتباطها بالخدمة المحذوفة."))return;
+ try{await adminCall("admin_delete_service",{p_service_id:id});adminSelectedServiceIds.delete(id);saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});adminNotice("تم حذف الخدمة نهائيًا مع الحفاظ على سجل الطلبات.");await Promise.all([loadAdminServices(),loadServices()]);if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();}
+ catch(e){adminNotice("تعذر حذف الخدمة: "+(e.message||e),true);}
 }
 function adminCategoryDescendants(categoryId){
  const found=[];const queue=[categoryId];const seen=new Set(queue);
@@ -1385,6 +1408,8 @@ function renderAdminCatalogModal(){
  const controls=document.createElement("div");controls.className="admin-modal-actions";
  controls.append(adminBulkButton("رجوع",()=>{if(selected.id===adminCatalogRootId){adminCatalogRootId=null;adminCatalogSelectedId=null;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");renderAdminCatalogHierarchy();}else{adminCatalogSelectedId=selected.parent_id||adminCatalogRootId;saveAdminWorkspaceState({catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();}},"btn-ghost"));
  controls.append(adminBulkButton("تعديل القسم",()=>adminCatalogEditCategory(selected),"btn-ghost"));
+ controls.append(adminBulkButton(selected.archived_at?"استعادة القسم":"أرشفة القسم",()=>adminArchiveCategory(selected.id,!!selected.archived_at),"btn-ghost"));
+ controls.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(selected.id),"btn-ghost"));
  controls.append(adminBulkButton("إغلاق",()=>{$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");},"btn-ghost"));
  head.append(heading,controls);body.append(head);
  const children=adminCategoryChildren(selected.id);
@@ -1398,6 +1423,8 @@ function renderAdminCatalogModal(){
   const actions=document.createElement("div");actions.className="admin-subcategory-actions";
   actions.append(adminBulkButton("فتح",()=>{adminCatalogSelectedId=child.id;saveAdminWorkspaceState({catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();},"btn"));
   actions.append(adminBulkButton("تعديل",()=>adminCatalogEditCategory(child),"btn-ghost"));
+  actions.append(adminBulkButton(child.archived_at?"استعادة":"أرشفة",()=>adminArchiveCategory(child.id,!!child.archived_at),"btn-ghost"));
+  actions.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(child.id),"btn-ghost"));
   card.append(label,count,actions);grid.append(card);
  });body.append(grid);}else{const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد أقسام فرعية داخل هذا المستوى.";body.append(empty);}
  const descendants=adminCategoryDescendants(selected.id);
@@ -1421,7 +1448,11 @@ function renderAdminCatalogHierarchy(){
  const top=document.createElement("div");top.className="admin-hierarchy-actions";top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));root.append(top);
  const rootRows=rootCards.map(meta=>({meta,category:adminCategoryRows.find(c=>!c.parent_id&&c.slug===meta.slug)})).filter(x=>x.category);
  const cards=document.createElement("div");cards.className="admin-root-category-grid";
- rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();});card.append(open);root.appendChild(cards);cards.append(card);});
+ rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title+(category.archived_at?" · مؤرشف":"");const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();});card.append(open);
+ const rootActions=document.createElement("div");rootActions.className="admin-subcategory-actions";
+ rootActions.append(adminBulkButton(category.archived_at?"استعادة":"أرشفة",()=>adminArchiveCategory(category.id,!!category.archived_at),"btn-ghost"));
+ rootActions.append(adminBulkButton("حذف نهائي",()=>adminDeleteCategoryTree(category.id),"btn-ghost"));
+ card.append(rootActions);root.appendChild(cards);cards.append(card);});
  root.append(cards);
  if(!rootRows.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لم يتم العثور على الأقسام الرئيسية الأربعة في قاعدة البيانات.";root.append(empty);}
 }

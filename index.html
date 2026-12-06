@@ -1236,6 +1236,47 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
  .whatsapp-float b{font-size:.74rem}
  .admin-service-tools{grid-template-columns:1fr}
 }
+
+/* Owner Workspace — KRYVON-inspired control-room language; public storefront remains unchanged */
+#view-owner{--ow-bg:#07111f;--ow-panel:rgba(15,29,48,.82);--ow-panel2:rgba(22,42,66,.88);--ow-line:rgba(99,166,214,.2);--ow-text:#eaf5ff;--ow-muted:#91a9bf;--ow-cyan:#43d7f5;--ow-violet:#9b8cff;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#123452 0,transparent 38%),radial-gradient(ellipse at 8% 85%,#211b49 0,transparent 32%),var(--ow-bg);color:var(--ow-text)}
+#view-owner .admin-shell{grid-template-columns:270px minmax(0,1fr);background:transparent;color:var(--ow-text);gap:0}
+#view-owner .admin-sidebar{position:sticky;top:0;height:100vh;overflow:auto;background:rgba(5,14,27,.88);border-left:1px solid var(--ow-line);padding:22px 16px;backdrop-filter:blur(22px);box-shadow:-18px 0 55px #0003}
+#view-owner .admin-sidebar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 24px}
+#view-owner .admin-brand{padding:0}.admin-brand b{font-size:1.35rem;letter-spacing:2px;background:linear-gradient(90deg,#fff,var(--ow-cyan));color:transparent;background-clip:text}
+#view-owner .admin-brand small{color:var(--ow-muted);letter-spacing:2.5px;margin-top:5px}
+#view-owner .admin-sidebar-toggle{width:38px;height:38px;border:1px solid var(--ow-line);border-radius:12px;background:var(--ow-panel2);color:var(--ow-cyan);font-size:1.45rem;cursor:pointer}
+#view-owner .admin-nav{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 14px;border:1px solid transparent;border-radius:13px;color:#b7c9d9;font-size:.9rem;transition:.2s}
+#view-owner .admin-nav:before{content:"";width:7px;height:7px;border-radius:50%;background:#52718a;box-shadow:0 0 0 4px #52718a20}
+#view-owner .admin-nav.active,#view-owner .admin-nav:hover{background:linear-gradient(100deg,#14344b,#172440);border-color:#43d7f533;color:#fff;box-shadow:inset -3px 0 var(--ow-cyan),0 8px 24px #0002}
+#view-owner .admin-nav.active:before{background:var(--ow-cyan);box-shadow:0 0 14px var(--ow-cyan)}
+#view-owner .admin-main{padding:30px clamp(16px,3vw,42px);min-width:0}
+#view-owner .admin-top{padding:19px 22px;border:1px solid var(--ow-line);border-radius:20px;background:linear-gradient(120deg,#10243aee,#101a31dd);backdrop-filter:blur(18px);box-shadow:0 16px 40px #0002}
+#view-owner .admin-top h1{font-size:clamp(1.35rem,2vw,1.9rem);letter-spacing:.2px;color:#f4fbff}
+#view-owner .admin-top small{color:var(--ow-cyan)}
+#view-owner .admin-notice{background:#102238;border-color:var(--ow-line);color:#c8deee;border-radius:13px}
+#view-owner .admin-stat,#view-owner .admin-card{background:linear-gradient(145deg,rgba(18,37,59,.94),rgba(11,25,43,.92));border:1px solid var(--ow-line);border-radius:19px;padding:21px;box-shadow:0 14px 36px #0002;backdrop-filter:blur(16px)}
+#view-owner .admin-stat{position:relative;overflow:hidden;min-height:116px}
+#view-owner .admin-stat:after{content:"";position:absolute;inset:auto -25px -45px auto;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#43d7f52b,transparent 68%)}
+#view-owner .admin-stat b{font-size:1.9rem;color:#fff}
+#view-owner .admin-stat span,#view-owner .admin-card p{color:var(--ow-muted)}
+#view-owner .admin-card h3{color:#f0f8ff;font-size:1.02rem}
+#view-owner .admin-form input:not([type=checkbox]),#view-owner .admin-form select,#view-owner .admin-form textarea{background:#081625;border:1px solid #28445d;color:#eaf5ff;border-radius:11px;padding:12px}
+#view-owner .admin-form label{color:#c5d8e8}
+#view-owner .admin-table{color:#dceaf5}
+#view-owner .admin-table th{color:var(--ow-cyan);background:#122840}
+#view-owner .admin-table td{border-color:#213a50}
+#view-owner .admin-table button,#view-owner .admin-table select{background:#142c43;border-color:#31536d;color:#eaf5ff;border-radius:9px}
+#view-owner .btn{background:linear-gradient(110deg,#087d9a,#4654a7);border:1px solid #4edbf2;color:#fff;box-shadow:0 8px 22px #147d9c30}
+#view-owner .btn-ghost{background:#152c43;border:1px solid #31536d;color:#dceeff;box-shadow:none}
+#view-owner .admin-shell.sidebar-collapsed{grid-template-columns:82px minmax(0,1fr)}
+#view-owner .admin-shell.sidebar-collapsed .admin-sidebar{padding-inline:12px}
+#view-owner .admin-shell.sidebar-collapsed .admin-brand,#view-owner .admin-shell.sidebar-collapsed .admin-nav{font-size:0}
+#view-owner .admin-shell.sidebar-collapsed .admin-brand small{display:none}
+#view-owner .admin-shell.sidebar-collapsed .admin-nav{justify-content:center;padding:12px 8px}
+#view-owner .admin-shell.sidebar-collapsed .admin-nav:before{width:9px;height:9px}
+#view-owner .admin-shell.sidebar-collapsed .admin-sidebar-head{justify-content:center;flex-wrap:wrap}
+@media(max-width:760px){#view-owner .admin-shell,#view-owner .admin-shell.sidebar-collapsed{grid-template-columns:1fr}#view-owner .admin-sidebar{position:relative;height:auto;display:flex;flex-direction:column;overflow:visible;padding:12px;border-left:0;border-bottom:1px solid var(--ow-line)}#view-owner .admin-sidebar-head{padding:4px 5px 12px}#view-owner .admin-brand{display:block}#view-owner .admin-nav{display:none;white-space:normal}#view-owner .admin-sidebar.mobile-open .admin-nav{display:flex}#view-owner .admin-main{padding:14px}#view-owner .admin-top{flex-direction:row;align-items:center;padding:15px}#view-owner .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -1452,7 +1493,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 <div id="view-owner" style="display:none">
   <div class="admin-shell" dir="rtl">
     <aside class="admin-sidebar">
-      <div class="admin-brand"><b>UNLOCLY</b><small>OWNER WORKSPACE</small></div>
+      <div class="admin-sidebar-head"><div class="admin-brand"><b>UNLOCLY</b><small>OWNER WORKSPACE</small></div><button class="admin-sidebar-toggle" id="adminSidebarToggle" type="button" aria-label="طي قائمة الإدارة" aria-expanded="true">⋮</button></div>
       <button class="admin-nav active" data-panel="overview">نظرة عامة</button>
       <button class="admin-nav" data-panel="orders">إدارة الطلبات</button>
       <button class="admin-nav" data-panel="services">الخدمات والأسعار</button>

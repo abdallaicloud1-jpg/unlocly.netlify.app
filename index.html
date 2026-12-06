@@ -1497,7 +1497,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 /* Owner workspace: phone-first layout */
 #view-owner,#view-owner *{box-sizing:border-box}
 #view-owner{width:100%;max-width:100%;overflow-x:clip}
-#view-owner .admin-shell{width:100%;min-width:0;grid-template-columns:minmax(0,1fr) 286px!important}
+#view-owner .admin-shell{width:100%;min-width:0;grid-template-columns:286px minmax(0,1fr)!important}
 #view-owner .admin-main{min-width:0;width:100%;max-width:100%;overflow-x:clip}
 #view-owner .admin-card,#view-owner .admin-stat,#view-owner .admin-notice{min-width:0;max-width:100%}
 #view-owner .admin-table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
@@ -1676,6 +1676,38 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
  .admin-service-category-group-head h4{width:100%}
  .admin-service-category-group-head .admin-danger-action{width:100%;white-space:normal}
  #adminCatalogModalBody>.admin-danger-action{width:100%;white-space:normal}
+}
+</style>
+
+<style id="owner-desktop-layout-fix">
+/* Desktop: fixed right sidebar + fluid workspace. Mobile keeps its horizontal nav. */
+@media(min-width:901px){
+ #view-owner .admin-shell{
+  display:grid!important;
+  grid-template-columns:286px minmax(0,1fr)!important;
+  grid-template-rows:minmax(100vh,auto);
+  direction:rtl;
+  align-items:stretch;
+ }
+ #view-owner .admin-sidebar{
+  grid-column:1!important;grid-row:1!important;
+  width:286px;min-width:0;height:100vh;position:sticky;top:0;
+  overflow-y:auto;overflow-x:hidden;
+ }
+ #view-owner .admin-main{
+  grid-column:2!important;grid-row:1!important;
+  width:100%;min-width:0;max-width:none;
+  margin:0;padding:30px clamp(22px,3vw,48px);
+  overflow-x:clip;
+ }
+ #view-owner .admin-panel{min-width:0;width:100%}
+ #view-owner .admin-stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+ #view-owner .admin-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:901px) and (max-width:1200px){
+ #view-owner .admin-shell{grid-template-columns:250px minmax(0,1fr)!important}
+ #view-owner .admin-sidebar{width:250px}
+ #view-owner .admin-main{padding:24px 20px}
 }
 </style>
 </head>

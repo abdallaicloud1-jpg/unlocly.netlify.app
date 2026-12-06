@@ -952,6 +952,27 @@ async function loadAdminOrders() {
 }
 async function loadAdminServices(){const root=$("adminServices");if(root)root.textContent="جاري تحميل الخدمات...";try{const [s,c,p]=await Promise.all([adminCall("admin_list_services"),adminCall("admin_list_categories"),adminCall("admin_list_providers")]);adminCatalogServices=s||[];adminCatalogCategories=c||[];adminCatalogProviders=p||[];fillCategorySelect($("adminServiceCategory"),true);fillCategorySelect($("adminCategoryParent"),true,$("adminCategoryId").value||null);renderAdminServices();}catch(e){if(root)root.textContent=e.message;}}
 async function loadAdminCategories(){const root=$("adminCategories");if(root)root.textContent="جاري تحميل الأقسام...";try{adminCatalogCategories=await adminCall("admin_list_categories")||[];fillCategorySelect($("adminServiceCategory"),true);fillCategorySelect($("adminCategoryParent"),true,$("adminCategoryId").value||null);renderAdminCategories();}catch(e){if(root)root.textContent=e.message;}}
+
+$("adminCategoryClear")?.addEventListener("click",()=>{$("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;fillCategorySelect($("adminCategoryParent"),true);});
+$("adminCategoryForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+ try{
+  await adminCall("admin_save_category",{
+   p_category_id:$("adminCategoryId").value||null,
+   p_name_ar:$("adminCategoryName").value,
+   p_name_en:$("adminCategoryNameEn").value,
+   p_description_ar:$("adminCategoryDescription").value,
+   p_slug:$("adminCategorySlug").value,
+   p_sort_order:Number($("adminCategorySort").value||0),
+   p_is_active:$("adminCategoryActive").checked,
+   p_parent_id:$("adminCategoryParent").value||null
+  });
+  adminNotice("تم حفظ القسم وترتيبه داخل الهيكل.");
+  $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
+  fillCategorySelect($("adminCategoryParent"),true);
+  await Promise.all([loadAdminCategories(),loadServices()]);
+ }catch(err){adminNotice(err.message,true);}finally{if(btn)btn.disabled=false;}
+});
 async function loadAdminProviders(){
  const root=$("adminProviders"),select=$("adminServiceProvider");if(!root)return;root.replaceChildren();
  try{const rows=await adminCall("admin_list_providers");select.replaceChildren(new Option("بدون مزود مرتبط",""));rows.forEach(p=>select.add(new Option(p.name+(p.is_enabled?"":" · متوقف"),p.id)));
@@ -989,7 +1010,7 @@ $("adminStaffForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{
   const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);
-  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true,p_parent_id:$("adminCategoryParent").value||null});
+  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true});
   adminNotice("تمت إضافة الموظف أو تحديث صلاحياته.");$("adminStaffForm").reset();await loadAdminStaff();
  }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
 });

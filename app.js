@@ -1322,7 +1322,7 @@ async function loadAdminDeposits(){
  }catch(e){root.textContent=e.message;}
 }
 function resetStaffEditor(){
- $("adminStaffForm")?.reset();$("staffActive").checked=true;$("staffFormTitle").textContent="إضافة مشرف";$("staffSubmitBtn").textContent="إضافة المشرف";$("staffCancelEdit").hidden=true;
+ $("adminStaffForm")?.reset();$("staffEmail").readOnly=false;$("staffActive").checked=true;$("staffFormTitle").textContent="إضافة مشرف";$("staffSubmitBtn").textContent="إضافة المشرف";$("staffCancelEdit").hidden=true;
  document.querySelectorAll(".admin-permissions input").forEach(c=>c.checked=c.value==="dashboard.view");
 }
 $("staffCancelEdit")?.addEventListener("click",resetStaffEditor);

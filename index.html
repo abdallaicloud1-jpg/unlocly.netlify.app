@@ -1689,6 +1689,11 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
             </div>
           </div>
           <div id="adminCategories" class="admin-catalog-hierarchy">جاري تحميل الأقسام...</div>
+          <div class="admin-catalog-modal-backdrop" id="adminCatalogModal" hidden>
+            <section class="admin-catalog-modal" role="dialog" aria-modal="true" aria-labelledby="adminCatalogModalTitle">
+              <div id="adminCatalogModalBody"></div>
+            </section>
+          </div>
           <div id="adminServices" hidden></div>
         </div>
         <div class="admin-card admin-editor-card" id="adminCategoryEditor" hidden>
@@ -1959,5 +1964,41 @@ initCarousel('promoCarousel');
 })();
 </script>
 <script type="module" src="./app.js" onerror="window.__unloclyCatalogFail && window.__unloclyCatalogFail()"></script>
+
+<style id="admin-catalog-modal-polish">
+#view-owner .admin-catalog-modal-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:24px;background:rgba(5,29,20,.68);backdrop-filter:blur(7px)}
+#view-owner .admin-catalog-modal-backdrop[hidden]{display:none!important}
+#view-owner .admin-catalog-modal{width:min(1120px,96vw);max-height:90vh;overflow:auto;background:#fbfdfb;border:1px solid #b9d2c2;border-radius:22px;padding:26px;box-shadow:0 24px 90px #001b1280;color:#173d2c}
+#view-owner.admin-modal-open{overflow:hidden}
+#view-owner .admin-modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #d8e7dd}
+#view-owner .admin-modal-heading h2{font-size:25px;color:#123d2b;margin:0 0 7px;font-weight:800}
+#view-owner .admin-modal-heading p{margin:0;color:#547263;font-size:14px}
+#view-owner .admin-modal-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+#view-owner .admin-service-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#view-owner .admin-service-row-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:15px;border:1px solid #d5e5da;border-radius:14px;background:#fff;color:#183e2d}
+#view-owner .admin-service-row-info{display:flex;flex-direction:column;gap:5px;min-width:0}
+#view-owner .admin-service-row-info strong{font-size:16px;color:#123d2b;font-weight:800;overflow-wrap:anywhere}
+#view-owner .admin-service-row-price{font-size:15px;color:#176744;font-weight:800}
+#view-owner .admin-service-row-status{font-size:13px;color:#647d6e}
+#view-owner .admin-service-row-actions{display:flex;gap:7px;flex-wrap:wrap}
+#view-owner .admin-service-row-actions .btn{min-width:66px;padding:9px 14px;font-size:14px}
+#view-owner .admin-service-detail-panel{padding:22px;border:1px solid #cbded1;border-radius:18px;background:#fff}
+#view-owner .admin-service-detail-panel h2{font-size:24px;color:#123d2b;margin:0 0 10px}
+#view-owner .admin-service-detail-panel>p{font-size:15px;line-height:1.8;color:#506c5d}
+#view-owner .admin-service-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+#view-owner .admin-service-detail-grid>div{padding:13px;background:#f0f6f1;border:1px solid #dce9df;border-radius:12px}
+#view-owner .admin-service-detail-grid dt{font-size:13px;color:#668071;margin-bottom:6px}
+#view-owner .admin-service-detail-grid dd{margin:0;font-size:16px;color:#174b32;font-weight:750;overflow-wrap:anywhere}
+#view-owner .admin-service-detail-panel .admin-modal-actions{justify-content:flex-start}
+#view-owner .admin-root-category-card{font-size:15px}
+#view-owner .admin-root-category-card strong{font-size:21px;line-height:1.5;color:#153f2d}
+#view-owner .admin-root-category-card small{font-size:14px;color:#4f705e}
+#view-owner .admin-root-category-card>span:last-child{font-size:14px;color:#547464}
+#view-owner .admin-catalog-hierarchy h3,#view-owner .admin-catalog-hierarchy h4{color:#153f2d;font-weight:800}
+#view-owner .admin-subcategory-open{font-size:15px;line-height:1.5;color:#174b32}
+#view-owner .admin-bulk-toolbar{color:#214b35}
+#view-owner .admin-bulk-toolbar .btn{font-size:13px}
+@media(max-width:760px){#view-owner .admin-catalog-modal-backdrop{padding:8px}#view-owner .admin-catalog-modal{width:100%;max-height:94vh;padding:16px;border-radius:16px}#view-owner .admin-modal-heading{flex-direction:column}#view-owner .admin-service-card-list{grid-template-columns:1fr}#view-owner .admin-service-row-card{grid-template-columns:auto minmax(0,1fr)}#view-owner .admin-service-row-actions{grid-column:2}#view-owner .admin-service-detail-grid{grid-template-columns:1fr}}
+</style>
 </body>
 </html>

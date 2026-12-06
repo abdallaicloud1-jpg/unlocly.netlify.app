@@ -1380,12 +1380,14 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
  if(heading)heading.closest(".admin-card").hidden=true;
  const workspace=document.createElement("section");
  workspace.className="owner-services-workspace";
- workspace.innerHTML='<div class="owner-services-heading"><div><span class="owner-eyebrow">UNLOCLY · CATALOG CONTROL</span><h2>إدارة الأقسام والخدمات</h2><p>اختار القسم الرئيسي، وبعدها ادخل للأقسام الفرعية والخدمات وعدّل كل عنصر من نافذته.</p></div><div class="owner-global-actions"><button type="button" class="owner-action owner-action-primary" id="ownerAddService">＋ إضافة خدمة جديدة</button><button type="button" class="owner-action owner-action-secondary" id="ownerAddCategory">＋ إضافة قسم جديد</button></div></div><div class="owner-catalog-stats" id="ownerCatalogStats"></div><div class="owner-bulk-toolbar" id="ownerBulkToolbar"><div class="owner-bulk-top"><strong>التحكم الجماعي</strong><span id="ownerBulkCount">لم يتم تحديد عناصر</span></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllCategories">تحديد كل الأقسام</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearCategories">إلغاء تحديد الأقسام</button><select id="ownerBulkCategoryState" aria-label="حالة الأقسام"><option value="active">إظهار الأقسام للعملاء</option><option value="inactive">إخفاء الأقسام عن العملاء</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyCategories">تطبيق على الأقسام المحددة</button></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllServices">تحديد كل الخدمات</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearServices">إلغاء تحديد الخدمات</button><select id="ownerBulkServiceState" aria-label="حالة الخدمات"><option value="draft">تحويل لمسودة</option><option value="active">إتاحة الخدمات</option><option value="paused">إيقاف الخدمات</option><option value="maintenance">وضع الصيانة</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyServices">تطبيق على الخدمات المحددة</button></div></div><div class="owner-catalog-breadcrumb" id="ownerCatalogBreadcrumb"></div><div class="owner-current-heading" id="ownerCurrentHeading"></div><div class="owner-catalog-grid" id="ownerCatalogGrid"></div><div class="owner-service-list" id="ownerCurrentServices"></div>';
+ workspace.innerHTML='<div class="owner-services-heading"><div><span class="owner-eyebrow">UNLOCLY · CATALOG CONTROL</span><h2>إدارة الأقسام والخدمات</h2><p>اختار القسم الرئيسي، وبعدها ادخل للأقسام الفرعية والخدمات وعدّل كل عنصر من نافذته.</p></div><div class="owner-global-actions"><button type="button" class="owner-action owner-action-primary" id="ownerAddService">＋ إضافة خدمة جديدة</button><button type="button" class="owner-action owner-action-secondary" id="ownerAddCategory">＋ إضافة قسم جديد</button></div></div><div class="owner-catalog-stats" id="ownerCatalogStats"></div><div class="owner-bulk-toolbar" id="ownerBulkToolbar"><div class="owner-bulk-top"><strong>التحكم الجماعي</strong><span id="ownerBulkCount">لم يتم تحديد عناصر</span></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllCategories">تحديد كل الأقسام</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearCategories">إلغاء تحديد الأقسام</button><select id="ownerBulkCategoryState" aria-label="حالة الأقسام"><option value="active">إظهار الأقسام للعملاء</option><option value="inactive">إخفاء الأقسام عن العملاء</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyCategories">تطبيق على الأقسام المحددة</button></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllServices">تحديد كل الخدمات</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearServices">إلغاء تحديد الخدمات</button><select id="ownerBulkServiceState" aria-label="حالة الخدمات"><option value="draft">تحويل لمسودة</option><option value="active">إتاحة الخدمات</option><option value="paused">إيقاف الخدمات</option><option value="maintenance">وضع الصيانة</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyServices">تطبيق على الخدمات المحددة</button></div></div><div class="owner-bulk-feedback" id="ownerBulkFeedback" role="status" aria-live="polite" hidden></div><div class="owner-catalog-breadcrumb" id="ownerCatalogBreadcrumb"></div><div class="owner-current-heading" id="ownerCurrentHeading"></div><div class="owner-catalog-grid" id="ownerCatalogGrid"></div><div class="owner-service-list" id="ownerCurrentServices"></div>';
  panel.prepend(workspace);
  const sd=document.createElement("dialog");sd.className="owner-edit-dialog";sd.id="ownerServiceDialog";sd.innerHTML='<div class="owner-dialog-head"><div><span>UNLOCLY · SERVICE EDITOR</span><h3>بيانات الخدمة</h3></div><button type="button" class="owner-dialog-x" aria-label="إغلاق">×</button></div><div class="owner-dialog-content" id="ownerServiceDialogContent"></div>';
  const cd=document.createElement("dialog");cd.className="owner-edit-dialog";cd.id="ownerCategoryDialog";cd.innerHTML='<div class="owner-dialog-head"><div><span>UNLOCLY · CATEGORY EDITOR</span><h3>بيانات القسم</h3></div><button type="button" class="owner-dialog-x" aria-label="إغلاق">×</button></div><div class="owner-dialog-content" id="ownerCategoryDialogContent"></div>';
  panel.append(sd,cd);
  if(serviceForm) $("ownerServiceDialogContent").append(serviceForm);
+ const providerShortcut=document.createElement("button");providerShortcut.type="button";providerShortcut.className="owner-action owner-action-secondary owner-provider-shortcut";providerShortcut.textContent="＋ إضافة مزود خدمة / API";
+ const providerSelect=$("adminServiceProvider");if(providerSelect){providerSelect.parentElement.append(providerShortcut);providerShortcut.addEventListener("click",()=>{sd.close();showAdminPanel("services");const providerCard=$("adminProviderForm")?.closest(".admin-card");if(providerCard){providerCard.scrollIntoView({behavior:"smooth",block:"start"});$("adminProviderType").value="api";$("adminProviderName").focus({preventScroll:true});}adminNotice("أضف اسم المزود ورابط HTTPS ومرجع سر API في إعدادات الخادم. لا تضع المفتاح السري داخل المتصفح.");});}
  if(categoryForm) $("ownerCategoryDialogContent").append(categoryForm);
  sd.querySelector(".owner-dialog-x").onclick=()=>sd.close();
  cd.querySelector(".owner-dialog-x").onclick=()=>cd.close();
@@ -1397,6 +1399,10 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
   {slug:"other-services",icon:"✦",tone:"other",description:"باقي الخدمات المتاحة"}
  ];
  let current=null,crumbs=[]; const selectedCategories=new Set(),selectedServices=new Set();
+ let renderQueued=false;
+ function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}
+ function bulkFeedback(text,isError=false){const el=$("ownerBulkFeedback");if(el){el.textContent=text;el.dataset.state=isError?"error":"success";el.hidden=!text}}
+ function setBusy(button,busy,label){if(!button)return;if(busy){button.dataset.oldLabel=button.textContent;button.textContent=label;button.disabled=true}else{button.textContent=button.dataset.oldLabel||button.textContent;button.disabled=false;delete button.dataset.oldLabel}}
  function children(id){return (adminCategoryRows||[]).filter(c=>(c.parent_id||null)===(id||null)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));}
  function categoryServices(id){return (adminServiceRows||[]).filter(s=>s.category_id===id);}
  function rootCategory(slug){return (adminCategoryRows||[]).find(c=>c.slug===slug&& !c.parent_id);}
@@ -1445,28 +1451,30 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
   rows.forEach(row=>checked?set.add(row.id):set.delete(row.id));render();
  }
  async function applyBulkCategories(){
-  const ids=[...selectedCategories];if(!ids.length){adminNotice("حدد قسمًا واحدًا على الأقل.",true);return}
+  const button=$("ownerApplyCategories");const ids=[...selectedCategories];if(!ids.length){bulkFeedback("حدد قسمًا واحدًا على الأقل.",true);return}
   const active=$("ownerBulkCategoryState").value==="active";
   if(!confirm("سيتم "+(active?"إظهار":"إخفاء")+" "+ids.length+" قسم. هل تريد المتابعة؟"))return;
+  setBusy(button,true,"جاري تحديث الأقسام...");bulkFeedback("بدأ تحديث "+ids.length+" قسم...");
   try{
-   for(const id of ids){const c=adminCategoryRows.find(x=>x.id===id);if(!c)continue;await adminCall("admin_save_category",{p_category_id:c.id,p_name_ar:c.name_ar,p_name_en:c.name_en||"",p_description_ar:c.description_ar||"",p_slug:c.slug,p_sort_order:c.sort_order??10,p_is_active:active,p_parent_id:c.parent_id||null});}
-   selectedCategories.clear();await loadAdminCategories();await loadAdminServices();adminNotice("تم تحديث حالة الأقسام المحددة.");
-  }catch(e){adminNotice("تعذر إكمال تحديث الأقسام: "+e.message,true)}
+   let done=0;for(const id of ids){const c=adminCategoryRows.find(x=>x.id===id);if(!c)continue;await adminCall("admin_save_category",{p_category_id:c.id,p_name_ar:c.name_ar,p_name_en:c.name_en||"",p_description_ar:c.description_ar||"",p_slug:c.slug,p_sort_order:c.sort_order??10,p_is_active:active,p_parent_id:c.parent_id||null});done++;bulkFeedback("تم تحديث "+done+" من "+ids.length+" قسم...");}
+   selectedCategories.clear();await loadAdminCategories();await loadAdminServices();bulkFeedback("تم تحديث حالة "+done+" قسم بنجاح.");adminNotice("تم تحديث حالة الأقسام المحددة.");
+  }catch(e){bulkFeedback("تعذر إكمال تحديث الأقسام: "+e.message,true);adminNotice("تعذر إكمال تحديث الأقسام: "+e.message,true)}finally{setBusy(button,false)}
  }
  async function applyBulkServices(){
-  const ids=[...selectedServices];if(!ids.length){adminNotice("حدد خدمة واحدة على الأقل.",true);return}
+  const button=$("ownerApplyServices");const ids=[...selectedServices];if(!ids.length){bulkFeedback("حدد خدمة واحدة على الأقل.",true);return}
   const status=$("ownerBulkServiceState").value;
   if(status==="active"){
    const safeTypes=new Set(["diagnostics","repair","account_recovery","network_eligibility","consultation"]);
    const blocked=ids.map(id=>adminServiceRows.find(x=>x.id===id)).filter(x=>x&&!safeTypes.has(x.service_type));
-   if(blocked.length){adminNotice("لم يتم تفعيل الخدمات المحددة: راجع أنواع الخدمات أولًا. التفعيل الجماعي متاح فقط للتشخيص والصيانة واستعادة الحساب الرسمية وأهلية الشبكات والاستشارات.",true);return;}
+   if(blocked.length){bulkFeedback("لم يتم التفعيل: توجد خدمات من أنواع غير مسموح بتفعيلها جماعيًا. راجع أنواعها أولًا.",true);adminNotice("لم يتم تفعيل الخدمات المحددة: راجع أنواع الخدمات أولًا.",true);return;}
    if(!confirm("إتاحة الخدمات الآمنة المحددة للعملاء إذا كانت أقسامها ظاهرة. راجع المحتوى والأسعار قبل المتابعة. هل تريد الاستمرار؟"))return;
   }
   if(!confirm("سيتم تغيير حالة "+ids.length+" خدمة إلى («"+adminServiceStatusLabel(status)+"»). هل تريد المتابعة؟"))return;
+  setBusy(button,true,"جاري تطبيق الحالة...");bulkFeedback("بدأ تحديث "+ids.length+" خدمة...");
   try{
-   for(const id of ids){const s=adminServiceRows.find(x=>x.id===id);if(!s)continue;await adminCall("admin_save_service",{p_service_id:s.id,p_name_ar:s.name_ar,p_description_ar:s.description_ar||"",p_price:s.price??null,p_currency:s.currency||"EGP",p_status:status,p_category_id:s.category_id||null});}
-   selectedServices.clear();await loadAdminServices();adminNotice("تم تحديث حالة الخدمات المحددة.");
-  }catch(e){adminNotice("تعذر إكمال تحديث الخدمات: "+e.message,true)}
+   let done=0;for(const id of ids){const s=adminServiceRows.find(x=>x.id===id);if(!s)continue;await adminCall("admin_save_service",{p_service_id:s.id,p_name_ar:s.name_ar,p_description_ar:s.description_ar||"",p_price:s.price??null,p_currency:s.currency||"EGP",p_status:status,p_category_id:s.category_id||null});done++;bulkFeedback("تم تحديث "+done+" من "+ids.length+" خدمة...");}
+   selectedServices.clear();await loadAdminServices();bulkFeedback("تم تحديث حالة "+done+" خدمة بنجاح.");adminNotice("تم تحديث حالة الخدمات المحددة.");
+  }catch(e){bulkFeedback("تعذر إكمال تحديث الخدمات: "+e.message,true);adminNotice("تعذر إكمال تحديث الخدمات: "+e.message,true)}finally{setBusy(button,false)}
  }
  $("ownerSelectAllCategories").onclick=()=>setAllVisible("category",true);
  $("ownerClearCategories").onclick=()=>setAllVisible("category",false);
@@ -1477,6 +1485,7 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
  function render(){
   renderStats();
   const crumb=$("ownerCatalogBreadcrumb");crumb.replaceChildren();
+  const back=document.createElement("button");back.type="button";back.className="owner-action owner-action-secondary owner-back-step";back.textContent="← رجوع خطوة";back.disabled=!crumbs.length;back.onclick=()=>{crumbs.pop();current=crumbs.length?crumbs[crumbs.length-1].id:null;render()};crumb.append(back);
   const home=document.createElement("button");home.type="button";home.textContent="الأقسام الرئيسية";home.onclick=()=>{current=null;crumbs=[];render()};crumb.append(home);
   crumbs.forEach((c,i)=>{const sep=document.createElement("span");sep.textContent="‹";const b=document.createElement("button");b.type="button";b.textContent=c.name_ar;b.onclick=()=>{current=c.id;crumbs=crumbs.slice(0,i+1);render()};crumb.append(sep,b)});
   const title=$("ownerCurrentHeading");title.replaceChildren();
@@ -1501,11 +1510,11 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
  $("ownerAddCategory").onclick=()=>fillCategoryForm(null,null);
  $("ownerAddService").onclick=()=>fillServiceForm(null,null);
  const originalLoadCategories=loadAdminCategories;
- loadAdminCategories=async function(){await originalLoadCategories();render()};
+ loadAdminCategories=async function(){await originalLoadCategories();scheduleRender()};
  const originalLoadServices=loadAdminServices;
- loadAdminServices=async function(){await originalLoadServices();render()};
+ loadAdminServices=async function(){await originalLoadServices();scheduleRender()};
  const originalRefresh=refreshAdmin;
- refreshAdmin=async function(){await originalRefresh();render()};
+ refreshAdmin=async function(){await originalRefresh();scheduleRender()};
  document.addEventListener("unlocly:category-saved",()=>{cd.close();current=$("adminCategoryParent").value||null;crumbs=current?crumbs:[];render()});
  document.addEventListener("unlocly:service-saved",()=>{sd.close();render()});
  $("adminServiceClear")?.addEventListener("click",()=>{sd.close()});

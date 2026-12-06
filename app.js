@@ -723,35 +723,57 @@ supabase.auth.onAuthStateChange((_event, session) => {
     queueMicrotask(() => showAccount());
   }
 });
-let initialAuth=null;
-try{
- const authResult=await Promise.race([
-  supabase.auth.getUser(),
-  new Promise((_,reject)=>setTimeout(()=>reject(new Error("auth_timeout")),7000))
- ]);
- initialAuth=authResult.data;
-}catch(error){console.warn("Initial session lookup delayed; continuing public catalog startup.",error);}
-currentUser = initialAuth?.user || currentUser || null;
-updateAuthButton();
+// Do not block module startup on a network getUser() call.
+// Supabase emits INITIAL_SESSION through onAuthStateChange after its local session
+// initialization; this keeps the login form handlers available immediately.
 
 authForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const email = $("authEmail").value.trim().toLowerCase();
-  const password = $("authPassword").value;
+  const email = $("authEmail")?.value.trim().toLowerCase() || "";
+  const password = $("authPassword")?.value || "";
   const submit = $("authSubmitBtn");
+  if (!email || !password || !submit) {
+    message("اكتب البريد الإلكتروني وكلمة المرور أولًا.", "error");
+    return;
+  }
+  if (submit.disabled) return;
+
   submit.disabled = true;
-  message("جاري الاتصال بالخادم والتحقق من بيانات الدخول...");
+  submit.setAttribute("aria-busy", "true");
+  message("جاري الاتصال بخادم تسجيل الدخول...");
   submit.textContent = "جارٍ التحقق...";
   try {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    if (!data?.user || !data?.session) {
+      throw new Error("لم يرجع خادم الدخول جلسة صالحة. حاول مرة أخرى.");
+    }
+    currentUser = data.user;
+    updateAuthButton();
     message("تم تسجيل الدخول بنجاح. جاري تحميل حسابك...", "success");
+    queueMicrotask(() => {
+      if (backdrop?.classList.contains("open")) void showAccount();
+    });
   } catch (error) {
+    const code = String(error?.code || "").toLowerCase();
     const raw = String(error?.message || "");
-    const friendly = /invalid login credentials/i.test(raw) ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : /email not confirmed/i.test(raw) ? "يجب تأكيد البريد الإلكتروني أولًا من الرسالة المرسلة إليك." : /network|fetch/i.test(raw) ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : (raw || "تعذر تسجيل الدخول. حاول مرة أخرى.");
+    const friendlyByCode = {
+      invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      email_not_confirmed: "يجب تأكيد البريد الإلكتروني أولًا من رسالة التأكيد.",
+      request_timeout: "استغرق الاتصال وقتًا أطول من المعتاد. تحقق من الإنترنت وحاول مرة أخرى.",
+      over_request_rate_limit: "محاولات الدخول كثيرة حاليًا. انتظر قليلًا ثم حاول مرة أخرى.",
+      user_banned: "هذا الحساب غير متاح لتسجيل الدخول حاليًا."
+    };
+    const friendly = friendlyByCode[code]
+      || (/invalid login credentials/i.test(raw) ? "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+      : /email not confirmed/i.test(raw) ? "يجب تأكيد البريد الإلكتروني أولًا من رسالة التأكيد."
+      : /network|fetch|timeout/i.test(raw) ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى."
+      : (raw || "تعذر تسجيل الدخول. حاول مرة أخرى."));
+    console.warn("Unlocly sign-in failed", { code: code || "unknown", status: error?.status || null, name: error?.name || null });
     message(friendly, "error");
   } finally {
     submit.disabled = false;
+    submit.removeAttribute("aria-busy");
     submit.textContent = "تسجيل الدخول";
   }
 });

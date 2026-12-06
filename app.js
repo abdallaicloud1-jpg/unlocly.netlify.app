@@ -1644,6 +1644,31 @@ $("adminCatalogModal")?.addEventListener("scroll",()=>{
  saveAdminWorkspaceState({catalogScrollTop:modal.scrollTop});
  adminUpdateScrollRail();
 },{passive:true});
+// Treat the full dimmed catalog area as a scroll surface, not only the white dialog.
+$("adminCatalogModal")?.addEventListener("wheel",event=>{
+ const modal=$("adminCatalogModal");
+ if(modal.hidden)return;
+ const canScroll=modal.scrollHeight>modal.clientHeight;
+ if(!canScroll)return;
+ event.preventDefault();
+ modal.scrollTop+=event.deltaY;
+},{passive:false});
+document.addEventListener("keydown",event=>{
+ const modal=$("adminCatalogModal");
+ if(!modal||modal.hidden)return;
+ if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"].includes(event.key)){
+  const active=document.activeElement;
+  if(active&&/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(active.tagName))return;
+  const amount=Math.max(140,modal.clientHeight*.72);
+  if(event.key==="ArrowDown")modal.scrollTop+=70;
+  if(event.key==="ArrowUp")modal.scrollTop-=70;
+  if(event.key==="PageDown")modal.scrollTop+=amount;
+  if(event.key==="PageUp")modal.scrollTop-=amount;
+  if(event.key==="Home")modal.scrollTop=0;
+  if(event.key==="End")modal.scrollTop=modal.scrollHeight;
+  event.preventDefault();
+ }
+});
 if("MutationObserver"in window&&$("adminCatalogModal")){
  new MutationObserver(()=>{
   const modal=$("adminCatalogModal");

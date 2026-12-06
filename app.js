@@ -7,6 +7,20 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 });
 
 const $ = (id) => document.getElementById(id);
+
+const UNLOCLY_THEME_KEY="unlocly.theme.v1";
+function applyUnloclyTheme(theme){
+ const selected=theme==="light"?"light":"dark";
+ document.documentElement.dataset.theme=selected;
+ const button=$("themeToggle");
+ if(button){button.textContent=selected==="dark"?"☀️":"🌙";button.title=selected==="dark"?"تفعيل الوضع الفاتح":"تفعيل الوضع الداكن";button.setAttribute("aria-label",button.title);}
+ try{localStorage.setItem(UNLOCLY_THEME_KEY,selected);}catch(_){}
+}
+let initialTheme="dark";
+try{initialTheme=localStorage.getItem(UNLOCLY_THEME_KEY)==="light"?"light":"dark";}catch(_){}
+applyUnloclyTheme(initialTheme);
+$("themeToggle")?.addEventListener("click",()=>applyUnloclyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+
 // Render the catalog dialog at document level so ancestor animations/transforms
 // cannot constrain its fixed backdrop or split the modal across the page.
 const catalogModalPortal = $("adminCatalogModal");

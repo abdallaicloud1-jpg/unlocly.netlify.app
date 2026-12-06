@@ -809,7 +809,7 @@ function updateAuthButton() {
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthButton();
-  if (currentUser && location.hash === "#owner") {
+  if (currentUser && isOwnerWorkspaceRoute()) {
     queueMicrotask(() => {
       closeAuth();
       void openOwnerWorkspace();
@@ -1954,10 +1954,14 @@ async function loadAdminCustomers(){
  catch(e){root.textContent=e.message;}
 }
 $("adminRefreshBtn")?.addEventListener("click",refreshAdmin);
+function isOwnerWorkspaceRoute(){
+ return location.hash==="#owner" || new URLSearchParams(location.search).get("workspace")==="owner";
+}
 async function openOwnerWorkspace(){
+ const ownerRoute=isOwnerWorkspaceRoute();
  $("view-owner").style.display="none";
  $("view-site").style.display="";
- if(!currentUser){openAuth("login");return;}
+ if(!currentUser){openAuth("login");message("سجّل الدخول بحساب المالك أو حساب موظف معتمد لفتح لوحة المالك.");return;}
  try{
   await adminCall("admin_dashboard_summary");
   $("view-site").style.display="none";
@@ -1976,25 +1980,31 @@ async function openOwnerWorkspace(){
   }
   if(Number.isFinite(restored.scrollY))requestAnimationFrame(()=>window.scrollTo({top:restored.scrollY,behavior:"instant"}));
  }catch(error){
-  history.replaceState(null,"",location.pathname+location.search);
-  adminNotice("هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.",true);
-  alert("الدخول إلى مساحة الإدارة مخصص للحسابات المعتمدة فقط.");
+  $("view-owner").style.display="none";
+  $("view-site").style.display="";
+  const detail=String(error?.message||"تعذر التحقق من صلاحيات الحساب.");
+  adminNotice("تعذر فتح لوحة المالك: "+detail,true);
+  if(backdrop.classList.contains("open"))message("تم تسجيل الدخول، لكن الحساب لا يملك صلاحية لوحة الإدارة أو تعذر التحقق منها: "+detail,"error");
+  else alert("تعذر فتح لوحة المالك. "+detail+"\nتأكد من استخدام حساب المالك المعتمد.");
+  console.error("Unlocly owner workspace access failed",error);
  }
 }
-window.addEventListener("hashchange",()=>{
- if(location.hash==="#owner"){void openOwnerWorkspace();return;}
+function handleOwnerWorkspaceNavigation(){
+ if(isOwnerWorkspaceRoute()){void openOwnerWorkspace();return;}
  $("view-site").style.display="";
  $("view-owner").style.display="none";
-});
-if(location.hash==="#owner"){void openOwnerWorkspace();}
+}
+window.addEventListener("hashchange",handleOwnerWorkspaceNavigation);
+window.addEventListener("popstate",handleOwnerWorkspaceNavigation);
+if(isOwnerWorkspaceRoute()){void openOwnerWorkspace();}
 window.addEventListener("pagehide",()=>saveAdminWorkspaceState({scrollY:window.scrollY}));
 window.addEventListener("pageshow",event=>{
- if(event.persisted&&location.hash==="#owner"){
+ if(event.persisted&&isOwnerWorkspaceRoute()){
   const state=readAdminWorkspaceState();if(state.panel)showAdminPanel(state.panel);
   if(Number.isFinite(state.scrollY))window.scrollTo({top:state.scrollY,behavior:"instant"});
  }
 });
-window.addEventListener("scroll",()=>{if(location.hash==="#owner")saveAdminWorkspaceState({scrollY:window.scrollY});},{passive:true});
+window.addEventListener("scroll",()=>{if(isOwnerWorkspaceRoute())saveAdminWorkspaceState({scrollY:window.scrollY});},{passive:true});
 function adminActiveScrollTarget(){
  const modal=$("adminCatalogModal");
  return modal&&!modal.hidden?modal:document.scrollingElement||document.documentElement;

@@ -1559,7 +1559,21 @@ function renderAdminCatalogModal(){
  const childCount=document.createElement("span");childCount.className="admin-catalog-count";childCount.textContent=adminCategoryChildren(selected.id).length+" قسم";
  childHead.append(subHead,childCount);childSection.append(childHead);
  const children=adminCategoryChildren(selected.id);
- const addChild=adminBulkButton("＋ إضافة قسم فرعي",()=>{resetAdminCategoryForm();$("adminCategoryParent").value=selected.id;$("adminCategoryEditorTitle").textContent="إضافة قسم فرعي داخل: "+(selected.name_ar||"القسم");$("adminCategoryEditor").hidden=false;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");$("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});},"btn");
+ const addChild=adminBulkButton("＋ إضافة قسم فرعي",()=>{
+  resetAdminCategoryForm();
+  const parentSelect=$("adminCategoryParent");
+  if(parentSelect&&!Array.from(parentSelect.options).some(option=>option.value===selected.id)){
+   parentSelect.add(new Option(adminCategoryPath(selected),selected.id));
+  }
+  if(parentSelect)parentSelect.value=selected.id;
+  $("adminCategoryEditorTitle").textContent="إضافة قسم فرعي داخل: "+(selected.name_ar||"القسم");
+  $("adminCategoryEditor").hidden=false;
+  $("adminCatalogModal").hidden=true;
+  document.body.classList.remove("admin-modal-open");
+  saveAdminWorkspaceState({catalogOpen:false});
+  $("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});
+  $("adminCategoryName").focus({preventScroll:true});
+ },"btn");
  childSection.append(addChild);
  if(children.length){const grid=document.createElement("div");grid.className="admin-subcategory-grid";children.forEach(child=>{
   const card=document.createElement("article");card.className="admin-subcategory-card";

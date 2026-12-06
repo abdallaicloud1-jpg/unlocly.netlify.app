@@ -1680,12 +1680,12 @@ $("adminCategoryForm")?.addEventListener("submit",async e=>{
  const form=e.currentTarget;
  const btn=e.submitter||form.querySelector('button[type="submit"]');
  if(btn?.disabled)return;
+ const slug=adminCategorySlugValue();
  if(!form.reportValidity())return;
  const originalLabel=btn?.textContent||"حفظ القسم";
  if(btn){btn.disabled=true;btn.textContent="جاري الحفظ...";}
  adminCategorySaveFeedback("جاري حفظ بيانات القسم وربطه بالقسم الأعلى...","loading");
  try{
-  const slug=adminCategorySlugValue();
   const savedId=await adminCall("admin_save_category",{
    p_category_id:$("adminCategoryId").value||null,
    p_name_ar:$("adminCategoryName").value.trim(),

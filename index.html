@@ -1986,7 +1986,13 @@ initCarousel('promoCarousel');
 #view-owner .admin-catalog-modal-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:24px;background:rgba(5,29,20,.68);backdrop-filter:blur(7px)}
 #view-owner .admin-catalog-modal-backdrop[hidden]{display:none!important}
 #view-owner .admin-catalog-modal{width:min(1120px,96vw);height:min(90vh,900px);max-height:90vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;background:#fbfdfb;border:1px solid #b9d2c2;border-radius:22px;padding:26px;box-shadow:0 24px 90px #001b1280;color:#173d2c}
-body.admin-modal-open{overflow:hidden}
+/* Keep the outer owner page scrollable while the catalog dialog has its own scroll area. */
+body.admin-modal-open{overflow-x:hidden;overflow-y:auto}
+#view-owner .admin-catalog-modal{overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#168052 #dce9df}
+#view-owner .admin-catalog-modal::-webkit-scrollbar{width:12px}
+#view-owner .admin-catalog-modal::-webkit-scrollbar-track{background:#e7f0e9;border-radius:12px}
+#view-owner .admin-catalog-modal::-webkit-scrollbar-thumb{background:#168052;border:3px solid #e7f0e9;border-radius:12px}
+#view-owner .admin-catalog-modal-backdrop{overscroll-behavior:auto}
 #view-owner .admin-modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #d8e7dd}
 #view-owner .admin-modal-heading h2{font-size:25px;color:#123d2b;margin:0 0 7px;font-weight:800}
 #view-owner .admin-modal-heading p{margin:0;color:#547263;font-size:14px}

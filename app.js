@@ -1160,7 +1160,7 @@ async function openAdminOrderReply(orderId){
   $("adminOrderReplyMeta").textContent="طلب #"+order.order_number+" · "+(order.service_name||"خدمة")+" · "+(order.customer_name||order.customer_email||"عميل");
   const detailsRoot=$("adminOrderRequestDetails");detailsRoot.replaceChildren();
   const noteText=String(order.customer_notes||"");
-  const noteLines=noteText.split(/\\r?\\n/);
+  const noteLines=noteText.split(/\r?\n/);
   const fields=[];
   const labels={serial_number:"الرقم التسلسلي (SN)",device_model:"موديل الجهاز",request_note:"ملاحظات العميل",contact_phone:"رقم التواصل",details:"تفاصيل الطلب",account_type:"نوع الحساب",rental_duration:"مدة الإيجار"};
   noteLines.forEach(line=>{

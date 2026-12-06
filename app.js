@@ -1290,35 +1290,77 @@ function adminSelectionCheckbox(id,set){
  input.addEventListener("click",e=>e.stopPropagation());input.addEventListener("change",()=>{if(input.checked)set.add(id);else set.delete(id);renderAdminCatalogHierarchy();});
  label.append(input,document.createTextNode("تحديد"));return label;
 }
+let adminCatalogDetailServiceId=null;
+function adminOpenServiceEditor(s){
+ resetAdminServiceForm();$("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar||"";$("adminServiceDescription").value=s.description_ar||"";$("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency||"EGP";$("adminServiceStatus").value=s.status||"draft";$("adminServiceCategory").value=s.category_id||"";$("adminServiceType").value=s.service_type||"diagnostics";$("adminServiceProvider").value=s.provider_id||"";$("adminServiceForm").dataset.originalProviderId=s.provider_id||"";$("adminServiceEditorTitle").textContent="تعديل الخدمة: "+s.name_ar;$("adminServiceEditor").hidden=false;$("adminServiceForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function adminShowServiceDetails(service){
+ adminCatalogDetailServiceId=service.id;
+ const body=$("adminCatalogModalBody");if(!body)return;body.replaceChildren();
+ const head=document.createElement("div");head.className="admin-modal-heading";
+ const title=document.createElement("h3");title.textContent="تفاصيل الخدمة";
+ const close=adminBulkButton("إغلاق",()=>{adminCatalogDetailServiceId=null;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");});
+ head.append(title,close);
+ const panel=document.createElement("article");panel.className="admin-service-detail-panel";
+ const name=document.createElement("h2");name.textContent=service.name_ar||"خدمة بدون اسم";
+ const desc=document.createElement("p");desc.textContent=service.description_ar||"لا يوجد وصف مضاف لهذه الخدمة.";
+ const grid=document.createElement("dl");grid.className="admin-service-detail-grid";
+ const details=[["السعر",service.price==null?"غير محدد":service.price+" "+(service.currency||"EGP")],["الحالة",adminServiceStatusLabel(service.status)],["نوع الخدمة",service.service_type||"غير محدد"],["القسم",adminCategoryPath(adminCategoryRows.find(c=>c.id===service.category_id)||{name_ar:"غير محدد"})],["مدة التنفيذ",service.estimated_hours?service.estimated_hours+" ساعة":"تحدد بعد المراجعة"],["متطلبات الخدمة",service.requirements||"لا توجد متطلبات مسجلة"]];
+ details.forEach(([label,value])=>{const wrap=document.createElement("div");const dt=document.createElement("dt");dt.textContent=label;const dd=document.createElement("dd");dd.textContent=value;wrap.append(dt,dd);grid.append(wrap);});
+ const actions=document.createElement("div");actions.className="admin-modal-actions";
+ actions.append(adminBulkButton("تعديل الخدمة",()=>{adminOpenServiceEditor(service);$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");},"btn"));
+ actions.append(adminBulkButton("العودة للقسم",()=>{adminCatalogDetailServiceId=null;renderAdminCatalogModal();}));
+ panel.append(name,desc,grid,actions);body.append(head,panel);
+}
 function adminRenderServiceSelection(root,services){
- const ids=services.map(s=>s.id);const heading=document.createElement("h4");heading.textContent="الخدمات ("+services.length+")";root.append(heading,adminBulkToolbar("service",ids));
- if(!services.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد خدمات في هذا النطاق.";root.append(empty);return;}
- const rows=services.map(s=>{
-  const edit=adminBulkButton("تعديل الخدمة",()=>{resetAdminServiceForm();$("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar||"";$("adminServiceDescription").value=s.description_ar||"";$("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency||"EGP";$("adminServiceStatus").value=s.status||"draft";$("adminServiceCategory").value=s.category_id||"";$("adminServiceType").value=s.service_type||"diagnostics";$("adminServiceProvider").value=s.provider_id||"";$("adminServiceForm").dataset.originalProviderId=s.provider_id||"";$("adminServiceEditorTitle").textContent="تعديل الخدمة: "+s.name_ar;$("adminServiceEditor").hidden=false;$("adminServiceForm").scrollIntoView({behavior:"smooth",block:"center"});});
-  return [adminSelectionCheckbox(s.id,adminSelectedServiceIds),s.name_ar,s.price==null?"غير محدد":s.price+" "+(s.currency||"EGP"),adminServiceStatusLabel(s.status),edit];
+ const heading=document.createElement("h4");heading.textContent="الخدمات والأسعار ("+services.length+")";root.append(heading,adminBulkToolbar("service",services.map(s=>s.id)));
+ if(!services.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد خدمات في هذا القسم حتى الآن.";root.append(empty);return;}
+ const list=document.createElement("div");list.className="admin-service-card-list";
+ services.forEach(s=>{
+  const card=document.createElement("article");card.className="admin-service-row-card";
+  const select=adminSelectionCheckbox(s.id,adminSelectedServiceIds);
+  const info=document.createElement("div");info.className="admin-service-row-info";
+  const name=document.createElement("strong");name.textContent=s.name_ar||"خدمة بدون اسم";
+  const price=document.createElement("span");price.className="admin-service-row-price";price.textContent=s.price==null?"السعر غير محدد":new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(s.price))+" "+(s.currency||"EGP");
+  const status=document.createElement("small");status.className="admin-service-row-status";status.textContent=adminServiceStatusLabel(s.status);
+  info.append(name,price,status);
+  const actions=document.createElement("div");actions.className="admin-service-row-actions";
+  actions.append(adminBulkButton("فتح",()=>adminShowServiceDetails(s),"btn"));
+  actions.append(adminBulkButton("تعديل",()=>adminOpenServiceEditor(s),"btn-ghost"));
+  card.append(select,info,actions);list.append(card);
  });
- root.append(table(["تحديد","الخدمة","السعر","الحالة","إجراء"],rows));
+ root.append(list);
+}
+function renderAdminCatalogModal(){
+ const body=$("adminCatalogModalBody");if(!body)return;body.replaceChildren();
+ const selected=adminCategoryRows.find(c=>c.id===adminCatalogSelectedId)||adminCategoryRows.find(c=>c.id===adminCatalogRootId);
+ if(!selected)return;
+ const head=document.createElement("div");head.className="admin-modal-heading";
+ const heading=document.createElement("div");const title=document.createElement("h2");title.textContent=selected.name_ar||"القسم";const path=document.createElement("p");path.textContent=adminCategoryPath(selected);heading.append(title,path);
+ const controls=document.createElement("div");controls.className="admin-modal-actions";
+ controls.append(adminBulkButton("رجوع",()=>{if(selected.id===adminCatalogRootId){adminCatalogRootId=null;adminCatalogSelectedId=null;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");renderAdminCatalogHierarchy();}else{adminCatalogSelectedId=selected.parent_id||adminCatalogRootId;renderAdminCatalogModal();}},"btn-ghost"));
+ controls.append(adminBulkButton("تعديل القسم",()=>adminCatalogEditCategory(selected),"btn-ghost"));
+ controls.append(adminBulkButton("إغلاق",()=>{$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");},"btn-ghost"));
+ head.append(heading,controls);body.append(head);
+ const children=adminCategoryChildren(selected.id);
+ const subHead=document.createElement("h3");subHead.textContent="الأقسام الفرعية";body.append(subHead);
+ const addChild=adminBulkButton("＋ إضافة قسم فرعي",()=>{resetAdminCategoryForm();$("adminCategoryParent").value=selected.id;$("adminCategoryEditorTitle").textContent="إضافة قسم فرعي داخل: "+(selected.name_ar||"القسم");$("adminCategoryEditor").hidden=false;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");$("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});},"btn");
+ body.append(addChild);
+ if(children.length){const grid=document.createElement("div");grid.className="admin-subcategory-grid";children.forEach(child=>{const card=document.createElement("article");card.className="admin-subcategory-card";const open=adminBulkButton((child.name_ar||"قسم")+" · "+categoryServiceCountAdmin(child)+" خدمة",()=>{adminCatalogSelectedId=child.id;renderAdminCatalogModal();},"btn-ghost");open.classList.add("admin-subcategory-open");card.append(open,adminBulkButton("تعديل",()=>adminCatalogEditCategory(child),"btn-ghost"));grid.append(card);});body.append(grid);}else{const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد أقسام فرعية داخل هذا المستوى.";body.append(empty);}
+ adminRenderServiceSelection(body,adminServiceRows.filter(s=>s.category_id===selected.id));
 }
 function renderAdminCatalogHierarchy(){
  const root=$("adminCategories");if(!root)return;root.replaceChildren();
- const rootCards=[{slug:"apple-services",title:"خدمات Apple",icon:"",description:"افتح لإدارة المحتوى"},{slug:"tools-rental",title:"أدوات للإيجار",icon:"▣",description:"افتح لإدارة المحتوى"},{slug:"software-hub",title:"تفعيل البوكسات وبرامج السوفت وير",icon:"⌘",description:"افتح لإدارة المحتوى"},{slug:"other-services",title:"باقي الخدمات",icon:"✦",description:"افتح لإدارة المحتوى"}];
- const heading=document.createElement("div");heading.className="admin-hierarchy-heading";const title=document.createElement("h3");title.textContent="لوحة كتالوج الخدمات";const hint=document.createElement("p");hint.textContent="الأقسام الرئيسية الأربعة الموجودة فعلًا في واجهة العميل";heading.append(title,hint);root.append(heading);
- const top=document.createElement("div");top.className="admin-hierarchy-actions";
- top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));root.append(top);
+ const rootCards=[{slug:"apple-services",title:"خدمات Apple",icon:""},{slug:"tools-rental",title:"أدوات للإيجار",icon:"▣"},{slug:"software-hub",title:"تفعيل البوكسات وبرامج السوفت وير",icon:"⌘"},{slug:"other-services",title:"باقي الخدمات",icon:"✦"}];
+ const heading=document.createElement("div");heading.className="admin-hierarchy-heading";const title=document.createElement("h3");title.textContent="الأقسام الرئيسية";const hint=document.createElement("p");hint.textContent="اضغط على أي قسم لفتحه في نافذة مستقلة وإدارة أقسامه وخدماته.";heading.append(title,hint);root.append(heading);
+ const top=document.createElement("div");top.className="admin-hierarchy-actions";top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));root.append(top);
  const rootRows=rootCards.map(meta=>({meta,category:adminCategoryRows.find(c=>!c.parent_id&&c.slug===meta.slug)})).filter(x=>x.category);
- const levelCategories=adminCatalogRootId?adminCategoryChildren(adminCatalogSelectedId||adminCatalogRootId):rootRows.map(x=>x.category);
  const cards=document.createElement("div");cards.className="admin-root-category-grid";
- rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";if(adminCatalogRootId===category.id)open.classList.add("selected");const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent=meta.description;open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;renderAdminCatalogHierarchy();});if(!adminCatalogRootId)card.append(adminSelectionCheckbox(category.id,adminSelectedCategoryIds));card.append(open);cards.append(card);});
- root.append(cards,adminBulkToolbar("category",levelCategories.map(c=>c.id)));
- if(!adminCatalogRootId){const prompt=document.createElement("div");prompt.className="admin-hierarchy-empty";prompt.textContent="اختر واحدًا من الأقسام الرئيسية الأربعة لعرض الأقسام الفرعية والخدمات والأسعار الخاصة به. استخدم أزرار الإضافة لإنشاء قسم رئيسي أو خدمة جديدة.";root.append(prompt);return;}
- const selected=adminCategoryRows.find(c=>c.id===adminCatalogSelectedId)||adminCategoryRows.find(c=>c.id===adminCatalogRootId);if(!selected)return;
- const path=document.createElement("div");path.className="admin-hierarchy-breadcrumb";const back=adminBulkButton("← رجوع للمستوى السابق",()=>{if(selected.id===adminCatalogRootId){adminCatalogRootId=null;adminCatalogSelectedId=null;}else adminCatalogSelectedId=selected.parent_id||adminCatalogRootId;renderAdminCatalogHierarchy();});const crumb=document.createElement("strong");crumb.textContent=adminCategoryPath(selected);const edit=adminBulkButton("تعديل بيانات القسم",()=>adminCatalogEditCategory(selected));path.append(back,crumb,edit);root.append(path);
- const children=adminCategoryChildren(selected.id);const subHead=document.createElement("h4");subHead.textContent="الأقسام الفرعية";const addChild=adminBulkButton("＋ إضافة قسم فرعي",()=>{resetAdminCategoryForm();$("adminCategoryParent").value=selected.id;$("adminCategoryEditorTitle").textContent="إضافة قسم فرعي داخل: "+(selected.name_ar||"القسم");$("adminCategoryEditor").hidden=false;$("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});});root.append(subHead,addChild);
- const subgrid=document.createElement("div");subgrid.className="admin-subcategory-grid";
- children.forEach(child=>{const card=document.createElement("article");card.className="admin-subcategory-card";const open=document.createElement("button");open.type="button";open.className="admin-subcategory-open";const name=document.createElement("strong");name.textContent=child.name_ar;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(child)+" خدمة";open.append(name,count);open.addEventListener("click",()=>adminCatalogOpenCategory(child));card.append(adminSelectionCheckbox(child.id,adminSelectedCategoryIds),open,adminBulkButton("تعديل",()=>adminCatalogEditCategory(child)));subgrid.append(card);});
- if(children.length)root.append(subgrid);else{const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد أقسام فرعية داخل هذا المستوى.";root.append(empty);}
- adminRenderServiceSelection(root,adminServiceRows.filter(s=>s.category_id===selected.id));
+ rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");renderAdminCatalogModal();});card.append(open);root.appendChild(cards);cards.append(card);});
+ root.append(cards);
+ if(!rootRows.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لم يتم العثور على الأقسام الرئيسية الأربعة في قاعدة البيانات.";root.append(empty);}
 }
+
 function categoryServiceCountAdmin(category){
  const childIds=adminCategoryRows.filter(c=>c.parent_id===category.id);
  return adminServiceRows.filter(s=>s.category_id===category.id).length+childIds.reduce((n,c)=>n+categoryServiceCountAdmin(c),0);

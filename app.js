@@ -1179,6 +1179,7 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
   resetAdminServiceForm();
   adminNotice(currentId?"تم تحديث بيانات الخدمة بنجاح.":"تمت إضافة الخدمة كمسودة/بالحالة التي اخترتها.");
   await Promise.all([loadAdminServices(),loadServices()]);
+  document.dispatchEvent(new CustomEvent("unlocly:service-saved"));
  }catch(error){
   adminNotice("لم يتم إكمال حفظ الخدمة: "+(error.message||"خطأ غير معروف"),true);
  }finally{
@@ -1250,6 +1251,7 @@ $("adminCategoryForm")?.addEventListener("submit",async e=>{
   adminNotice("تم حفظ القسم وربطه بمكانه في شجرة الأقسام.");
   $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
   await Promise.all([loadAdminCategories(),loadServices()]);
+  document.dispatchEvent(new CustomEvent("unlocly:category-saved"));
  }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}
 });
 
@@ -1448,8 +1450,8 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
  loadAdminServices=async function(){await originalLoadServices();render()};
  const originalRefresh=refreshAdmin;
  refreshAdmin=async function(){await originalRefresh();render()};
- categoryForm?.addEventListener("submit",()=>setTimeout(()=>{cd.close();current=$("adminCategoryParent").value||null;crumbs=current?crumbs:[];render()},600));
- serviceForm?.addEventListener("submit",()=>setTimeout(()=>{sd.close();render()},600));
+ document.addEventListener("unlocly:category-saved",()=>{cd.close();current=$("adminCategoryParent").value||null;crumbs=current?crumbs:[];render()});
+ document.addEventListener("unlocly:service-saved",()=>{sd.close();render()});
  $("adminServiceClear")?.addEventListener("click",()=>{sd.close()});
  $("adminCategoryClear")?.addEventListener("click",()=>{cd.close()});
  render();

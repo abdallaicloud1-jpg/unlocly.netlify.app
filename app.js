@@ -1259,7 +1259,7 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    diagnostics:{mode:"diagnostics",fields:[{key:"device_brand",label:"الشركة المصنعة",type:"select",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:true},{key:"imei_last4",label:"آخر 4 أرقام من IMEI عند الحاجة",type:"text",required:false},{key:"notes",label:"تفاصيل إضافية",type:"textarea",required:false}]},
    rental:{mode:"rental",fields:[{key:"rental_duration",label:"مدة الإيجار المطلوبة",type:"select",required:true},{key:"account_email",label:"البريد المرتبط بالحساب إن لزم",type:"text",required:false},{key:"notes",label:"ملاحظات",type:"textarea",required:false}]},
    manual:{mode:"manual",fields:[{key:"device_model",label:"نوع الجهاز أو الخدمة",type:"text",required:true},{key:"contact_phone",label:"رقم التواصل",type:"phone",required:true},{key:"details",label:"اشرح المطلوب",type:"textarea",required:true}]},
-   account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof",label:"إثبات الملكية أو التفويض",type:"file",required:true},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]}
+   account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof_note",label:"وصف إثبات الملكية أو التفويض (لا تكتب كلمة مرور)",type:"text",required:false},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]}
   };
   await adminCall("admin_set_service_request_form",{p_service_id:serviceId,p_config:requestPresets[requestMode]});
   const file=$("adminServiceImage").files?.[0];

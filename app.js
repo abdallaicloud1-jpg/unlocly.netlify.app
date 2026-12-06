@@ -1658,24 +1658,65 @@ $("adminCategoryClear")?.addEventListener("click",()=>{
  $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
  populateAdminCategoryParentOptions(null);
 });
+function adminCategorySlugValue(){
+ const field=$("adminCategorySlug");
+ let slug=(field.value||"").trim().toLowerCase().replace(/\\s+/g,"-");
+ if(!/^[a-z0-9-]{2,80}$/.test(slug)){
+  const english=($("adminCategoryNameEn").value||"").trim().toLowerCase()
+   .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,55);
+  slug=english.length>=2?english:"category-"+Date.now().toString(36);
+  field.value=slug;
+ }
+ return slug;
+}
+function adminCategorySaveFeedback(message,type="info"){
+ const form=$("adminCategoryForm");if(!form)return;
+ let status=$("adminCategorySaveFeedback");
+ if(!status){status=document.createElement("div");status.id="adminCategorySaveFeedback";status.className="admin-save-feedback";status.setAttribute("role","status");form.querySelector(".admin-editor-actions")?.before(status);}
+ status.textContent=message;status.dataset.state=type;status.hidden=false;
+}
 $("adminCategoryForm")?.addEventListener("submit",async e=>{
- e.preventDefault();const btn=e.submitter;btn.disabled=true;
+ e.preventDefault();
+ const form=e.currentTarget;
+ const btn=e.submitter||form.querySelector('button[type="submit"]');
+ if(btn?.disabled)return;
+ if(!form.reportValidity())return;
+ const originalLabel=btn?.textContent||"حفظ القسم";
+ if(btn){btn.disabled=true;btn.textContent="جاري الحفظ...";}
+ adminCategorySaveFeedback("جاري حفظ بيانات القسم وربطه بالقسم الأعلى...","loading");
  try{
-  await adminCall("admin_save_category",{
+  const slug=adminCategorySlugValue();
+  const savedId=await adminCall("admin_save_category",{
    p_category_id:$("adminCategoryId").value||null,
-   p_name_ar:$("adminCategoryName").value,
-   p_name_en:$("adminCategoryNameEn").value,
-   p_description_ar:$("adminCategoryDescription").value,
-   p_slug:$("adminCategorySlug").value,
+   p_name_ar:$("adminCategoryName").value.trim(),
+   p_name_en:$("adminCategoryNameEn").value.trim(),
+   p_description_ar:$("adminCategoryDescription").value.trim(),
+   p_slug:slug,
    p_sort_order:Number($("adminCategorySort").value||0),
    p_is_active:$("adminCategoryActive").checked,
    p_parent_id:$("adminCategoryParent").value||null
   });
-  closeOwnerEditor("adminCategoryEditor");
-  adminNotice("تم حفظ القسم وربطه بمكانه في شجرة الأقسام.");
-  $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
+  adminCategorySaveFeedback("تم الحفظ بنجاح ✓","success");
+  adminNotice("تم حفظ القسم بنجاح وربطه بمكانه في شجرة الأقسام.");
   await Promise.all([loadAdminCategories(),loadServices()]);
- }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}
+  if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();
+  setTimeout(()=>closeOwnerEditor("adminCategoryEditor"),650);
+  form.reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
+  populateAdminCategoryParentOptions(null);
+ }catch(err){
+  const raw=err?.message||String(err);
+  const friendly=raw.includes("invalid_category")
+   ?"تعذر الحفظ: راجع اسم القسم ومعرّف القسم. تم إنشاء معرّف تلقائي إذا كان المعرف غير صالح."
+   :raw.includes("duplicate")||raw.includes("unique")
+    ?"معرّف القسم مستخدم بالفعل. غيّره إلى معرّف آخر ثم حاول الحفظ."
+    :raw.includes("permission_denied")
+     ?"حسابك لا يملك صلاحية إدارة الأقسام."
+     :"فشل الحفظ: "+raw;
+  adminCategorySaveFeedback(friendly,"error");
+  adminNotice(friendly,true);
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=originalLabel;}
+ }
 });
 
 async function loadAdminProviders(){

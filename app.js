@@ -1154,12 +1154,15 @@ function renderAdminServiceRows(){
    $("adminServiceName").focus({preventScroll:true});
    adminNotice("أنت تعدّل الآن: "+service.name_ar);
   });
-  const price=service.price==null?"غير محدد":new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(service.price))+" "+service.currency;
+  const money=value=>new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(value||0))+" "+(service.currency||"EGP");
+  const price=service.price==null?"غير محدد":money(service.price);
+  const cost=service.cost_price==null?"غير مسجل":money(service.cost_price);
+  const profit=service.price==null||service.cost_price==null?"—":money(Number(service.price)-Number(service.cost_price));
   const statusNode=document.createElement("span");statusNode.textContent=adminServiceStatusLabel(service.status);
   statusNode.className="service-status";
-  return [service.name_ar,categoryNames.get(service.category_id)||"بدون قسم",price,statusNode,edit];
+  return [service.name_ar,categoryNames.get(service.category_id)||"بدون قسم",price,cost,profit,statusNode,edit];
  });
- root.replaceChildren(table(["الخدمة","القسم","السعر","الحالة","إجراء"],rows));
+ root.replaceChildren(table(["الخدمة","القسم","سعر البيع","التكلفة عليك","الربح المتوقع","الحالة","إجراء"],rows));
 }
 async function loadAdminServices(){
  const root=$("adminServices");if(!root)return;root.textContent="جاري تحميل جميع الخدمات...";

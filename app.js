@@ -708,6 +708,7 @@ function updateAuthButton() {
   const homeDetails=$("homeAccountDetails"); if(homeDetails) homeDetails.hidden=!currentUser;
   if(currentUser) refreshHomeDashboard();
 }
+let authRedirectInProgress = false;
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthButton();
@@ -718,7 +719,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
     });
     return;
   }
-  if (currentUser && backdrop.classList.contains("open")) {
+  if (currentUser && backdrop.classList.contains("open") && !authRedirectInProgress) {
     queueMicrotask(() => showAccount());
   }
 });
@@ -742,10 +743,24 @@ authForm?.addEventListener("submit", async (event) => {
   message("جاري الاتصال بالخادم والتحقق من بيانات الدخول...");
   submit.textContent = "جارٍ التحقق...";
   try {
+    authRedirectInProgress = true;
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    message("تم تسجيل الدخول بنجاح. جاري تحميل حسابك...", "success");
+    const { error: accessError } = await supabase.rpc("admin_dashboard_summary");
+    if (!accessError) {
+      message("تم التحقق من صلاحية الإدارة. جاري فتح لوحة المالك...", "success");
+      closeAuth();
+      if (location.hash !== "#owner") location.hash = "#owner";
+      else void openOwnerWorkspace();
+    } else if (accessError.code === "42501" || /permission_denied/i.test(accessError.message || "")) {
+      authRedirectInProgress = false;
+      message("تم تسجيل الدخول بنجاح. جاري فتح حساب العميل...", "success");
+      showAccount();
+    } else {
+      throw accessError;
+    }
   } catch (error) {
+    authRedirectInProgress = false;
     const raw = String(error?.message || "");
     const friendly = /invalid login credentials/i.test(raw) ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : /email not confirmed/i.test(raw) ? "يجب تأكيد البريد الإلكتروني أولًا من الرسالة المرسلة إليك." : /network|fetch/i.test(raw) ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : (raw || "تعذر تسجيل الدخول. حاول مرة أخرى.");
     message(friendly, "error");

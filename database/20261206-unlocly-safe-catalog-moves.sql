@@ -148,6 +148,7 @@ create or replace function public.admin_move_catalog_items(
 )
 returns jsonb
 language sql
+security definer
 set search_path = ''
 as $function$
   select private.admin_move_catalog_items(p_service_ids,p_category_ids,p_destination_category_id);

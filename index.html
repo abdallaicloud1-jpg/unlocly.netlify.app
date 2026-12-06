@@ -1492,6 +1492,69 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 @media(max-width:850px){#view-owner .admin-scroll-rail{display:none}}
 @media(prefers-reduced-motion:no-preference){#view-owner .admin-scroll-thumb{transition:top .08s linear,height .08s linear}}
 </style>
+
+<style id="owner-mobile-responsive">
+/* Owner workspace: phone-first layout */
+#view-owner,#view-owner *{box-sizing:border-box}
+#view-owner{width:100%;max-width:100%;overflow-x:clip}
+#view-owner .admin-shell{width:100%;min-width:0;grid-template-columns:minmax(0,1fr) 286px!important}
+#view-owner .admin-main{min-width:0;width:100%;max-width:100%;overflow-x:clip}
+#view-owner .admin-card,#view-owner .admin-stat,#view-owner .admin-notice{min-width:0;max-width:100%}
+#view-owner .admin-table-wrap{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch}
+#view-owner .admin-table{width:max-content;min-width:700px;max-width:none}
+#view-owner .admin-form-grid,#view-owner .admin-form-grid-3{min-width:0}
+#view-owner input,#view-owner select,#view-owner textarea{max-width:100%;min-width:0}
+#view-owner button,#view-owner .btn{touch-action:manipulation}
+@media(max-width:900px){
+ #view-owner .admin-shell{display:flex!important;flex-direction:column!important;gap:0}
+ #view-owner .admin-sidebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;width:100%;height:auto;max-height:none;min-height:0;flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;padding:9px 10px calc(9px + env(safe-area-inset-top,0px));white-space:nowrap;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ #view-owner .admin-brand{display:none!important}
+ #view-owner .admin-nav{display:inline-flex;flex:0 0 auto;min-height:42px;padding:9px 12px;white-space:nowrap;font-size:.78rem}
+ #view-owner .admin-main{order:2;width:100%;min-width:0;max-width:100%;padding:16px 12px calc(28px + env(safe-area-inset-bottom,0px));margin:0}
+ #view-owner .admin-top{width:100%;min-width:0;gap:10px}
+ #view-owner .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-owner .admin-form-grid,#view-owner .admin-form-grid-3,#view-owner .admin-service-tools{grid-template-columns:minmax(0,1fr)}
+ #view-owner .admin-root-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-owner .admin-subcategory-grid{grid-template-columns:minmax(0,1fr)}
+ #view-owner .admin-table-wrap{margin-inline:0}
+}
+@media(max-width:560px){
+ #view-owner .admin-main{padding:12px 9px calc(26px + env(safe-area-inset-bottom,0px))}
+ #view-owner .admin-top{padding:25px 13px 14px;border-radius:13px}
+ #view-owner .admin-top h1{font-size:1.2rem;overflow-wrap:anywhere}
+ #view-owner .admin-top:after{font-size:.45rem;inset-inline-end:13px}
+ #view-owner .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #view-owner .admin-stat{padding:12px;min-height:88px}
+ #view-owner .admin-stat b{font-size:1.25rem;overflow-wrap:anywhere}
+ #view-owner .admin-stat span{font-size:.68rem;line-height:1.5}
+ #view-owner .admin-card{padding:14px 11px;border-radius:13px}
+ #view-owner .admin-card h3{font-size:.95rem;line-height:1.5}
+ #view-owner .admin-root-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #view-owner .admin-root-category-card{min-height:125px;padding:13px;gap:6px}
+ #view-owner .admin-root-category-card strong{font-size:15px}
+ #view-owner .admin-root-category-card small,#view-owner .admin-root-category-card>span:last-child{font-size:12px}
+ #view-owner .admin-hierarchy-heading h3{font-size:19px}
+ #view-owner .admin-hierarchy-heading p{font-size:13px}
+ #view-owner .admin-hierarchy-breadcrumb{align-items:flex-start;gap:7px;padding:10px;flex-wrap:wrap}
+ #view-owner .admin-hierarchy-breadcrumb strong{min-width:0;width:100%;font-size:13px}
+ #view-owner .admin-bulk-toolbar{padding:10px;gap:7px}
+ #view-owner .admin-bulk-toolbar .btn{flex:1 1 calc(50% - 7px);min-width:0;font-size:.75rem;padding:9px 7px}
+ #view-owner .admin-table{min-width:680px;font-size:.76rem}
+ #view-owner .admin-table th,#view-owner .admin-table td{padding:10px 9px;white-space:nowrap}
+ #view-owner .admin-table button,#view-owner .admin-table select{min-height:40px}
+ #view-owner #adminServiceEditor:not([hidden]),#view-owner #adminCategoryEditor:not([hidden]){inset:env(safe-area-inset-top,6px) 7px auto;width:calc(100vw - 14px);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top,6px) - 8px);overflow:auto;padding:14px 11px;border-radius:14px}
+ #view-owner .admin-editor-heading{position:sticky;top:-1px;gap:8px}
+ #view-owner .admin-editor-heading h3{font-size:1rem}
+ #view-owner .admin-editor-actions{width:100%}
+ #view-owner .admin-editor-actions .btn{flex:1;min-width:0}
+}
+@media(max-width:360px){
+ #view-owner .admin-root-category-grid{grid-template-columns:1fr}
+ #view-owner .admin-stats{grid-template-columns:1fr 1fr}
+ #view-owner .admin-nav{font-size:.72rem;padding:8px 10px}
+}
+</style>
+
 </head>
 <body>
 

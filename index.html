@@ -1625,6 +1625,46 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 }
 @media(prefers-reduced-motion:reduce){#view-owner .admin-panel.active{animation:none}}
 </style>
+
+<style id="owner-modal-positioning-fix">
+/* Critical: transformed active panels create a containing block for fixed dialogs.
+   Keep owner panels untransformed so editor dialogs and their backdrop anchor to viewport. */
+#view-owner .admin-panel.active{
+ animation:none!important;
+ transform:none!important;
+ filter:none!important;
+ perspective:none!important;
+}
+#view-owner .admin-shell,
+#view-owner .admin-main,
+#view-owner .admin-card{
+ transform:none;
+}
+#view-owner #adminServiceEditor:not([hidden]),
+#view-owner #adminCategoryEditor:not([hidden]){
+ position:fixed!important;
+ z-index:12000!important;
+}
+#view-owner #adminServiceEditor:not([hidden])::before,
+#view-owner #adminCategoryEditor:not([hidden])::before{
+ position:fixed!important;
+ inset:0!important;
+ z-index:-1!important;
+}
+@media(max-width:600px){
+ #view-owner #adminServiceEditor:not([hidden]),
+ #view-owner #adminCategoryEditor:not([hidden]){
+  position:fixed!important;
+  inset:auto 0 0!important;
+  top:auto!important;left:0!important;right:0!important;
+  transform:none!important;
+  width:100vw!important;
+  max-height:88dvh!important;
+  overflow-y:auto!important;
+ }
+}
+</style>
+
 </head>
 <body>
 

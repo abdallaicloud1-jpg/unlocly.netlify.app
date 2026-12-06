@@ -1241,6 +1241,7 @@ function adminCategoryChildren(parentId){
  return adminCategoryRows.filter(c=>(c.parent_id||null)===(parentId||null)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
 }
 function adminCatalogEditCategory(category){
+ const catalogModal=$("adminCatalogModal");if(catalogModal)catalogModal.hidden=true;document.body.classList.remove("admin-modal-open");
  $("adminCategoryId").value=category.id;
  $("adminCategoryName").value=category.name_ar||"";
  $("adminCategoryNameEn").value=category.name_en||"";

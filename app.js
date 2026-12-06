@@ -958,6 +958,18 @@ $("depositForm")?.addEventListener("submit", async (event) => {
   await loadCustomerWallet();
 });
 
+/* Owner workspace navigation shell — visual-only, existing permissions/data calls remain intact */
+const adminShell=document.querySelector("#view-owner .admin-shell");
+$("adminSidebarToggle")?.addEventListener("click",()=>{
+ if(window.matchMedia("(max-width:760px)").matches){
+  const open=adminShell.classList.toggle("mobile-open");
+  $("adminSidebarToggle").setAttribute("aria-expanded",String(open));
+ }else{
+  const collapsed=adminShell.classList.toggle("sidebar-collapsed");
+  $("adminSidebarToggle").setAttribute("aria-expanded",String(!collapsed));
+ }
+});
+
 /* Owner workspace */
 const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
 function adminNotice(text, error=false) {

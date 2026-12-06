@@ -237,14 +237,15 @@ function renderCatalogCategories(){
  $("catalogStepHint").textContent="اختر القسم الرئيسي ثم انتقل بين أقسامه وخدماته";
  $("catalogBackBtn").hidden=true;
  $("catalogBreadcrumb").textContent="الرئيسية / الأقسام";
- const mainSlugs=new Set(["apple-services","tools-rental","software-hub","other-services"]);
  const labels={
   "apple-services":["خدمات Apple","","تشخيص وصيانة ودعم أجهزة Apple"],
   "tools-rental":["أدوات إيجار","🧰","الأقسام والأدوات المتاحة للإيجار"],
   "software-hub":["تفعيل البوكسات وبرامج السوفت وير","⚡","تفعيلات البرامج والبوكسات وخدمات الدعم المرخصة"],
   "other-services":["باقي الخدمات","▦","الصيانة والفحوصات والشبكات وباقي الخدمات"]
  };
- const roots=catalogCategories.filter(c=>!c.parent_id&&mainSlugs.has(c.slug))
+ // Build the top level from the database tree, not a hard-coded slug allowlist.
+ // This keeps newly added or renamed root categories visible automatically.
+ const roots=catalogCategories.filter(c=>!c.parent_id)
   .sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
  roots.forEach(category=>{
   const meta=labels[category.slug]||[category.name_ar||"قسم الخدمات","▦",category.description_ar||""];
@@ -1084,30 +1085,43 @@ function renderAdminServiceRows(){
  root.replaceChildren(table(["الخدمة","القسم","السعر","الحالة","إجراء"],rows));
 }
 async function loadAdminServices(){
- const root=$("adminServices");if(!root)return;root.textContent="جاري تحميل الخدمات...";
+ const root=$("adminServices");if(!root)return;root.textContent="جاري تحميل جميع الخدمات...";
  try{
-  const [services,categories,providers]=await Promise.all([
-   adminCall("admin_list_services"),
+  // The service list is the primary dataset. Do not hide all 182 service rows
+  // because an optional category/provider lookup fails.
+  const services=await adminCall("admin_list_services");
+  adminServiceRows=Array.isArray(services)?services:[];
+  const [categoriesResult,providersResult]=await Promise.allSettled([
    adminCall("admin_list_categories"),
    adminCall("admin_list_providers")
   ]);
-  adminServiceRows=services||[];
-  adminCategoryRows=categories||[];
-  adminProviderRows=providers||[];
+  const warnings=[];
+  if(categoriesResult.status==="fulfilled"){
+   adminCategoryRows=Array.isArray(categoriesResult.value)?categoriesResult.value:[];
+  }else warnings.push("تعذر تحميل أسماء الأقسام");
+  if(providersResult.status==="fulfilled"){
+   adminProviderRows=Array.isArray(providersResult.value)?providersResult.value:[];
+  }else warnings.push("تعذر تحميل قائمة المزودين");
   const categorySelect=$("adminServiceCategory");
-  const selectedCategory=categorySelect.value;
-  categorySelect.replaceChildren(new Option("اختر القسم",""));
-  adminCategoryRows.forEach(category=>categorySelect.add(new Option(adminCategoryPath(category),category.id)));
-  if(selectedCategory)categorySelect.value=selectedCategory;
+  if(categorySelect){
+   const selectedCategory=categorySelect.value;
+   categorySelect.replaceChildren(new Option("اختر القسم",""));
+   adminCategoryRows.forEach(category=>categorySelect.add(new Option(adminCategoryPath(category),category.id)));
+   if(selectedCategory)categorySelect.value=selectedCategory;
+  }
   const providerSelect=$("adminServiceProvider");
-  const selectedProvider=providerSelect.value;
-  providerSelect.replaceChildren(new Option("بدون مزود مرتبط",""));
-  adminProviderRows.filter(provider=>provider.is_enabled).forEach(provider=>providerSelect.add(new Option(provider.name,provider.id)));
-  if(selectedProvider&&Array.from(providerSelect.options).some(option=>option.value===selectedProvider))providerSelect.value=selectedProvider;
+  if(providerSelect){
+   const selectedProvider=providerSelect.value;
+   providerSelect.replaceChildren(new Option("بدون مزود مرتبط",""));
+   adminProviderRows.filter(provider=>provider.is_enabled).forEach(provider=>providerSelect.add(new Option(provider.name,provider.id)));
+   if(selectedProvider&&Array.from(providerSelect.options).some(option=>option.value===selectedProvider))providerSelect.value=selectedProvider;
+  }
   renderAdminServiceRows();
+  if(warnings.length)adminNotice("تم عرض الخدمات، مع ملاحظة: "+warnings.join(" و ")+".",true);
+  else adminNotice("تم تحميل "+adminServiceRows.length+" خدمة من قاعدة البيانات.");
  }catch(error){
-  root.textContent="تعذر تحميل الخدمات: "+(error.message||"خطأ غير معروف");
-  adminNotice("تعذر تحميل كتالوج الخدمات: "+(error.message||""),true);
+  root.textContent="تعذر تحميل قائمة الخدمات: "+(error.message||"خطأ غير معروف");
+  adminNotice("تعذر تحميل الخدمات: "+(error.message||""),true);
  }
 }
 $("adminServiceSearch")?.addEventListener("input",renderAdminServiceRows);

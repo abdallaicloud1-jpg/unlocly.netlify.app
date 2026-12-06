@@ -708,6 +708,7 @@ function updateAuthButton() {
   const homeDetails=$("homeAccountDetails"); if(homeDetails) homeDetails.hidden=!currentUser;
   if(currentUser) refreshHomeDashboard();
 }
+let authRedirectInProgress = false;
 supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthButton();
@@ -718,7 +719,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
     });
     return;
   }
-  if (currentUser && backdrop.classList.contains("open")) {
+  if (currentUser && backdrop.classList.contains("open") && !authRedirectInProgress) {
     queueMicrotask(() => showAccount());
   }
 });
@@ -742,10 +743,24 @@ authForm?.addEventListener("submit", async (event) => {
   message("جاري الاتصال بالخادم والتحقق من بيانات الدخول...");
   submit.textContent = "جارٍ التحقق...";
   try {
+    authRedirectInProgress = true;
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    message("تم تسجيل الدخول بنجاح. جاري تحميل حسابك...", "success");
+    const { error: accessError } = await supabase.rpc("admin_dashboard_summary");
+    if (!accessError) {
+      message("تم التحقق من صلاحية الإدارة. جاري فتح لوحة المالك...", "success");
+      closeAuth();
+      if (location.hash !== "#owner") location.hash = "#owner";
+      else void openOwnerWorkspace();
+    } else if (accessError.code === "42501" || /permission_denied/i.test(accessError.message || "")) {
+      authRedirectInProgress = false;
+      message("تم تسجيل الدخول بنجاح. جاري فتح حساب العميل...", "success");
+      showAccount();
+    } else {
+      throw accessError;
+    }
   } catch (error) {
+    authRedirectInProgress = false;
     const raw = String(error?.message || "");
     const friendly = /invalid login credentials/i.test(raw) ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : /email not confirmed/i.test(raw) ? "يجب تأكيد البريد الإلكتروني أولًا من الرسالة المرسلة إليك." : /network|fetch/i.test(raw) ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : (raw || "تعذر تسجيل الدخول. حاول مرة أخرى.");
     message(friendly, "error");
@@ -958,6 +973,18 @@ $("depositForm")?.addEventListener("submit", async (event) => {
   await loadCustomerWallet();
 });
 
+/* Owner workspace navigation shell — visual-only, existing permissions/data calls remain intact */
+const adminShell=document.querySelector("#view-owner .admin-shell");
+$("adminSidebarToggle")?.addEventListener("click",()=>{
+ if(window.matchMedia("(max-width:760px)").matches){
+  const open=adminShell.classList.toggle("mobile-open");
+  $("adminSidebarToggle").setAttribute("aria-expanded",String(open));
+ }else{
+  const collapsed=adminShell.classList.toggle("sidebar-collapsed");
+  $("adminSidebarToggle").setAttribute("aria-expanded",String(!collapsed));
+ }
+});
+
 /* Owner workspace */
 const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
 function adminNotice(text, error=false) {
@@ -975,22 +1002,40 @@ async function adminCall(fn,args={}) {
   if(error) throw error;
   return data;
 }
+let adminAccess={dashboard:false,orders:false,catalog:false,finance:false,customers:false,staff:false};
+let adminIsOwner=false;
+async function canCallAdmin(fn){
+ try{await adminCall(fn);return true;}catch(error){if(error?.code==="42501"||/permission_denied|owner_only/i.test(error?.message||""))return false;throw error;}
+}
+function applyAdminAccess(){
+ const map={overview:adminAccess.dashboard,orders:adminAccess.orders,services:adminAccess.catalog,finance:adminAccess.finance,staff:adminAccess.staff,customers:adminAccess.customers};
+ document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>{b.hidden=!map[b.dataset.panel];});
+ document.querySelectorAll(".admin-panel").forEach(p=>{const key=p.id.replace("admin-","");p.hidden=!map[key];});
+ const first=Object.keys(map).find(k=>map[k]);
+ if(first)showAdminPanel(first);
+}
 async function refreshAdmin() {
-  if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
-  adminNotice("جاري التحقق من الصلاحيات...");
-  try {
-    const summary=await adminCall("admin_dashboard_summary");
-    const stats=$("adminStats"); stats.replaceChildren();
-    [["العملاء",summary.customers],["طلبات جديدة",summary.orders_pending],["طلبات نشطة",summary.orders_active],["إيداعات معلقة",summary.deposits_pending],["خدمات متاحة",summary.services_active]].forEach(([label,value])=>{
-      const card=document.createElement("div");card.className="admin-stat";
-      const n=document.createElement("b");n.textContent=Number(value||0).toLocaleString("ar-EG");
-      const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
-    });
-    adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
-  } catch(error) {
-    adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
-  }
+ if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
+ adminNotice("جاري التحقق من صلاحيات كل قسم...");
+ try{
+  const [dashboard,orders,catalog,finance,customers,staff]=await Promise.all([
+   canCallAdmin("admin_dashboard_summary"),canCallAdmin("admin_list_orders"),canCallAdmin("admin_list_services"),
+   canCallAdmin("admin_list_deposits"),canCallAdmin("admin_list_customers"),canCallAdmin("admin_list_staff")
+  ]);
+  adminAccess={dashboard,orders,catalog,finance,customers,staff};
+  applyAdminAccess();
+  if(!Object.values(adminAccess).some(Boolean))throw new Error("لا توجد صلاحيات إدارية مفعّلة لهذا الحساب.");
+  const jobs=[];
+  if(dashboard)jobs.push((async()=>{const summary=await adminCall("admin_dashboard_summary");const stats=$("adminStats");stats.replaceChildren();[["العملاء",summary.customers],["طلبات جديدة",summary.orders_pending],["طلبات نشطة",summary.orders_active],["إيداعات معلقة",summary.deposits_pending],["خدمات متاحة",summary.services_active]].forEach(([label,value])=>{const card=document.createElement("div");card.className="admin-stat";const n=document.createElement("b");n.textContent=Number(value||0).toLocaleString("ar-EG");const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);});})());
+  if(orders)jobs.push(loadAdminOrders());
+  if(catalog)jobs.push(loadAdminServices(),loadAdminCategories(),loadAdminProviders());
+  if(finance)jobs.push(loadAdminDeposits());
+  if(staff)jobs.push(loadAdminStaff());
+  if(customers)jobs.push(loadAdminCustomers());
+  const results=await Promise.allSettled(jobs);
+  const failed=results.filter(x=>x.status==="rejected");
+  adminNotice(failed.length?("تم تحميل الصلاحيات، مع تعذر تحميل "+failed.length+" جزء. راجع رسائل كل قسم."):"تم التحقق من صلاحيات الحساب وتحميل الأقسام المسموح بها.");
+ }catch(error){adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);}
 }
 function table(headers,rows) {
   const wrap=document.createElement("div");wrap.className="admin-table-wrap";
@@ -1167,6 +1212,7 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
   resetAdminServiceForm();
   adminNotice(currentId?"تم تحديث بيانات الخدمة بنجاح.":"تمت إضافة الخدمة كمسودة/بالحالة التي اخترتها.");
   await Promise.all([loadAdminServices(),loadServices()]);
+  document.dispatchEvent(new CustomEvent("unlocly:service-saved"));
  }catch(error){
   adminNotice("لم يتم إكمال حفظ الخدمة: "+(error.message||"خطأ غير معروف"),true);
  }finally{
@@ -1238,6 +1284,7 @@ $("adminCategoryForm")?.addEventListener("submit",async e=>{
   adminNotice("تم حفظ القسم وربطه بمكانه في شجرة الأقسام.");
   $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
   await Promise.all([loadAdminCategories(),loadServices()]);
+  document.dispatchEvent(new CustomEvent("unlocly:category-saved"));
  }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}
 });
 
@@ -1274,21 +1321,36 @@ async function loadAdminDeposits(){
   root.append(table(["العميل","المبلغ","الوسيلة","الحالة","التاريخ","إجراء"],rows));
  }catch(e){root.textContent=e.message;}
 }
+function resetStaffEditor(){
+ $("adminStaffForm")?.reset();$("staffEmail").readOnly=false;$("staffActive").checked=true;$("staffFormTitle").textContent="إضافة مشرف";$("staffSubmitBtn").textContent="إضافة المشرف";$("staffCancelEdit").hidden=true;
+ document.querySelectorAll(".admin-permissions input").forEach(c=>c.checked=c.value==="dashboard.view");
+}
+$("staffCancelEdit")?.addEventListener("click",resetStaffEditor);
 $("adminStaffForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{
   const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);
-  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true});
-  adminNotice("تمت إضافة الموظف أو تحديث صلاحياته.");$("adminStaffForm").reset();await loadAdminStaff();
+  await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:$("staffActive").checked});
+  adminNotice("تم حفظ بيانات المشرف وصلاحياته مباشرة.");resetStaffEditor();await loadAdminStaff();
  }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
 });
 async function loadAdminStaff(){
  const root=$("adminStaff");root.replaceChildren();
  try{
   const data=await adminCall("admin_list_staff");
-  if(!data.length){root.textContent="لا يوجد موظفون.";return;}
-  const rows=data.map(s=>{const remove=document.createElement("button");remove.textContent=s.is_active?"إيقاف":"متوقف";remove.disabled=!s.is_active||s.role==="owner";remove.addEventListener("click",async()=>{try{await adminCall("admin_remove_staff",{p_user_id:s.user_id});await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});return[s.email,s.display_name,s.role,s.is_active?"نشط":"موقوف",s.user_id,remove];});
-  root.append(table(["البريد","الاسم","الدور","الحالة","معرّف الحساب","إجراء"],rows));
+  adminIsOwner=data.some(s=>s.user_id===currentUser?.id&&s.role==="owner"&&s.is_active);
+  if(!data.length){root.textContent="لا يوجد مشرفون.";return;}
+  const rows=data.map(s=>{
+   const actions=document.createElement("div");actions.className="admin-actions";
+   const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل الصلاحيات";edit.disabled=!adminIsOwner||s.role==="owner";
+   edit.addEventListener("click",()=>{ $("staffEmail").value=s.email||"";$("staffEmail").readOnly=true;$("staffRole").value=s.role;$("staffActive").checked=!!s.is_active;document.querySelectorAll(".admin-permissions input").forEach(c=>c.checked=!!s.permissions?.[c.value]);$("staffFormTitle").textContent="تعديل المشرف";$("staffSubmitBtn").textContent="حفظ التعديلات";$("staffCancelEdit").hidden=false;$("staffEmail").scrollIntoView({behavior:"smooth",block:"center"});});
+   const toggle=document.createElement("button");toggle.type="button";toggle.textContent=s.is_active?"إيقاف":"إعادة تفعيل";toggle.disabled=!adminIsOwner||s.role==="owner";
+   toggle.addEventListener("click",async()=>{if(!confirm((s.is_active?"إيقاف":"إعادة تفعيل")+" حساب المشرف "+s.email+"؟"))return;try{await adminCall("admin_upsert_staff",{p_email:s.email,p_role:s.role,p_permissions:s.permissions||{},p_is_active:!s.is_active});adminNotice("تم تحديث حالة المشرف.");await loadAdminStaff();}catch(e){adminNotice(e.message,true);}});
+   actions.append(edit,toggle);
+   return[s.email,s.display_name,s.role,Object.entries(s.permissions||{}).filter(([,v])=>v).map(([k])=>k).join("، ")||"بدون صلاحيات",s.is_active?"نشط":"موقوف",actions];
+  });
+  root.append(table(["البريد","الاسم","الدور","الصلاحيات الفعالة","الحالة","إجراءات"],rows));
+  if(!adminIsOwner)adminNotice("يمكنك الاطلاع على فريق العمل فقط؛ إدارة حسابات المشرفين متاحة للمالك حصريًا.");
  }catch(e){root.textContent=e.message;}
 }
 $("adminPaymentForm")?.addEventListener("submit",async(e)=>{
@@ -1331,3 +1393,164 @@ window.addEventListener("hashchange",()=>{
 });
 if(location.hash==="#owner"){void openOwnerWorkspace();}
 
+
+/* Owner services workspace — four root sections, drill-down cards and modal editing */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const panel=$("admin-services");if(!panel)return;
+ const serviceForm=$("adminServiceForm"),categoryForm=$("adminCategoryForm");
+ const serviceCard=serviceForm?.closest(".admin-card");
+ const categoryCard=categoryForm?.closest(".admin-card");
+ const serviceList=$("adminServices");
+ const summary=$("adminServiceSummary");
+ const searchTools=$("adminServiceSearch")?.closest(".admin-service-tools");
+ if(serviceCard)serviceCard.hidden=true;
+ if(categoryCard)categoryCard.hidden=true;
+ if(serviceList)serviceList.hidden=true;
+ if(summary)summary.hidden=true;
+ if(searchTools)searchTools.hidden=true;
+ const heading=panel.querySelector(".admin-card h3");
+ if(heading)heading.closest(".admin-card").hidden=true;
+ const workspace=document.createElement("section");
+ workspace.className="owner-services-workspace";
+ workspace.innerHTML='<div class="owner-services-heading"><div><span class="owner-eyebrow">UNLOCLY · CATALOG CONTROL</span><h2>إدارة الأقسام والخدمات</h2><p>اختار القسم الرئيسي، وبعدها ادخل للأقسام الفرعية والخدمات وعدّل كل عنصر من نافذته.</p></div><div class="owner-global-actions"><button type="button" class="owner-action owner-action-primary" id="ownerAddService">＋ إضافة خدمة جديدة</button><button type="button" class="owner-action owner-action-secondary" id="ownerAddCategory">＋ إضافة قسم جديد</button></div></div><div class="owner-catalog-stats" id="ownerCatalogStats"></div><div class="owner-bulk-toolbar" id="ownerBulkToolbar"><div class="owner-bulk-top"><strong>التحكم الجماعي</strong><span id="ownerBulkCount">لم يتم تحديد عناصر</span></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllCategories">تحديد كل الأقسام</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearCategories">إلغاء تحديد الأقسام</button><select id="ownerBulkCategoryState" aria-label="حالة الأقسام"><option value="active">إظهار الأقسام للعملاء</option><option value="inactive">إخفاء الأقسام عن العملاء</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyCategories">تطبيق على الأقسام المحددة</button></div><div class="owner-bulk-row"><button type="button" class="owner-action owner-action-secondary" id="ownerSelectAllServices">تحديد كل الخدمات</button><button type="button" class="owner-action owner-action-secondary" id="ownerClearServices">إلغاء تحديد الخدمات</button><select id="ownerBulkServiceState" aria-label="حالة الخدمات"><option value="draft">تحويل لمسودة</option><option value="active">إتاحة الخدمات</option><option value="paused">إيقاف الخدمات</option><option value="maintenance">وضع الصيانة</option></select><button type="button" class="owner-action owner-action-primary" id="ownerApplyServices">تطبيق على الخدمات المحددة</button></div></div><div class="owner-bulk-feedback" id="ownerBulkFeedback" role="status" aria-live="polite" hidden></div><div class="owner-catalog-breadcrumb" id="ownerCatalogBreadcrumb"></div><div class="owner-current-heading" id="ownerCurrentHeading"></div><div class="owner-catalog-grid" id="ownerCatalogGrid"></div><div class="owner-service-list" id="ownerCurrentServices"></div>';
+ panel.prepend(workspace);
+ const sd=document.createElement("dialog");sd.className="owner-edit-dialog";sd.id="ownerServiceDialog";sd.innerHTML='<div class="owner-dialog-head"><div><span>UNLOCLY · SERVICE EDITOR</span><h3>بيانات الخدمة</h3></div><button type="button" class="owner-dialog-x" aria-label="إغلاق">×</button></div><div class="owner-dialog-content" id="ownerServiceDialogContent"></div>';
+ const cd=document.createElement("dialog");cd.className="owner-edit-dialog";cd.id="ownerCategoryDialog";cd.innerHTML='<div class="owner-dialog-head"><div><span>UNLOCLY · CATEGORY EDITOR</span><h3>بيانات القسم</h3></div><button type="button" class="owner-dialog-x" aria-label="إغلاق">×</button></div><div class="owner-dialog-content" id="ownerCategoryDialogContent"></div>';
+ panel.append(sd,cd);
+ if(serviceForm) $("ownerServiceDialogContent").append(serviceForm);
+ const providerShortcut=document.createElement("button");providerShortcut.type="button";providerShortcut.className="owner-action owner-action-secondary owner-provider-shortcut";providerShortcut.textContent="＋ إضافة مزود خدمة / API";
+ const providerSelect=$("adminServiceProvider");if(providerSelect){providerSelect.parentElement.append(providerShortcut);providerShortcut.addEventListener("click",()=>{sd.close();showAdminPanel("services");const providerCard=$("adminProviderForm")?.closest(".admin-card");if(providerCard){providerCard.scrollIntoView({behavior:"smooth",block:"start"});$("adminProviderType").value="api";$("adminProviderName").focus({preventScroll:true});}adminNotice("أضف اسم المزود ورابط HTTPS ومرجع سر API في إعدادات الخادم. لا تضع المفتاح السري داخل المتصفح.");});}
+ if(categoryForm) $("ownerCategoryDialogContent").append(categoryForm);
+ sd.querySelector(".owner-dialog-x").onclick=()=>sd.close();
+ cd.querySelector(".owner-dialog-x").onclick=()=>cd.close();
+ [sd,cd].forEach(d=>d.addEventListener("click",e=>{if(e.target===d)d.close()}));
+ const roots=[
+  {slug:"apple-services",icon:"",tone:"apple",description:"خدمات أجهزة Apple"},
+  {slug:"tools-rental",icon:"▣",tone:"rental",description:"الأدوات والبرامج المتاحة للإيجار"},
+  {slug:"software-hub",icon:"⌘",tone:"software",description:"تفعيل البرامج والبوكسات"},
+  {slug:"other-services",icon:"✦",tone:"other",description:"باقي الخدمات المتاحة"}
+ ];
+ let current=null,crumbs=[]; const selectedCategories=new Set(),selectedServices=new Set();
+ let renderQueued=false;
+ function scheduleRender(){if(renderQueued)return;renderQueued=true;requestAnimationFrame(()=>{renderQueued=false;render()})}
+ function bulkFeedback(text,isError=false){const el=$("ownerBulkFeedback");if(el){el.textContent=text;el.dataset.state=isError?"error":"success";el.hidden=!text}}
+ function setBusy(button,busy,label){if(!button)return;if(busy){button.dataset.oldLabel=button.textContent;button.textContent=label;button.disabled=true}else{button.textContent=button.dataset.oldLabel||button.textContent;button.disabled=false;delete button.dataset.oldLabel}}
+ function children(id){return (adminCategoryRows||[]).filter(c=>(c.parent_id||null)===(id||null)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));}
+ function categoryServices(id){return (adminServiceRows||[]).filter(s=>s.category_id===id);}
+ function rootCategory(slug){return (adminCategoryRows||[]).find(c=>c.slug===slug&& !c.parent_id);}
+ function countTree(id){const kids=children(id);return {categories:kids.length,services:categoryServices(id).length+kids.reduce((n,c)=>n+countTree(c.id).services,0)};}
+ function fillCategoryForm(c,parentId){
+  categoryForm.reset();$("adminCategoryId").value=c?.id||"";
+  $("adminCategoryName").value=c?.name_ar||"";$("adminCategoryNameEn").value=c?.name_en||"";
+  $("adminCategoryDescription").value=c?.description_ar||"";$("adminCategorySlug").value=c?.slug||"";
+  $("adminCategorySort").value=c?.sort_order??10;$("adminCategoryActive").checked=c?!!c.is_active:true;
+  populateAdminCategoryParentOptions(c?.id||null);
+  $("adminCategoryParent").value=c?(c.parent_id||""):(parentId||"");
+  cd.querySelector("h3").textContent=c?"تعديل القسم":"إضافة قسم جديد";
+  cd.showModal();$("adminCategoryName").focus();
+ }
+ function fillServiceForm(s,parentId){
+  resetAdminServiceForm();
+  if(s){
+   $("adminServiceId").value=s.id;$("adminServiceName").value=s.name_ar||"";
+   $("adminServiceDescription").value=s.description_ar||"";
+   $("adminServicePrice").value=s.price??"";$("adminServiceCurrency").value=s.currency||"EGP";
+   $("adminServiceStatus").value=s.status||"draft";$("adminServiceCategory").value=s.category_id||"";
+   $("adminServiceType").value=s.service_type||"diagnostics";
+   const p=s.provider_id||"";const select=$("adminServiceProvider");
+   if(p&&!Array.from(select.options).some(o=>o.value===p)){const item=adminProviderRows.find(x=>x.id===p);select.add(new Option((item?.name||"مزود مرتبط")+" · متوقف",p));}
+   select.value=p;serviceForm.dataset.originalProviderId=p;
+  }else if(parentId){$("adminServiceCategory").value=parentId;}
+  $("adminServiceImage").value="";
+  sd.querySelector("h3").textContent=s?"تعديل الخدمة":"إضافة خدمة جديدة";
+  sd.showModal();$("adminServiceName").focus();
+ }
+ function renderStats(){
+  const el=$("ownerCatalogStats");if(!el)return;
+  const total=adminCategoryRows.length,services=adminServiceRows.length,active=adminServiceRows.filter(s=>s.status==="active").length,drafts=adminServiceRows.filter(s=>s.status==="draft").length;
+  el.replaceChildren();
+  [["إجمالي الأقسام",total],["إجمالي الخدمات",services],["خدمات متاحة",active],["مسودات",drafts]].forEach(([label,value])=>{const c=document.createElement("div");c.className="owner-mini-stat";const n=document.createElement("b");n.textContent=Number(value).toLocaleString("ar-EG");const t=document.createElement("span");t.textContent=label;c.append(n,t);el.append(c)});
+  const count=$("ownerBulkCount");if(count)count.textContent="الأقسام المحددة: "+selectedCategories.size+" · الخدمات المحددة: "+selectedServices.size;
+ }
+ function selectionBox(set,id,kind){
+  const label=document.createElement("label");label.className="owner-select-item";label.title=kind==="category"?"تحديد القسم":"تحديد الخدمة";
+  const input=document.createElement("input");input.type="checkbox";input.checked=set.has(id);input.addEventListener("change",()=>{input.checked?set.add(id):set.delete(id);renderStats()});
+  const span=document.createElement("span");span.textContent="تحديد";label.append(input,span);return label;
+ }
+ function setAllVisible(kind,checked){
+  const rows=kind==="category"?(current?children(current):roots.map(r=>rootCategory(r.slug)).filter(Boolean)):(current?categoryServices(current):adminServiceRows);
+  const set=kind==="category"?selectedCategories:selectedServices;
+  rows.forEach(row=>checked?set.add(row.id):set.delete(row.id));render();
+ }
+ async function applyBulkCategories(){
+  const button=$("ownerApplyCategories");const ids=[...selectedCategories];if(!ids.length){bulkFeedback("حدد قسمًا واحدًا على الأقل.",true);return}
+  const active=$("ownerBulkCategoryState").value==="active";
+  if(!confirm("سيتم "+(active?"إظهار":"إخفاء")+" "+ids.length+" قسم. هل تريد المتابعة؟"))return;
+  setBusy(button,true,"جاري تحديث الأقسام...");bulkFeedback("بدأ تحديث "+ids.length+" قسم...");
+  try{
+   let done=0;for(const id of ids){const c=adminCategoryRows.find(x=>x.id===id);if(!c)continue;await adminCall("admin_save_category",{p_category_id:c.id,p_name_ar:c.name_ar,p_name_en:c.name_en||"",p_description_ar:c.description_ar||"",p_slug:c.slug,p_sort_order:c.sort_order??10,p_is_active:active,p_parent_id:c.parent_id||null});done++;bulkFeedback("تم تحديث "+done+" من "+ids.length+" قسم...");}
+   selectedCategories.clear();await loadAdminCategories();await loadAdminServices();bulkFeedback("تم تحديث حالة "+done+" قسم بنجاح.");adminNotice("تم تحديث حالة الأقسام المحددة.");
+  }catch(e){bulkFeedback("تعذر إكمال تحديث الأقسام: "+e.message,true);adminNotice("تعذر إكمال تحديث الأقسام: "+e.message,true)}finally{setBusy(button,false)}
+ }
+ async function applyBulkServices(){
+  const button=$("ownerApplyServices");const ids=[...selectedServices];if(!ids.length){bulkFeedback("حدد خدمة واحدة على الأقل.",true);return}
+  const status=$("ownerBulkServiceState").value;
+  if(status==="active"){
+   const safeTypes=new Set(["diagnostics","repair","account_recovery","network_eligibility","consultation"]);
+   const blocked=ids.map(id=>adminServiceRows.find(x=>x.id===id)).filter(x=>x&&!safeTypes.has(x.service_type));
+   if(blocked.length){bulkFeedback("لم يتم التفعيل: توجد خدمات من أنواع غير مسموح بتفعيلها جماعيًا. راجع أنواعها أولًا.",true);adminNotice("لم يتم تفعيل الخدمات المحددة: راجع أنواع الخدمات أولًا.",true);return;}
+   if(!confirm("إتاحة الخدمات الآمنة المحددة للعملاء إذا كانت أقسامها ظاهرة. راجع المحتوى والأسعار قبل المتابعة. هل تريد الاستمرار؟"))return;
+  }
+  if(!confirm("سيتم تغيير حالة "+ids.length+" خدمة إلى («"+adminServiceStatusLabel(status)+"»). هل تريد المتابعة؟"))return;
+  setBusy(button,true,"جاري تطبيق الحالة...");bulkFeedback("بدأ تحديث "+ids.length+" خدمة...");
+  try{
+   let done=0;for(const id of ids){const s=adminServiceRows.find(x=>x.id===id);if(!s)continue;await adminCall("admin_save_service",{p_service_id:s.id,p_name_ar:s.name_ar,p_description_ar:s.description_ar||"",p_price:s.price??null,p_currency:s.currency||"EGP",p_status:status,p_category_id:s.category_id||null});done++;bulkFeedback("تم تحديث "+done+" من "+ids.length+" خدمة...");}
+   selectedServices.clear();await loadAdminServices();bulkFeedback("تم تحديث حالة "+done+" خدمة بنجاح.");adminNotice("تم تحديث حالة الخدمات المحددة.");
+  }catch(e){bulkFeedback("تعذر إكمال تحديث الخدمات: "+e.message,true);adminNotice("تعذر إكمال تحديث الخدمات: "+e.message,true)}finally{setBusy(button,false)}
+ }
+ $("ownerSelectAllCategories").onclick=()=>setAllVisible("category",true);
+ $("ownerClearCategories").onclick=()=>setAllVisible("category",false);
+ $("ownerSelectAllServices").onclick=()=>setAllVisible("service",true);
+ $("ownerClearServices").onclick=()=>setAllVisible("service",false);
+ $("ownerApplyCategories").onclick=applyBulkCategories;
+ $("ownerApplyServices").onclick=applyBulkServices;
+ function render(){
+  renderStats();
+  const crumb=$("ownerCatalogBreadcrumb");crumb.replaceChildren();
+  const back=document.createElement("button");back.type="button";back.className="owner-action owner-action-secondary owner-back-step";back.textContent="← رجوع خطوة";back.disabled=!crumbs.length;back.onclick=()=>{crumbs.pop();current=crumbs.length?crumbs[crumbs.length-1].id:null;render()};crumb.append(back);
+  const home=document.createElement("button");home.type="button";home.textContent="الأقسام الرئيسية";home.onclick=()=>{current=null;crumbs=[];render()};crumb.append(home);
+  crumbs.forEach((c,i)=>{const sep=document.createElement("span");sep.textContent="‹";const b=document.createElement("button");b.type="button";b.textContent=c.name_ar;b.onclick=()=>{current=c.id;crumbs=crumbs.slice(0,i+1);render()};crumb.append(sep,b)});
+  const title=$("ownerCurrentHeading");title.replaceChildren();
+  const grid=$("ownerCatalogGrid");grid.replaceChildren();
+  const serviceArea=$("ownerCurrentServices");serviceArea.replaceChildren();
+  if(!current){
+   const h=document.createElement("div");h.className="owner-section-intro";const b=document.createElement("b");b.textContent="الأقسام الرئيسية في واجهة العميل";const p=document.createElement("p");p.textContent="الأقسام الأربعة الفعلية المرتبطة بكتالوج Unlocly. افتح أي قسم لإدارة محتواه.";h.append(b,p);title.append(h);
+   roots.forEach((r,i)=>{const c=rootCategory(r.slug);if(!c)return;const count=countTree(c.id);const card=document.createElement("article");card.className="owner-root-card tone-"+r.tone;const top=document.createElement("div");top.className="owner-root-top";top.append(selectionBox(selectedCategories,c.id,"category"));const icon=document.createElement("div");icon.className="owner-root-icon";icon.textContent=r.icon;const tag=document.createElement("span");tag.textContent=c.is_active?"ظاهر للعملاء":"مخفي عن العملاء";top.append(icon,tag);const name=document.createElement("h3");name.textContent=c.name_ar;const desc=document.createElement("p");desc.textContent=r.description;const metrics=document.createElement("div");metrics.className="owner-root-metrics";metrics.textContent=count.categories+" أقسام فرعية  ·  "+count.services+" خدمة";const actions=document.createElement("div");actions.className="owner-root-actions";const open=document.createElement("button");open.type="button";open.className="owner-action owner-action-primary";open.textContent="فتح القسم ←";open.onclick=()=>{current=c.id;crumbs=[c];render()};const edit=document.createElement("button");edit.type="button";edit.className="owner-action owner-action-secondary";edit.textContent="تعديل";edit.onclick=()=>fillCategoryForm(c);actions.append(open,edit);card.append(top,name,desc,metrics,actions);grid.append(card)});
+   return;
+  }
+  const c=adminCategoryRows.find(x=>x.id===current);if(!c){current=null;crumbs=[];render();return}
+  const intro=document.createElement("div");intro.className="owner-level-title";const left=document.createElement("div");const h=document.createElement("h3");h.textContent=c.name_ar;const p=document.createElement("p");p.textContent=children(c.id).length+" قسم فرعي · "+categoryServices(c.id).length+" خدمة مباشرة";left.append(h,p);const actions=document.createElement("div");actions.className="owner-level-actions";const addSub=document.createElement("button");addSub.type="button";addSub.className="owner-action owner-action-secondary";addSub.textContent="＋ قسم فرعي";addSub.onclick=()=>fillCategoryForm(null,c.id);const addSvc=document.createElement("button");addSvc.type="button";addSvc.className="owner-action owner-action-primary";addSvc.textContent="＋ خدمة داخل القسم";addSvc.onclick=()=>fillServiceForm(null,c.id);const edit=document.createElement("button");edit.type="button";edit.className="owner-action owner-action-secondary";edit.textContent="تعديل القسم";edit.onclick=()=>fillCategoryForm(c);actions.append(addSub,addSvc,edit);intro.append(left,actions);title.append(intro);
+  children(c.id).forEach(sub=>{const card=document.createElement("article");card.className="owner-subcategory-card";card.append(selectionBox(selectedCategories,sub.id,"category"));const icon=document.createElement("div");icon.className="owner-subcategory-icon";icon.textContent="▤";const content=document.createElement("div");content.className="owner-subcategory-content";const name=document.createElement("h4");name.textContent=sub.name_ar;const meta=document.createElement("p");meta.textContent=children(sub.id).length+" أقسام فرعية · "+categoryServices(sub.id).length+" خدمات";content.append(name,meta);const buttons=document.createElement("div");buttons.className="owner-subcategory-actions";const open=document.createElement("button");open.type="button";open.className="owner-action owner-action-primary";open.textContent="فتح";open.onclick=()=>{current=sub.id;crumbs.push(sub);render()};const edit=document.createElement("button");edit.type="button";edit.className="owner-action owner-action-secondary";edit.textContent="تعديل";edit.onclick=()=>fillCategoryForm(sub);buttons.append(open,edit);card.append(icon,content,buttons);grid.append(card)});
+  const direct=categoryServices(c.id);
+  if(direct.length){const head=document.createElement("div");head.className="owner-service-section-head";const h=document.createElement("h3");h.textContent="الخدمات داخل "+c.name_ar;const small=document.createElement("span");small.textContent=direct.length+" خدمة";head.append(h,small);serviceArea.append(head);
+   const tableWrap=document.createElement("div");tableWrap.className="owner-service-cards";
+   direct.forEach(s=>{const card=document.createElement("article");card.className="owner-service-card";card.append(selectionBox(selectedServices,s.id,"service"));const title=document.createElement("h4");title.textContent=s.name_ar;const price=document.createElement("b");price.textContent=s.price==null?"السعر غير محدد":new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(s.price))+" "+(s.currency||"EGP");const status=document.createElement("span");status.className="owner-service-status status-"+s.status;status.textContent=adminServiceStatusLabel(s.status);const path=document.createElement("small");path.textContent=adminCategoryPath(c);const edit=document.createElement("button");edit.type="button";edit.className="owner-action owner-action-secondary";edit.textContent="تعديل بيانات الخدمة";edit.onclick=()=>fillServiceForm(s,c.id);card.append(title,price,status,path,edit);tableWrap.append(card)});
+   serviceArea.append(tableWrap);
+  }
+  if(!children(c.id).length&&!direct.length){const empty=document.createElement("div");empty.className="owner-catalog-empty";empty.textContent="القسم فارغ حاليًا. استخدم زر «قسم فرعي» أو «خدمة داخل القسم» للبدء.";serviceArea.append(empty)}
+ }
+ $("ownerAddCategory").onclick=()=>fillCategoryForm(null,null);
+ $("ownerAddService").onclick=()=>fillServiceForm(null,null);
+ const originalLoadCategories=loadAdminCategories;
+ loadAdminCategories=async function(){await originalLoadCategories();scheduleRender()};
+ const originalLoadServices=loadAdminServices;
+ loadAdminServices=async function(){await originalLoadServices();scheduleRender()};
+ const originalRefresh=refreshAdmin;
+ refreshAdmin=async function(){await originalRefresh();scheduleRender()};
+ document.addEventListener("unlocly:category-saved",()=>{cd.close();current=$("adminCategoryParent").value||null;crumbs=current?crumbs:[];render()});
+ document.addEventListener("unlocly:service-saved",()=>{sd.close();render()});
+ $("adminServiceClear")?.addEventListener("click",()=>{sd.close()});
+ $("adminCategoryClear")?.addEventListener("click",()=>{cd.close()});
+ render();
+})();

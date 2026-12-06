@@ -1456,7 +1456,12 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
  async function applyBulkServices(){
   const ids=[...selectedServices];if(!ids.length){adminNotice("حدد خدمة واحدة على الأقل.",true);return}
   const status=$("ownerBulkServiceState").value;
-  if(status==="active"&&!confirm("إتاحة الخدمات تجعلها متاحة للعملاء إذا كانت أقسامها ظاهرة. راجع المحتوى والأسعار قبل المتابعة. هل تريد الاستمرار؟"))return;
+  if(status==="active"){
+   const safeTypes=new Set(["diagnostics","repair","account_recovery","network_eligibility","consultation"]);
+   const blocked=ids.map(id=>adminServiceRows.find(x=>x.id===id)).filter(x=>x&&!safeTypes.has(x.service_type));
+   if(blocked.length){adminNotice("لم يتم تفعيل الخدمات المحددة: راجع أنواع الخدمات أولًا. التفعيل الجماعي متاح فقط للتشخيص والصيانة واستعادة الحساب الرسمية وأهلية الشبكات والاستشارات.",true);return;}
+   if(!confirm("إتاحة الخدمات الآمنة المحددة للعملاء إذا كانت أقسامها ظاهرة. راجع المحتوى والأسعار قبل المتابعة. هل تريد الاستمرار؟"))return;
+  }
   if(!confirm("سيتم تغيير حالة "+ids.length+" خدمة إلى («"+adminServiceStatusLabel(status)+"»). هل تريد المتابعة؟"))return;
   try{
    for(const id of ids){const s=adminServiceRows.find(x=>x.id===id);if(!s)continue;await adminCall("admin_save_service",{p_service_id:s.id,p_name_ar:s.name_ar,p_description_ar:s.description_ar||"",p_price:s.price??null,p_currency:s.currency||"EGP",p_status:status,p_category_id:s.category_id||null});}

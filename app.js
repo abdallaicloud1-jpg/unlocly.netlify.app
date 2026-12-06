@@ -116,7 +116,8 @@ async function loadOrderPaymentOptions() {
     const sub=document.createElement("small");
     sub.textContent=option.type==="wallet" ? "الرصيد المتاح: "+new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(option.balance)+" "+option.currency : option.currency ? "العملة: "+option.currency : "بدون اختيار وسيلة الآن";
     copy.append(title,sub); label.append(radio,copy); root.append(label);
-    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"\n" : "")+option.instructions;detail.hidden=false;});
+    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"
+" : "")+option.instructions;detail.hidden=false;});
     if(radio.checked){selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
   });
 }
@@ -238,7 +239,13 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   try {
     const paymentLabel = selectedOrderPayment ? (selectedOrderPayment.type === "wallet" ? "المحفظة " + selectedOrderPayment.currency : selectedOrderPayment.name) : "سيتم تحديدها لاحقًا";
     const paymentInfo = selectedOrderPayment?.instructions || "";
-    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nطريقة الطلب: " + requestMode + "\nبيانات النموذج: " + JSON.stringify(requestFields) + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
+    const details = "اسم العميل: " + name + "
+رقم التواصل: " + phone + "
+طريقة الطلب: " + requestMode + "
+بيانات النموذج: " + JSON.stringify(requestFields) + "
+وسيلة الدفع المختارة: " + paymentLabel + "
+تعليمات الدفع: " + paymentInfo + "
+تفاصيل إضافية: " + $("orderNotes").value.trim();
     const { data, error } = await supabase.rpc("create_customer_order", {
       p_service_id: selectedOrderService.id,
       p_device_brand: $("orderBrand").value,
@@ -324,7 +331,8 @@ function renderCatalogCategories(){
   const meta=labels[category.slug]||[category.name_ar||"قسم الخدمات","▦",category.description_ar||""];
   const tile=document.createElement("button");tile.type="button";tile.className="category-tile";
   tile.dataset.brand=brandForCategory(category);
-  const cover=category.image_path?document.createElement("img"):null;if(cover){cover.className="category-cover";cover.loading="lazy";cover.alt=category.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(category.image_path).data.publicUrl;tile.append(cover);}\n  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent=meta[1];
+  const cover=category.image_path?document.createElement("img"):null;if(cover){cover.className="category-cover";cover.loading="lazy";cover.alt=category.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(category.image_path).data.publicUrl;tile.append(cover);}
+  const icon=document.createElement("span");icon.className="tile-icon";icon.textContent=meta[1];
   const title=document.createElement("h3");title.textContent=meta[0];
   const desc=document.createElement("p");desc.textContent=meta[2];
   const bottom=document.createElement("div");bottom.className="tile-bottom";
@@ -361,7 +369,8 @@ function renderRentalTools(category){
  toolCategories.forEach(tool=>{
   const count=categoryServices(tool).length;
   const card=document.createElement("button");card.type="button";card.className="catalog-service-card rental-tool-card rental-tool-button";
-  if(tool.image_path){const cover=document.createElement("img");cover.className="category-cover";cover.loading="lazy";cover.alt=tool.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(tool.image_path).data.publicUrl;card.append(cover);}\n  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
+  if(tool.image_path){const cover=document.createElement("img");cover.className="category-cover";cover.loading="lazy";cover.alt=tool.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(tool.image_path).data.publicUrl;card.append(cover);}
+  const icon=document.createElement("div");icon.className="emoji rental-tool-icon";icon.textContent="🧰";
   const title=document.createElement("h3");title.textContent=tool.name_ar;
   const note=document.createElement("div");note.className="note";note.textContent=count+" باقة مسجلة";
   card.append(icon,title,note);
@@ -577,7 +586,8 @@ function renderCatalogServices(category){
  if(children.length){
   children.forEach(child=>{
    const tile=document.createElement("button");tile.type="button";tile.className="category-tile";
-   if(child.image_path){const cover=document.createElement("img");cover.className="category-cover";cover.loading="lazy";cover.alt=child.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(child.image_path).data.publicUrl;tile.append(cover);}\n   const icon=document.createElement("span");icon.className="tile-icon";icon.textContent="✓";
+   if(child.image_path){const cover=document.createElement("img");cover.className="category-cover";cover.loading="lazy";cover.alt=child.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(child.image_path).data.publicUrl;tile.append(cover);}
+   const icon=document.createElement("span");icon.className="tile-icon";icon.textContent="✓";
    const title=document.createElement("h3");title.textContent=child.name_ar;
    const desc=document.createElement("p");desc.textContent=child.description_ar||"خدمات الفحص والتشخيص";
    const bottom=document.createElement("div");bottom.className="tile-bottom";
@@ -906,9 +916,12 @@ $("submitBtn")?.addEventListener("click", async () => {
     alert("اكتب اسمك ورقم التواصل.");
     return;
   }
-  const notes = "اسم العميل: " + customerName + "\\n" +
-    "رقم التواصل: " + customerPhone + "\\n" +
-    "نوع الجهاز: " + $("f_device").value + "\\n";
+  const notes = "اسم العميل: " + customerName + "\
+" +
+    "رقم التواصل: " + customerPhone + "\
+" +
+    "نوع الجهاز: " + $("f_device").value + "\
+";
   if (!serviceId || !model) {
     alert("اختر الخدمة واكتب موديل الجهاز.");
     return;
@@ -921,7 +934,8 @@ $("submitBtn")?.addEventListener("click", async () => {
     alert("اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.");
     return;
   }
-  const extraNotes = notes + "\n" + "تفاصيل إضافية: " + (document.getElementById("f_customer_notes")?.value || "");
+  const extraNotes = notes + "
+" + "تفاصيل إضافية: " + (document.getElementById("f_customer_notes")?.value || "");
   const button = $("submitBtn");
   button.disabled = true;
   button.textContent = "جاري حفظ الطلب...";
@@ -1162,7 +1176,8 @@ async function openAdminOrderReply(orderId){
   $("adminOrderReplyMeta").textContent="طلب #"+order.order_number+" · "+(order.service_name||"خدمة")+" · "+(order.customer_name||order.customer_email||"عميل");
   const detailsRoot=$("adminOrderRequestDetails");detailsRoot.replaceChildren();
   const noteText=String(order.customer_notes||"");
-  const noteLines=noteText.split(/\r?\n/);
+  const noteLines=noteText.split(/\r?
+/);
   const fields=[];
   const labels={serial_number:"الرقم التسلسلي (SN)",device_model:"موديل الجهاز",request_note:"ملاحظات العميل",contact_phone:"رقم التواصل",details:"تفاصيل الطلب",account_type:"نوع الحساب",rental_duration:"مدة الإيجار"};
   noteLines.forEach(line=>{
@@ -1685,7 +1700,8 @@ function renderAdminCatalogModal(){
  childSection.append(addChild);
  if(children.length){const grid=document.createElement("div");grid.className="admin-subcategory-grid";children.forEach(child=>{
   const card=document.createElement("article");card.className="admin-subcategory-card";
-  if(child.image_path){const cover=document.createElement("img");cover.className="admin-category-thumb";cover.loading="lazy";cover.alt=child.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(child.image_path).data.publicUrl;card.append(cover);}\n  const label=document.createElement("strong");label.className="admin-subcategory-label";label.textContent=child.name_ar||"قسم";
+  if(child.image_path){const cover=document.createElement("img");cover.className="admin-category-thumb";cover.loading="lazy";cover.alt=child.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(child.image_path).data.publicUrl;card.append(cover);}
+  const label=document.createElement("strong");label.className="admin-subcategory-label";label.textContent=child.name_ar||"قسم";
   const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(child)+" خدمة";
   const actions=document.createElement("div");actions.className="admin-subcategory-actions";
   actions.append(adminBulkButton("فتح القسم",()=>{adminCatalogSelectedId=child.id;saveAdminWorkspaceState({catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();},"btn"));
@@ -1734,7 +1750,8 @@ function renderAdminCatalogHierarchy(){
  rootRows.forEach(({category,meta})=>{
   const card=document.createElement("article");card.className="admin-root-category-card-wrap";
   const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";
-  if(category.image_path){const cover=document.createElement("img");cover.className="admin-category-thumb";cover.loading="lazy";cover.alt=category.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(category.image_path).data.publicUrl;open.append(cover);}\n  const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;
+  if(category.image_path){const cover=document.createElement("img");cover.className="admin-category-thumb";cover.loading="lazy";cover.alt=category.name_ar||"صورة القسم";cover.src=supabase.storage.from("service-media").getPublicUrl(category.image_path).data.publicUrl;open.append(cover);}
+  const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;
   const name=document.createElement("strong");name.textContent=(category.name_ar||category.name_en||meta.title)+(category.archived_at?" · مؤرشف":"");
   const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";
   const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";
@@ -1823,7 +1840,10 @@ $("adminCategoryForm")?.addEventListener("submit",async e=>{
    p_is_active:$("adminCategoryActive").checked,
    p_parent_id:$("adminCategoryParent").value||null
   });
-  const imageFile=$(\"adminCategoryImage\").files?.[0];\n  if(imageFile){if(imageFile.size>5*1024*1024)throw new Error("صورة القسم أكبر من 5 ميجابايت.");if(!["image/png","image/jpeg","image/webp"].includes(imageFile.type))throw new Error("صيغة الصورة غير مدعومة.");const ext=imageFile.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");if(!ext)throw new Error("تعذر تحديد امتداد الصورة.");const path=savedId+"/category-cover."+ext;const {error}=await supabase.storage.from("service-media").upload(path,imageFile,{upsert:true,contentType:imageFile.type});if(error)throw error;await adminCall("admin_set_category_image",{p_category_id:savedId,p_image_path:path});}\n  else if($("adminCategoryRemoveImage").checked){await adminCall("admin_set_category_image",{p_category_id:savedId,p_image_path:null});}\n  adminCategorySaveFeedback("تم الحفظ بنجاح ✓","success");
+  const imageFile=$("adminCategoryImage").files?.[0];
+  if(imageFile){if(imageFile.size>5*1024*1024)throw new Error("صورة القسم أكبر من 5 ميجابايت.");if(!["image/png","image/jpeg","image/webp"].includes(imageFile.type))throw new Error("صيغة الصورة غير مدعومة.");const ext=imageFile.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");if(!ext)throw new Error("تعذر تحديد امتداد الصورة.");const path=savedId+"/category-cover."+ext;const {error}=await supabase.storage.from("service-media").upload(path,imageFile,{upsert:true,contentType:imageFile.type});if(error)throw error;await adminCall("admin_set_category_image",{p_category_id:savedId,p_image_path:path});}
+  else if($("adminCategoryRemoveImage").checked){await adminCall("admin_set_category_image",{p_category_id:savedId,p_image_path:null});}
+  adminCategorySaveFeedback("تم الحفظ بنجاح ✓","success");
   adminNotice("تم حفظ القسم بنجاح وربطه بمكانه في شجرة الأقسام.");
   await Promise.all([loadAdminCategories(),loadServices()]);
   if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();

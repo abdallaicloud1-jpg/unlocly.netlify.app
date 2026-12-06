@@ -132,11 +132,13 @@ function renderServiceRequestFields(service){
  const modelField=$("orderModel")?.closest(".order-field");
  const identifierField=$("orderIdentifier")?.closest(".order-field");
  const ownerConfirm=$("orderOwnerConfirm")?.closest(".check-row");
+ const extraNotesField=$("orderNotes")?.closest(".order-field");
  const diagnostics=mode==="diagnostics";
  if(brandField)brandField.hidden=!diagnostics;
  if(modelField)modelField.hidden=!diagnostics;
  if(identifierField)identifierField.hidden=!diagnostics;
  if(ownerConfirm)ownerConfirm.hidden=!diagnostics;
+ if(extraNotesField)extraNotesField.hidden=mode==="serial_code";
  const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":mode==="serial_code"?"بيانات الرقم التسلسلي واستلام الكود":"بيانات الفحص";
  root.append(heading);
  if(mode==="serial_code"){const hint=document.createElement("p");hint.className="order-form-help";hint.textContent="أدخل الرقم التسلسلي بدقة. سيصل طلبك لفريق Unlocly، ويمكنك استلام الكود أو نتيجة الخدمة من تفاصيل طلبك بعد المراجعة.";root.append(hint);}

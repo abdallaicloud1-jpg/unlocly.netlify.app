@@ -67,6 +67,10 @@ begin
  return coalesce(v_result,jsonb_build_object('orders_count',0,'orders_with_unknown_cost',0,'by_currency','[]'::jsonb));
 end; $$;
 create or replace function public.admin_finance_summary(p_from timestamptz default null,p_to timestamptz default null) returns jsonb language sql set search_path='' as $$ select private.admin_finance_summary(p_from,p_to); $$;
+revoke select on table public.services from anon,authenticated;
+grant select (id,category_id,name_ar,name_en,slug,description_ar,description_en,price,currency,estimated_hours,requirements,service_type,status,created_at,updated_at,image_path,provider_id,archived_at,archived_previous_status,archived_by_category_action,request_form_config) on public.services to anon,authenticated;
+revoke select on table public.orders from authenticated;
+grant select (id,order_number,customer_id,service_id,service_name_snapshot,device_brand,device_model,device_identifier_last4,customer_notes,status,quoted_amount,currency,created_at,updated_at) on public.orders to authenticated;
 revoke all on function public.admin_move_services_to_category(uuid[],uuid),public.admin_set_service_cost(uuid,numeric),public.admin_set_service_request_form(uuid,jsonb),public.admin_finance_summary(timestamptz,timestamptz) from public,anon;
 grant execute on function public.admin_move_services_to_category(uuid[],uuid),public.admin_set_service_cost(uuid,numeric),public.admin_set_service_request_form(uuid,jsonb),public.admin_finance_summary(timestamptz,timestamptz) to authenticated,service_role;
 commit;

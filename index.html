@@ -1448,7 +1448,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 @media(max-width:700px){#view-owner .admin-root-category-grid{grid-template-columns:1fr}#view-owner .admin-editor-heading{flex-direction:column}#view-owner .admin-catalog-toolbar{width:100%}#view-owner .admin-catalog-toolbar .btn{flex:1}}
 </style>
 <style id="admin-scroll-rail-styles">
-#view-owner .admin-scroll-rail{position:fixed;z-index:10060;right:294px;top:18%;bottom:18%;width:28px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 4px;border:1px solid #d1e2d6;border-radius:18px;background:rgba(247,251,248,.94);box-shadow:0 5px 18px #123d2b18;backdrop-filter:blur(8px)}
+#view-owner .admin-scroll-rail{position:fixed;z-index:10060;right:260px;top:18%;bottom:18%;width:28px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 4px;border:1px solid #d1e2d6;border-radius:18px;background:rgba(247,251,248,.94);box-shadow:0 5px 18px #123d2b18;backdrop-filter:blur(8px)}
 #view-owner .admin-scroll-arrow{width:22px;height:25px;flex:none;border:0;border-radius:8px;background:#e7f1e9;color:#155b3e;font-size:19px;font-weight:900;line-height:1;cursor:pointer}
 #view-owner .admin-scroll-arrow:hover{background:#14764e;color:#fff}
 #view-owner .admin-scroll-track{position:relative;flex:1;width:8px;min-height:40px;border-radius:10px;background:#dce9df;cursor:pointer;touch-action:none;outline-offset:3px}
@@ -1985,7 +1985,7 @@ initCarousel('promoCarousel');
 <style id="admin-catalog-modal-polish">
 #view-owner .admin-catalog-modal-backdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:24px;background:rgba(5,29,20,.68);backdrop-filter:blur(7px)}
 #view-owner .admin-catalog-modal-backdrop[hidden]{display:none!important}
-#view-owner .admin-catalog-modal{width:min(1120px,96vw);max-height:90vh;overflow:auto;background:#fbfdfb;border:1px solid #b9d2c2;border-radius:22px;padding:26px;box-shadow:0 24px 90px #001b1280;color:#173d2c}
+#view-owner .admin-catalog-modal{width:min(1120px,96vw);height:min(90vh,900px);max-height:90vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;background:#fbfdfb;border:1px solid #b9d2c2;border-radius:22px;padding:26px;box-shadow:0 24px 90px #001b1280;color:#173d2c}
 body.admin-modal-open{overflow:hidden}
 #view-owner .admin-modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #d8e7dd}
 #view-owner .admin-modal-heading h2{font-size:25px;color:#123d2b;margin:0 0 7px;font-weight:800}

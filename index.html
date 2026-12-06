@@ -1995,7 +1995,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
               <label>نوع الخدمة<select id="adminServiceType"><option value="diagnostics">فحص وتشخيص</option><option value="repair">صيانة وإصلاح</option><option value="account_recovery">استعادة حساب رسمية</option><option value="network_eligibility">أهلية الشبكات</option><option value="software_support">دعم السوفت وير</option><option value="consultation">استشارة عن بُعد</option></select></label>
             </div>
             <div class="admin-form-grid"><label>سعر البيع<input id="adminServicePrice" type="number" min="0" step="0.01"></label><label>التكلفة عليك<input id="adminServiceCost" type="number" min="0" step="0.01" placeholder="اختياري — للمالك فقط"></label><label>العملة<select id="adminServiceCurrency"><option>EGP</option><option>USD</option><option>EUR</option><option>USDT</option></select></label><label>الحالة<select id="adminServiceStatus"><option value="draft">مسودة</option><option value="active">متاحة</option><option value="paused">متوقفة</option><option value="maintenance">صيانة</option></select></label></div>
-            <label>طريقة طلب الخدمة<select id="adminServiceRequestMode"><option value="diagnostics">فحص جهاز / IMEI</option><option value="rental">تأجير أداة أو حساب</option><option value="manual">تنفيذ يدوي / خدمة فنية</option><option value="account">استعادة حساب رسمية</option></select><small>تحدد طريقة عرض نموذج الطلب للعميل عند طلب هذه الخدمة.</small></label>
+            <label>طريقة طلب الخدمة<select id="adminServiceRequestMode"><option value="diagnostics">فحص جهاز / IMEI</option><option value="rental">تأجير أداة أو حساب</option><option value="manual">تنفيذ يدوي / خدمة فنية</option><option value="account">استعادة حساب رسمية</option><option value="serial_code">رقم تسلسلي واستلام كود</option></select><small>تحدد طريقة عرض نموذج الطلب للعميل عند طلب هذه الخدمة.</small></label>
             <label>صورة الخدمة<input id="adminServiceImage" type="file" accept="image/png,image/jpeg,image/webp"></label>
             <div class="admin-editor-actions"><button class="btn" type="submit">حفظ الخدمة</button><button class="btn btn-ghost" type="button" id="adminServiceClear">تفريغ النموذج</button></div>
           </form>
@@ -2575,6 +2575,48 @@ body>#adminServiceEditor .admin-check{color:#244d39!important}
  body>#adminServiceEditor:not([hidden]){padding:16px 14px calc(14px + env(safe-area-inset-bottom,0px))!important}
  body>#adminCategoryEditor .admin-editor-heading h3,
  body>#adminServiceEditor .admin-editor-heading h3{font-size:20px!important}
+}
+</style>
+
+<style id="serial-code-order-workflow">
+.admin-order-reply-backdrop[hidden]{display:none!important}
+.admin-order-reply-backdrop{
+ position:fixed;inset:0;z-index:45000;display:grid;place-items:center;padding:22px;
+ background:rgba(4,24,17,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)
+}
+.admin-order-reply-dialog{
+ display:flex;flex-direction:column;width:min(760px,96vw);max-height:min(90dvh,900px);
+ overflow:auto;overscroll-behavior:contain;border:1px solid #d7e7dc;border-radius:22px;
+ background:#fff;color:#173e2c;box-shadow:0 26px 90px #001b1266
+}
+.admin-order-reply-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px 24px 16px;border-bottom:1px solid #e2ece5;background:#fbfdfb}
+.admin-order-reply-kicker{font-size:11px;font-weight:800;letter-spacing:.12em;color:#21835a}
+.admin-order-reply-head h2{margin:5px 0;font-size:22px;color:#123d2b}
+.admin-order-reply-head p{margin:0;color:#627b6d;font-size:13px}
+.admin-order-reply-content{display:flex;flex-direction:column;gap:15px;padding:20px 24px}
+.admin-order-request{padding:15px;border:1px solid #dce9e0;border-radius:14px;background:#f7fbf8}
+.admin-order-request h3{margin:0 0 10px;font-size:15px;color:#174b32}
+.admin-order-request pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.8 inherit;color:#294c3a}
+.admin-order-reply-field{display:flex;flex-direction:column;gap:7px;font-weight:800;color:#234b37}
+.admin-order-reply-field textarea{width:100%;min-height:86px;padding:12px;border:1px solid #cbded1;border-radius:12px;background:#fff;color:#153d2b;font:inherit;line-height:1.7;resize:vertical}
+.admin-order-reply-field textarea:focus{outline:2px solid #26865b;outline-offset:1px}
+.admin-order-reply-error{min-height:20px;margin:0;color:#b42318;font-size:13px}
+.admin-order-reply-actions{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:10px;padding:14px 24px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid #e2ece5;background:#fff}
+.admin-order-reply-actions .btn{min-height:44px}
+.customer-order-response{margin-top:12px;padding:13px;border:1px solid #b9dfc8;border-radius:13px;background:#f0faf3;color:#174b32}
+.customer-order-response strong{display:block;margin-bottom:8px;color:#176b43}
+.customer-order-response pre{margin:0;padding:11px;border-radius:9px;background:#fff;border:1px solid #d7e9dd;white-space:pre-wrap;overflow-wrap:anywhere;font:600 14px/1.7 ui-monospace,monospace;color:#123d2b}
+.customer-order-response p{margin:9px 0 0;white-space:pre-wrap;line-height:1.7}
+.customer-order-response small{display:block;margin-top:8px;color:#5f7d6b}
+body.admin-order-reply-open{overflow:hidden!important}
+@media(max-width:640px){
+ .admin-order-reply-backdrop{padding:0;place-items:stretch}
+ .admin-order-reply-dialog{width:100vw;max-height:100dvh;height:100dvh;border:0;border-radius:0}
+ .admin-order-reply-head{padding:calc(14px + env(safe-area-inset-top,0px)) 15px 13px;gap:10px}
+ .admin-order-reply-head h2{font-size:18px}
+ .admin-order-reply-content{padding:14px}
+ .admin-order-reply-actions{padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+ .admin-order-reply-actions .btn{flex:1;min-width:0}
 }
 </style>
 </body>

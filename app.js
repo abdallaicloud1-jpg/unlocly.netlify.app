@@ -1273,7 +1273,7 @@ function adminBulkToolbar(type,ids){
  const selected=type==="category"?adminSelectedCategoryIds:adminSelectedServiceIds;
  const scopedSelected=ids.filter(id=>selected.has(id));
  const count=document.createElement("strong");count.textContent="تم تحديد "+scopedSelected.length+" من "+ids.length;
- bar.append(count,adminBulkButton("تحديد الكل",()=>{ids.forEach(id=>selected.add(id));adminRefreshCatalogSelectionView();}),adminBulkButton("إلغاء التحديد",()=>{ids.forEach(id=>selected.delete(id));adminRefreshCatalogSelectionView();}));
+ bar.append(count,adminBulkButton("تحديد الكل",()=>{ids.forEach(id=>selected.add(id));saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds],selectedCategoryIds:[...adminSelectedCategoryIds]});adminRefreshCatalogSelectionView();}),adminBulkButton("إلغاء التحديد",()=>{ids.forEach(id=>selected.delete(id));saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds],selectedCategoryIds:[...adminSelectedCategoryIds]});adminRefreshCatalogSelectionView();}));
  if(type==="category"){bar.append(adminBulkButton("إظهار للعملاء",()=>runAdminCategoryBulk(true),"btn"),adminBulkButton("إخفاء عن العملاء",()=>runAdminCategoryBulk(false)));}
  else [["تحويل لمسودة","draft"],["إتاحة الخدمات","active"],["إيقاف الخدمات","paused"],["وضع الصيانة","maintenance"]].forEach(([label,status])=>bar.append(adminBulkButton(label,()=>runAdminServiceBulk(status,ids),status==="active"?"btn":"btn-ghost")));
  return bar;
@@ -1292,6 +1292,7 @@ async function runAdminServiceBulk(status,scopeIds=null){
  try{
   const n=await adminCall("admin_bulk_set_service_status",{p_service_ids:ids,p_status:status});
   ids.forEach(id=>adminSelectedServiceIds.delete(id));
+  saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});
   adminNotice("تم تحديث حالة "+n+" خدمة.");
   await Promise.all([loadAdminServices(),loadServices()]);
   if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();
@@ -1304,7 +1305,7 @@ function adminRefreshCatalogSelectionView(){
 function adminSelectionCheckbox(id,set){
  const label=document.createElement("label");label.className="admin-bulk-check";
  const input=document.createElement("input");input.type="checkbox";input.checked=set.has(id);
- input.addEventListener("click",e=>e.stopPropagation());input.addEventListener("change",()=>{if(input.checked)set.add(id);else set.delete(id);adminRefreshCatalogSelectionView();});
+ input.addEventListener("click",e=>e.stopPropagation());input.addEventListener("change",()=>{if(input.checked)set.add(id);else set.delete(id);saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds],selectedCategoryIds:[...adminSelectedCategoryIds]});adminRefreshCatalogSelectionView();});
  label.append(input,document.createTextNode("تحديد"));return label;
 }
 let adminCatalogDetailServiceId=null;
@@ -1382,7 +1383,7 @@ function renderAdminCatalogModal(){
  const head=document.createElement("div");head.className="admin-modal-heading";
  const heading=document.createElement("div");const title=document.createElement("h2");title.id="adminCatalogModalTitle";title.textContent=selected.name_ar||"القسم";const path=document.createElement("p");path.textContent=adminCategoryPath(selected);heading.append(title,path);
  const controls=document.createElement("div");controls.className="admin-modal-actions";
- controls.append(adminBulkButton("رجوع",()=>{if(selected.id===adminCatalogRootId){adminCatalogRootId=null;adminCatalogSelectedId=null;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");renderAdminCatalogHierarchy();}else{adminCatalogSelectedId=selected.parent_id||adminCatalogRootId;renderAdminCatalogModal();}},"btn-ghost"));
+ controls.append(adminBulkButton("رجوع",()=>{if(selected.id===adminCatalogRootId){adminCatalogRootId=null;adminCatalogSelectedId=null;$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");renderAdminCatalogHierarchy();}else{adminCatalogSelectedId=selected.parent_id||adminCatalogRootId;saveAdminWorkspaceState({catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();}},"btn-ghost"));
  controls.append(adminBulkButton("تعديل القسم",()=>adminCatalogEditCategory(selected),"btn-ghost"));
  controls.append(adminBulkButton("إغلاق",()=>{$("adminCatalogModal").hidden=true;document.body.classList.remove("admin-modal-open");},"btn-ghost"));
  head.append(heading,controls);body.append(head);
@@ -1395,7 +1396,7 @@ function renderAdminCatalogModal(){
   const label=document.createElement("strong");label.className="admin-subcategory-label";label.textContent=child.name_ar||"قسم";
   const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(child)+" خدمة";
   const actions=document.createElement("div");actions.className="admin-subcategory-actions";
-  actions.append(adminBulkButton("فتح",()=>{adminCatalogSelectedId=child.id;renderAdminCatalogModal();},"btn"));
+  actions.append(adminBulkButton("فتح",()=>{adminCatalogSelectedId=child.id;saveAdminWorkspaceState({catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();},"btn"));
   actions.append(adminBulkButton("تعديل",()=>adminCatalogEditCategory(child),"btn-ghost"));
   card.append(label,count,actions);grid.append(card);
  });body.append(grid);}else{const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد أقسام فرعية داخل هذا المستوى.";body.append(empty);}
@@ -1546,6 +1547,8 @@ async function openOwnerWorkspace(){
   $("view-site").style.display="none";
   $("view-owner").style.display="";
   const saved=readAdminWorkspaceState();
+  if(Array.isArray(saved.selectedServiceIds)){adminSelectedServiceIds.clear();saved.selectedServiceIds.forEach(id=>adminSelectedServiceIds.add(id));}
+  if(Array.isArray(saved.selectedCategoryIds)){adminSelectedCategoryIds.clear();saved.selectedCategoryIds.forEach(id=>adminSelectedCategoryIds.add(id));}
   showAdminPanel(saved.panel&&adminTitles[saved.panel]?saved.panel:"overview");
   await refreshAdmin();
   const restored=readAdminWorkspaceState();
@@ -1553,6 +1556,7 @@ async function openOwnerWorkspace(){
    adminCatalogRootId=restored.catalogRootId;
    adminCatalogSelectedId=adminCategoryRows.some(c=>c.id===restored.catalogSelectedId)?restored.catalogSelectedId:restored.catalogRootId;
    $("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");renderAdminCatalogModal();
+   if(Number.isFinite(restored.catalogScrollTop))requestAnimationFrame(()=>{$("adminCatalogModal").scrollTop=restored.catalogScrollTop;adminUpdateScrollRail();});
   }
   if(Number.isFinite(restored.scrollY))requestAnimationFrame(()=>window.scrollTo({top:restored.scrollY,behavior:"instant"}));
  }catch(error){

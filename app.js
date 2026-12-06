@@ -11,6 +11,20 @@ const $ = (id) => document.getElementById(id);
 // cannot constrain its fixed backdrop or split the modal across the page.
 const catalogModalPortal = $("adminCatalogModal");
 if (catalogModalPortal && catalogModalPortal.parentElement !== document.body) document.body.append(catalogModalPortal);
+// Category and service editors are real viewport dialogs, not inline cards.
+// Portaling them avoids clipping, inherited grid widths and transformed ancestors.
+["adminCategoryEditor","adminServiceEditor"].forEach(id=>{
+ const editor=$(id);
+ if(editor && editor.parentElement!==document.body) document.body.append(editor);
+});
+function openOwnerEditor(id){
+ const editor=$(id);if(!editor)return;
+ editor.hidden=false;document.body.classList.add("owner-editor-open");
+}
+function closeOwnerEditor(id){
+ const editor=$(id);if(editor)editor.hidden=true;
+ if($("adminCategoryEditor")?.hidden && $("adminServiceEditor")?.hidden)document.body.classList.remove("owner-editor-open");
+}
 const backdrop = $("authBackdrop");
 const authForm = $("authForm");
 const authMessage = $("authMessage");
@@ -1226,11 +1240,11 @@ function resetAdminServiceForm(){
 $("adminServiceNewBtn")?.addEventListener("click",()=>{
  resetAdminServiceForm();
  $("adminServiceEditorTitle").textContent="إضافة خدمة جديدة";
- $("adminServiceEditor").hidden=false;
+ openOwnerEditor("adminServiceEditor");
  const contextCategory=adminCatalogSelectedId||adminCatalogRootId;
  if(contextCategory) $("adminServiceCategory").value=contextCategory;
  showAdminPanel("services");
- $("adminServiceEditor").scrollIntoView({behavior:"smooth",block:"center"});
+ 
  $("adminServiceName").focus();
  adminNotice("نموذج خدمة جديدة — لن تظهر للعملاء إلا بعد تفعيلها وتحديد سعرها.");
 });
@@ -1281,7 +1295,7 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    await adminCall("admin_set_service_image",{p_service_id:serviceId,p_image_path:path});
   }
   resetAdminServiceForm();
-  $("adminServiceEditor").hidden=true;
+  closeOwnerEditor("adminServiceEditor");
   adminNotice(currentId?"تم تحديث بيانات الخدمة بنجاح.":"تمت إضافة الخدمة كمسودة/بالحالة التي اخترتها.");
   await Promise.all([loadAdminServices(),loadServices()]);
  }catch(error){
@@ -1327,8 +1341,8 @@ function adminCatalogEditCategory(category){
  populateAdminCategoryParentOptions(category.id);
  $("adminCategoryParent").value=category.parent_id||"";
  $("adminCategoryEditorTitle").textContent="تعديل بيانات القسم";
- $("adminCategoryEditor").hidden=false;
- $("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});
+ openOwnerEditor("adminCategoryEditor");
+ 
  $("adminCategoryName").focus({preventScroll:true});
 }
 function adminCatalogOpenCategory(category){
@@ -1444,8 +1458,8 @@ function adminOpenServiceEditor(s){
  providerSelect.value=providerId;
  $("adminServiceForm").dataset.originalProviderId=providerId;
  $("adminServiceEditorTitle").textContent="تعديل الخدمة: "+(s.name_ar||"بدون اسم");
- $("adminServiceEditor").hidden=false;
- $("adminServiceEditor").scrollIntoView({behavior:"smooth",block:"start"});
+ openOwnerEditor("adminServiceEditor");
+ 
  $("adminServiceName").focus({preventScroll:true});
  adminNotice("تم فتح نموذج تعديل الخدمة: "+(s.name_ar||""));
 }
@@ -1567,11 +1581,11 @@ function renderAdminCatalogModal(){
   }
   if(parentSelect)parentSelect.value=selected.id;
   $("adminCategoryEditorTitle").textContent="إضافة قسم فرعي داخل: "+(selected.name_ar||"القسم");
-  $("adminCategoryEditor").hidden=false;
+  openOwnerEditor("adminCategoryEditor");
   $("adminCatalogModal").hidden=true;
   document.body.classList.remove("admin-modal-open");
   saveAdminWorkspaceState({catalogOpen:false});
-  $("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});
+  
   $("adminCategoryName").focus({preventScroll:true});
  },"btn");
  childSection.append(addChild);
@@ -1637,9 +1651,9 @@ async function loadAdminCategories(){
 function resetAdminCategoryForm(){
  $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;$("adminCategorySort").value=10;$("adminCategoryEditorTitle").textContent="إضافة قسم جديد";populateAdminCategoryParentOptions(null);
 }
-$("adminCategoryNewBtn")?.addEventListener("click",()=>{resetAdminCategoryForm();$("adminCategoryEditor").hidden=false;$("adminCategoryForm").scrollIntoView({behavior:"smooth",block:"center"});$("adminCategoryName").focus({preventScroll:true});});
-$("adminCategoryEditorClose")?.addEventListener("click",()=>{$("adminCategoryEditor").hidden=true;});
-$("adminServiceEditorClose")?.addEventListener("click",()=>{$("adminServiceEditor").hidden=true;});
+$("adminCategoryNewBtn")?.addEventListener("click",()=>{resetAdminCategoryForm();openOwnerEditor("adminCategoryEditor");$("adminCategoryName").focus({preventScroll:true});});
+$("adminCategoryEditorClose")?.addEventListener("click",()=>{closeOwnerEditor("adminCategoryEditor");});
+$("adminServiceEditorClose")?.addEventListener("click",()=>{closeOwnerEditor("adminServiceEditor");});
 $("adminCategoryClear")?.addEventListener("click",()=>{
  $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
  populateAdminCategoryParentOptions(null);
@@ -1657,7 +1671,7 @@ $("adminCategoryForm")?.addEventListener("submit",async e=>{
    p_is_active:$("adminCategoryActive").checked,
    p_parent_id:$("adminCategoryParent").value||null
   });
-  $("adminCategoryEditor").hidden=true;
+  closeOwnerEditor("adminCategoryEditor");
   adminNotice("تم حفظ القسم وربطه بمكانه في شجرة الأقسام.");
   $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;
   await Promise.all([loadAdminCategories(),loadServices()]);

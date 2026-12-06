@@ -1318,7 +1318,8 @@ function categoryServiceCountAdmin(category){
 async function loadAdminCategories(){
  const root=$("adminCategories"),select=$("adminServiceCategory");if(!root)return;
  try{
-  const rows=await adminCall("admin_list_categories");adminCategoryRows=Array.isArray(rows)?rows:[];\n  [...adminSelectedCategoryIds].forEach(id=>{if(!adminCategoryRows.some(c=>c.id===id))adminSelectedCategoryIds.delete(id);});
+  const rows=await adminCall("admin_list_categories");adminCategoryRows=Array.isArray(rows)?rows:[];
+  [...adminSelectedCategoryIds].forEach(id=>{if(!adminCategoryRows.some(c=>c.id===id))adminSelectedCategoryIds.delete(id);});
   if(select){select.replaceChildren(new Option("اختر القسم",""));adminCategoryRows.forEach(c=>select.add(new Option(adminCategoryPath(c),c.id)));}
   populateAdminCategoryParentOptions($("adminCategoryId").value||null);
   if(adminCatalogRootId&&!adminCategoryRows.some(c=>c.id===adminCatalogRootId)){adminCatalogRootId=null;adminCatalogSelectedId=null;}

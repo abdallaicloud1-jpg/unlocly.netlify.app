@@ -1447,6 +1447,16 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 #view-owner .admin-root-category-card-wrap>.admin-bulk-check{align-self:flex-start}
 @media(max-width:700px){#view-owner .admin-root-category-grid{grid-template-columns:1fr}#view-owner .admin-editor-heading{flex-direction:column}#view-owner .admin-catalog-toolbar{width:100%}#view-owner .admin-catalog-toolbar .btn{flex:1}}
 </style>
+<style id="admin-scroll-rail-styles">
+#view-owner .admin-scroll-rail{position:fixed;z-index:10060;right:294px;top:18%;bottom:18%;width:28px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:7px 4px;border:1px solid #d1e2d6;border-radius:18px;background:rgba(247,251,248,.94);box-shadow:0 5px 18px #123d2b18;backdrop-filter:blur(8px)}
+#view-owner .admin-scroll-arrow{width:22px;height:25px;flex:none;border:0;border-radius:8px;background:#e7f1e9;color:#155b3e;font-size:19px;font-weight:900;line-height:1;cursor:pointer}
+#view-owner .admin-scroll-arrow:hover{background:#14764e;color:#fff}
+#view-owner .admin-scroll-track{position:relative;flex:1;width:8px;min-height:40px;border-radius:10px;background:#dce9df;cursor:pointer;touch-action:none;outline-offset:3px}
+#view-owner .admin-scroll-thumb{position:absolute;top:0;left:0;width:100%;height:24px;min-height:24px;border-radius:10px;background:#168052;box-shadow:0 1px 5px #073e2c55;cursor:grab}
+#view-owner .admin-scroll-thumb:active{cursor:grabbing}
+@media(max-width:850px){#view-owner .admin-scroll-rail{display:none}}
+@media(prefers-reduced-motion:no-preference){#view-owner .admin-scroll-thumb{transition:top .08s linear,height .08s linear}}
+</style>
 </head>
 <body>
 
@@ -1748,6 +1758,13 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
       </section>
       <section class="admin-panel" id="admin-customers"><div class="admin-card"><h3>العملاء</h3><div id="adminCustomers" class="admin-table-wrap">تحميل العملاء...</div></div></section>
     </main>
+  </div>
+  <div class="admin-scroll-rail" id="adminScrollRail" aria-label="شريط تمرير لوحة المالك">
+    <button type="button" class="admin-scroll-arrow" id="adminScrollUp" aria-label="تمرير لأعلى" title="لأعلى">⌃</button>
+    <div class="admin-scroll-track" id="adminScrollTrack" role="scrollbar" aria-label="موضع التمرير" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+      <span class="admin-scroll-thumb" id="adminScrollThumb"></span>
+    </div>
+    <button type="button" class="admin-scroll-arrow" id="adminScrollDown" aria-label="تمرير لأسفل" title="لأسفل">⌄</button>
   </div>
 </div>
 

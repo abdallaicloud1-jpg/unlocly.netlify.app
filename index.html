@@ -1327,6 +1327,17 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 
 
 /* Clear, structured owner catalog workspace */
+#view-owner .owner-bulk-feedback{padding:12px 15px;border:1px solid #b9d8c5;border-radius:12px;background:#edf8f0;color:#145b3b;font-size:14px;font-weight:800;line-height:1.7}
+#view-owner .owner-bulk-feedback[hidden]{display:none}
+#view-owner .owner-bulk-feedback[data-state="error"]{background:#fff1ef;border-color:#e7b8b1;color:#9a342b}
+#view-owner .owner-bulk-row button:disabled{opacity:.6;cursor:wait;transform:none}
+#view-owner .owner-back-step{margin-inline-start:auto}
+#view-owner .owner-provider-shortcut{width:100%;margin-top:7px;min-height:44px}
+#view-owner .owner-catalog-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#view-owner .owner-catalog-breadcrumb button{min-height:38px}
+#view-owner .owner-edit-dialog[open]{overscroll-behavior:contain}
+#view-owner .owner-dialog-content{scrollbar-gutter:stable}
+
 #view-owner{font-family:"Cairo","Tajawal",Arial,sans-serif!important;color:#17352a}
 #view-owner,#view-owner button,#view-owner input,#view-owner select,#view-owner textarea{font-family:"Cairo","Tajawal",Arial,sans-serif}
 #view-owner .admin-main{background:#f4f7f5;padding:30px;min-width:0}

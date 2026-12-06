@@ -1355,6 +1355,36 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 }
 @media(prefers-reduced-motion:reduce){.admin-panel.active{animation:none}.admin-nav,.admin-stat{transition:none}}
 
+
+/* Owner workspace contrast and RTL hierarchy corrections */
+.admin-shell{grid-template-columns:minmax(0,1fr) 286px!important;background:#f4f8f5!important;color:#17392b!important}
+.admin-sidebar{grid-column:2;grid-row:1;background:#062d23!important;color:#f4fbf7!important}
+.admin-main{grid-column:1;grid-row:1;background:#f4f8f5!important;color:#17392b!important}
+.admin-nav,.admin-nav:visited{color:#e4f1e9!important}
+.admin-nav.active,.admin-nav:hover{background:#0c6749!important;color:#fff!important;border-color:#25845f!important}
+.admin-nav:before{background:#8db6a0!important}
+.admin-nav.active:before{background:#f0c65e!important}
+.admin-top,.admin-card,.admin-stat,.admin-notice{color:#17392b!important;background:#fff!important;border-color:#d7e6dc!important}
+.admin-top h1,.admin-card h3,.admin-stat b{color:#073e2c!important}
+.admin-top small,.admin-stat span,.admin-card p{color:#476c58!important}
+.admin-form label,.admin-service-tools label{color:#234d37!important}
+.admin-form input:not([type=checkbox]),.admin-form select,.admin-form textarea,.admin-service-tools input,.admin-service-tools select{color:#17392b!important;background:#fbfdfb!important;border-color:#b9d1c2!important}
+.admin-form input::placeholder,.admin-form textarea::placeholder,.admin-service-tools input::placeholder{color:#718b7b!important;opacity:1}
+.admin-table-wrap{background:#fff!important;border-color:#d4e3d9!important}
+.admin-table{color:#17392b!important}
+.admin-table th{background:#e5f0e9!important;color:#174a32!important}
+.admin-table td{color:#234b36!important}
+.admin-table tbody tr:nth-child(even){background:#f5faf6!important}
+.admin-table tbody tr:hover{background:#eaf5ed!important}
+.admin-table button,.admin-table select{background:#e8f3eb!important;color:#124a31!important;border-color:#b8d2c1!important}
+.admin-permissions label,.admin-check{color:#244d38!important;background:#f3f8f4!important;border-color:#d6e5db!important}
+.admin-notice{border-inline-start:4px solid #13865b!important}
+@media(max-width:900px){
+ .admin-shell{grid-template-columns:1fr!important}
+ .admin-sidebar{grid-column:1;grid-row:1}
+ .admin-main{grid-column:1;grid-row:2}
+}
+
 </style>
 </head>
 <body>

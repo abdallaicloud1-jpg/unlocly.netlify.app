@@ -1110,7 +1110,8 @@ async function loadAdminServices(){
   // The service list is the primary dataset. Do not hide all 182 service rows
   // because an optional category/provider lookup fails.
   const services=await adminCall("admin_list_services");
-  adminServiceRows=Array.isArray(services)?services:[];\n  [...adminSelectedServiceIds].forEach(id=>{if(!adminServiceRows.some(s=>s.id===id))adminSelectedServiceIds.delete(id);});
+  adminServiceRows=Array.isArray(services)?services:[];
+  [...adminSelectedServiceIds].forEach(id=>{if(!adminServiceRows.some(s=>s.id===id))adminSelectedServiceIds.delete(id);});
   const [categoriesResult,providersResult]=await Promise.allSettled([
    adminCall("admin_list_categories"),
    adminCall("admin_list_providers")

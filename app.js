@@ -1440,7 +1440,7 @@ if(location.hash==="#owner"){void openOwnerWorkspace();}
   const span=document.createElement("span");span.textContent="تحديد";label.append(input,span);return label;
  }
  function setAllVisible(kind,checked){
-  const rows=kind==="category"?(current?children(current):roots.map(r=>rootCategory(r.slug)).filter(Boolean)):(current?categoryServices(current):[]);
+  const rows=kind==="category"?(current?children(current):roots.map(r=>rootCategory(r.slug)).filter(Boolean)):(current?categoryServices(current):adminServiceRows);
   const set=kind==="category"?selectedCategories:selectedServices;
   rows.forEach(row=>checked?set.add(row.id):set.delete(row.id));render();
  }

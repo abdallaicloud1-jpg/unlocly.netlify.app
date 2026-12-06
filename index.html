@@ -1409,6 +1409,25 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 @media(max-width:900px){#view-owner .owner-services-heading{align-items:flex-start;flex-direction:column}#view-owner .owner-catalog-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#view-owner .admin-main{padding:13px}#view-owner .owner-services-heading{padding:20px;border-radius:16px}#view-owner .owner-services-heading h2{font-size:21px}#view-owner .owner-global-actions{width:100%}#view-owner .owner-global-actions .owner-action{flex:1;padding:10px 8px;font-size:12px}#view-owner .owner-catalog-grid,#view-owner .owner-service-cards{grid-template-columns:1fr}#view-owner .owner-root-card{min-height:205px}#view-owner .owner-level-title{align-items:flex-start;flex-direction:column}#view-owner .owner-level-actions{width:100%}#view-owner .owner-level-actions .owner-action{flex:1;padding:9px 7px;font-size:12px}#view-owner .owner-subcategory-card{flex-wrap:wrap}#view-owner .owner-subcategory-actions{width:100%}#view-owner .owner-subcategory-actions .owner-action{flex:1}#view-owner .owner-mini-stat{padding:12px}#view-owner .owner-mini-stat b{font-size:19px}#view-owner .owner-mini-stat span{font-size:11px}}
 
+
+/* Owner catalog editor: readable light controls and bulk selection */
+#view-owner .owner-edit-dialog{color-scheme:light;background:#ffffff!important;color:#18382b!important}
+#view-owner .owner-edit-dialog .admin-form label{color:#254536!important;font-size:15px!important;font-weight:800!important;line-height:1.7}
+#view-owner .owner-edit-dialog .admin-form input:not([type=checkbox]),#view-owner .owner-edit-dialog .admin-form select,#view-owner .owner-edit-dialog .admin-form textarea{background:#ffffff!important;color:#172f25!important;border:1.5px solid #b8cfc0!important;box-shadow:none!important;font-size:16px!important;min-height:48px;padding:12px 14px!important;border-radius:10px!important}
+#view-owner .owner-edit-dialog .admin-form input:focus,#view-owner .owner-edit-dialog .admin-form select:focus,#view-owner .owner-edit-dialog .admin-form textarea:focus{outline:3px solid #b9e5cb!important;border-color:#16804d!important}
+#view-owner .owner-edit-dialog .admin-form input::placeholder,#view-owner .owner-edit-dialog .admin-form textarea::placeholder{color:#718579!important;opacity:1}
+#view-owner .owner-edit-dialog .admin-form button{font-size:15px!important;font-weight:800!important;min-height:46px}
+#view-owner .owner-bulk-toolbar{display:grid;gap:11px;margin:18px 0;padding:16px;background:#f5faf6;border:1px solid #cbded1;border-radius:16px}
+#view-owner .owner-bulk-top,#view-owner .owner-bulk-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#view-owner .owner-bulk-top{justify-content:space-between;color:#173d2d}
+#view-owner #ownerBulkCount{font-size:13px;color:#557364;font-weight:700}
+#view-owner .owner-bulk-row select{min-height:40px;border:1px solid #b9cfc0;border-radius:10px;padding:8px 10px;background:#fff;color:#18382b;font:inherit;max-width:100%}
+#view-owner .owner-select-item{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #cbded1;border-radius:9px;background:#f7fbf8;color:#234b37;font-size:12px;font-weight:800;cursor:pointer;position:relative;z-index:2}
+#view-owner .owner-select-item input{width:17px;height:17px;accent-color:#16784a}
+#view-owner .owner-root-top .owner-select-item{margin-inline-end:auto}
+#view-owner .owner-subcategory-card>.owner-select-item{flex:none}
+#view-owner .owner-service-card>.owner-select-item{justify-self:start}
+@media(max-width:650px){#view-owner .owner-bulk-row{align-items:stretch}#view-owner .owner-bulk-row>*{flex:1 1 44%;min-width:0}#view-owner .owner-bulk-row select{width:100%}}
 </style>
 </head>
 <body>

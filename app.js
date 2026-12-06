@@ -116,8 +116,7 @@ async function loadOrderPaymentOptions() {
     const sub=document.createElement("small");
     sub.textContent=option.type==="wallet" ? "الرصيد المتاح: "+new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(option.balance)+" "+option.currency : option.currency ? "العملة: "+option.currency : "بدون اختيار وسيلة الآن";
     copy.append(title,sub); label.append(radio,copy); root.append(label);
-    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"
-" : "")+option.instructions;detail.hidden=false;});
+    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"\n" : "")+option.instructions;detail.hidden=false;});
     if(radio.checked){selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
   });
 }
@@ -239,13 +238,7 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   try {
     const paymentLabel = selectedOrderPayment ? (selectedOrderPayment.type === "wallet" ? "المحفظة " + selectedOrderPayment.currency : selectedOrderPayment.name) : "سيتم تحديدها لاحقًا";
     const paymentInfo = selectedOrderPayment?.instructions || "";
-    const details = "اسم العميل: " + name + "
-رقم التواصل: " + phone + "
-طريقة الطلب: " + requestMode + "
-بيانات النموذج: " + JSON.stringify(requestFields) + "
-وسيلة الدفع المختارة: " + paymentLabel + "
-تعليمات الدفع: " + paymentInfo + "
-تفاصيل إضافية: " + $("orderNotes").value.trim();
+    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nطريقة الطلب: " + requestMode + "\nبيانات النموذج: " + JSON.stringify(requestFields) + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
     const { data, error } = await supabase.rpc("create_customer_order", {
       p_service_id: selectedOrderService.id,
       p_device_brand: $("orderBrand").value,
@@ -934,8 +927,7 @@ $("submitBtn")?.addEventListener("click", async () => {
     alert("اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.");
     return;
   }
-  const extraNotes = notes + "
-" + "تفاصيل إضافية: " + (document.getElementById("f_customer_notes")?.value || "");
+  const extraNotes = notes + "\n" + "تفاصيل إضافية: " + (document.getElementById("f_customer_notes")?.value || "");
   const button = $("submitBtn");
   button.disabled = true;
   button.textContent = "جاري حفظ الطلب...";

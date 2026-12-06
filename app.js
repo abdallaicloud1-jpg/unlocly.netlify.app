@@ -1575,4 +1575,77 @@ window.addEventListener("pageshow",event=>{
  }
 });
 window.addEventListener("scroll",()=>{if(location.hash==="#owner")saveAdminWorkspaceState({scrollY:window.scrollY});},{passive:true});
+function adminActiveScrollTarget(){
+ const modal=$("adminCatalogModal");
+ return modal&&!modal.hidden?modal:document.scrollingElement||document.documentElement;
+}
+function adminScrollMetrics(){
+ const target=adminActiveScrollTarget();
+ const isPage=target===document.scrollingElement||target===document.documentElement;
+ const viewport=isPage?window.innerHeight:target.clientHeight;
+ const full=isPage?Math.max(document.documentElement.scrollHeight,document.body.scrollHeight):target.scrollHeight;
+ const top=isPage?window.scrollY:target.scrollTop;
+ return {target,isPage,viewport,full,top,max:Math.max(0,full-viewport)};
+}
+function adminScrollToPosition(value){
+ const m=adminScrollMetrics(),top=Math.max(0,Math.min(m.max,value));
+ if(m.isPage)window.scrollTo({top,behavior:"auto"});else m.target.scrollTo({top,behavior:"auto"});
+}
+function adminUpdateScrollRail(){
+ const rail=$("adminScrollRail"),track=$("adminScrollTrack"),thumb=$("adminScrollThumb");
+ if(!rail||!track||!thumb)return;
+ const m=adminScrollMetrics(),trackHeight=track.clientHeight;
+ const ratio=m.full>0?Math.min(1,m.viewport/m.full):1;
+ const thumbHeight=Math.max(28,Math.min(trackHeight,trackHeight*ratio));
+ const maxThumb= Math.max(0,trackHeight-thumbHeight);
+ const top=m.max?maxThumb*(m.top/m.max):0;
+ thumb.style.height=thumbHeight+"px";thumb.style.top=top+"px";
+ track.setAttribute("aria-valuenow",String(m.max?Math.round(100*m.top/m.max):0));
+ rail.classList.toggle("is-scrollable",m.max>0);
+}
+function adminScrollBy(direction){
+ const m=adminScrollMetrics();adminScrollToPosition(m.top+direction*Math.max(180,m.viewport*.72));
+}
+$("adminScrollUp")?.addEventListener("click",()=>adminScrollBy(-1));
+$("adminScrollDown")?.addEventListener("click",()=>adminScrollBy(1));
+$("adminScrollTrack")?.addEventListener("click",event=>{
+ if(event.target===$("adminScrollThumb"))return;
+ const rect=event.currentTarget.getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+ const m=adminScrollMetrics();adminScrollToPosition(fraction*m.max);
+});
+$("adminScrollTrack")?.addEventListener("keydown",event=>{
+ if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();adminScrollBy(event.key==="ArrowUp"?-1:1);}
+ if(event.key==="Home"){event.preventDefault();adminScrollToPosition(0);}
+ if(event.key==="End"){event.preventDefault();adminScrollToPosition(adminScrollMetrics().max);}
+});
+(()=>{
+ const track=$("adminScrollTrack"),thumb=$("adminScrollThumb");if(!track||!thumb)return;
+ let dragging=false,startY=0,startTop=0;
+ thumb.addEventListener("pointerdown",event=>{
+  dragging=true;startY=event.clientY;startTop=thumb.offsetTop;thumb.setPointerCapture(event.pointerId);event.preventDefault();
+ });
+ thumb.addEventListener("pointermove",event=>{
+  if(!dragging)return;
+  const trackHeight=track.clientHeight,thumbHeight=thumb.offsetHeight,maxThumb=Math.max(1,trackHeight-thumbHeight);
+  const next=Math.max(0,Math.min(maxThumb,startTop+event.clientY-startY));
+  adminScrollToPosition((next/maxThumb)*adminScrollMetrics().max);
+ });
+ const stop=()=>{dragging=false;};
+ thumb.addEventListener("pointerup",stop);thumb.addEventListener("pointercancel",stop);
+})();
+window.addEventListener("scroll",adminUpdateScrollRail,{passive:true});
+window.addEventListener("resize",adminUpdateScrollRail);
+$("adminCatalogModal")?.addEventListener("scroll",()=>{
+ const modal=$("adminCatalogModal");
+ saveAdminWorkspaceState({catalogScrollTop:modal.scrollTop});
+ adminUpdateScrollRail();
+},{passive:true});
+if("MutationObserver"in window&&$("adminCatalogModal")){
+ new MutationObserver(()=>{
+  const modal=$("adminCatalogModal");
+  if(modal.hidden)saveAdminWorkspaceState({catalogOpen:false});
+  adminUpdateScrollRail();
+ }).observe($("adminCatalogModal"),{attributes:true,attributeFilter:["hidden"]});
+}
+requestAnimationFrame(adminUpdateScrollRail);
 

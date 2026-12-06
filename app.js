@@ -980,7 +980,7 @@ $("depositForm")?.addEventListener("submit", async (event) => {
 });
 
 /* Owner workspace */
-const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المحفظة والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
 function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
@@ -1012,7 +1012,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -1083,6 +1083,8 @@ function renderAdminServiceRows(){
    $("adminServiceName").value=service.name_ar||"";
    $("adminServiceDescription").value=service.description_ar||"";
    $("adminServicePrice").value=service.price??"";
+   $("adminServiceCost").value=service.cost_price??"";
+   $("adminServiceRequestMode").value=service.request_form_config?.mode||"diagnostics";
    $("adminServiceCurrency").value=service.currency||"EGP";
    $("adminServiceStatus").value=service.status||"draft";
    $("adminServiceCategory").value=service.category_id||"";
@@ -1158,6 +1160,8 @@ function resetAdminServiceForm(){
  $("adminServiceId").value="";
  form.dataset.originalProviderId="";
  $("adminServiceCurrency").value="EGP";
+ $("adminServiceCost").value="";
+ $("adminServiceRequestMode").value="diagnostics";
  $("adminServiceStatus").value="draft";
  $("adminServiceImage").value="";
 }
@@ -1198,6 +1202,15 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    await adminCall("admin_assign_service_provider",{p_service_id:serviceId,p_provider_id:providerId});
   }
   await adminCall("admin_set_service_type",{p_service_id:serviceId,p_service_type:$("adminServiceType").value});
+  await adminCall("admin_set_service_cost",{p_service_id:serviceId,p_cost_price:$("adminServiceCost").value===""?null:Number($("adminServiceCost").value)});
+  const requestMode=$("adminServiceRequestMode").value;
+  const requestPresets={
+   diagnostics:{mode:"diagnostics",fields:[{key:"device_brand",label:"الشركة المصنعة",type:"select",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:true},{key:"imei_last4",label:"آخر 4 أرقام من IMEI عند الحاجة",type:"text",required:false},{key:"notes",label:"تفاصيل إضافية",type:"textarea",required:false}]},
+   rental:{mode:"rental",fields:[{key:"rental_duration",label:"مدة الإيجار المطلوبة",type:"select",required:true},{key:"account_email",label:"البريد المرتبط بالحساب إن لزم",type:"text",required:false},{key:"notes",label:"ملاحظات",type:"textarea",required:false}]},
+   manual:{mode:"manual",fields:[{key:"device_model",label:"نوع الجهاز أو الخدمة",type:"text",required:true},{key:"contact_phone",label:"رقم التواصل",type:"phone",required:true},{key:"details",label:"اشرح المطلوب",type:"textarea",required:true}]},
+   account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof",label:"إثبات الملكية أو التفويض",type:"file",required:true},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]}
+  };
+  await adminCall("admin_set_service_request_form",{p_service_id:serviceId,p_config:requestPresets[requestMode]});
   const file=$("adminServiceImage").files?.[0];
   if(file){
    if(file.size>5*1024*1024)throw new Error("صورة الخدمة أكبر من 5 ميجابايت.");
@@ -1275,8 +1288,51 @@ function adminBulkToolbar(type,ids){
  const count=document.createElement("strong");count.textContent="تم تحديد "+scopedSelected.length+" من "+ids.length;
  bar.append(count,adminBulkButton("تحديد الكل",()=>{ids.forEach(id=>selected.add(id));saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds],selectedCategoryIds:[...adminSelectedCategoryIds]});adminRefreshCatalogSelectionView();}),adminBulkButton("إلغاء التحديد",()=>{ids.forEach(id=>selected.delete(id));saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds],selectedCategoryIds:[...adminSelectedCategoryIds]});adminRefreshCatalogSelectionView();}));
  if(type==="category"){bar.append(adminBulkButton("إظهار للعملاء",()=>runAdminCategoryBulk(true),"btn"),adminBulkButton("إخفاء عن العملاء",()=>runAdminCategoryBulk(false)));}
- else [["تحويل لمسودة","draft"],["إتاحة الخدمات","active"],["إيقاف الخدمات","paused"],["وضع الصيانة","maintenance"]].forEach(([label,status])=>bar.append(adminBulkButton(label,()=>runAdminServiceBulk(status,ids),status==="active"?"btn":"btn-ghost")));
+ else {
+  bar.append(adminBulkButton("نقل إلى قسم",()=>adminOpenMoveServicesDialog(),"btn"));
+  [["تحويل لمسودة","draft"],["إتاحة الخدمات","active"],["إيقاف الخدمات","paused"],["وضع الصيانة","maintenance"]].forEach(([label,status])=>bar.append(adminBulkButton(label,()=>runAdminServiceBulk(status,ids),status==="active"?"btn":"btn-ghost")));
+ }
  return bar;
+}
+
+function adminOpenMoveServicesDialog(){
+ const ids=[...adminSelectedServiceIds];
+ if(!ids.length){adminNotice("حدد خدمة واحدة على الأقل قبل النقل.",true);return;}
+ const backdrop=document.createElement("div");
+ backdrop.className="admin-catalog-modal-backdrop";
+ backdrop.style.zIndex="1200";
+ const dialog=document.createElement("section");
+ dialog.className="admin-catalog-modal";
+ dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");
+ dialog.style.maxWidth="560px";dialog.style.margin="8vh auto";dialog.style.maxHeight="84vh";
+ const head=document.createElement("div");head.className="admin-modal-heading";
+ const title=document.createElement("h3");title.textContent="نقل الخدمات المحددة";
+ const close=adminBulkButton("إغلاق",()=>backdrop.remove());
+ head.append(title,close);
+ const body=document.createElement("div");body.className="admin-service-detail-panel";
+ const note=document.createElement("p");note.textContent="سيتم نقل "+ids.length+" خدمة إلى القسم المختار، مع الاحتفاظ بالأسعار والتكلفة وطريقة الطلب وسجلات الطلبات السابقة.";
+ const label=document.createElement("label");label.textContent="القسم المستهدف";
+ const select=document.createElement("select");select.className="admin-form-control";select.style.cssText="display:block;width:100%;margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text)";
+ adminCategoryRows.slice().sort((a,b)=>adminCategoryPath(a).localeCompare(adminCategoryPath(b),"ar")).forEach(c=>select.add(new Option(adminCategoryPath(c),c.id)));
+ const actions=document.createElement("div");actions.className="admin-editor-actions";
+ const cancel=adminBulkButton("إلغاء",()=>backdrop.remove());
+ const submit=adminBulkButton("تأكيد النقل",async()=>{
+  if(!select.value){adminNotice("اختر القسم المستهدف.",true);return;}
+  if(!confirm("تأكيد نقل "+ids.length+" خدمة إلى القسم المحدد؟"))return;
+  submit.disabled=true;
+  try{
+   const count=await adminCall("admin_move_services_to_category",{p_service_ids:ids,p_category_id:select.value});
+   ids.forEach(id=>adminSelectedServiceIds.delete(id));
+   saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});
+   backdrop.remove();adminNotice("تم نقل "+count+" خدمة بنجاح.");
+   await Promise.all([loadAdminServices(),loadServices()]);
+   if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();
+  }catch(error){adminNotice("فشل نقل الخدمات: "+(error.message||error),true);submit.disabled=false;}
+ },"btn");
+ actions.append(cancel,submit);label.append(select);body.append(note,label,actions);dialog.append(head,body);backdrop.append(dialog);
+ backdrop.addEventListener("click",e=>{if(e.target===backdrop)backdrop.remove();});
+ document.body.append(backdrop);
+ select.focus();
 }
 async function runAdminCategoryBulk(isActive){
  const ids=[...adminSelectedCategoryIds];if(!ids.length){adminNotice("حدد قسمًا واحدًا على الأقل.",true);return;}
@@ -1562,6 +1618,23 @@ $("adminWalletForm")?.addEventListener("submit",async(e)=>{
  try{await adminCall("admin_adjust_wallet",{p_customer_id:$("walletCustomerId").value.trim(),p_currency:$("walletCurrency").value,p_amount:Number($("walletAmount").value),p_description:$("walletDescription").value});adminNotice("تم تنفيذ التسوية وتسجيلها في سجل المحفظة.");$("adminWalletForm").reset();}
  catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}
 });
+
+async function loadAdminProfitSummary(){
+ const root=$("adminProfitSummary");if(!root)return;
+ root.textContent="جاري حساب الأرباح...";
+ try{
+  const data=await adminCall("admin_finance_summary");
+  const items=[
+   ["إجمالي الطلبات المكتملة",data.orders_count],
+   ["إجمالي الإيرادات",Number(data.revenue||0).toLocaleString("ar-EG")+" EGP"],
+   ["إجمالي التكلفة",Number(data.cost||0).toLocaleString("ar-EG")+" EGP"],
+   ["الربح الإجمالي",Number(data.gross_profit||0).toLocaleString("ar-EG")+" EGP"],
+   ["طلبات بلا تكلفة مسجلة",data.orders_with_unknown_cost]
+  ];
+  root.replaceChildren();
+  items.forEach(([label,value])=>{const card=document.createElement("div");card.className="admin-stat";const b=document.createElement("b");b.textContent=String(value??0);const span=document.createElement("span");span.textContent=label;card.append(b,span);root.append(card);});
+ }catch(error){root.textContent="تعذر تحميل حساب الأرباح: "+(error.message||error);}
+}
 async function loadAdminCustomers(){
  const root=$("adminCustomers");root.replaceChildren();
  try{const data=await adminCall("admin_list_customers");if(!data.length){root.textContent="لا يوجد عملاء.";return;}

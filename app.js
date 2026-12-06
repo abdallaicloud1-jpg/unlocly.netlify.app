@@ -137,7 +137,7 @@ function renderServiceRequestFields(service){
  if(modelField)modelField.hidden=!diagnostics;
  if(identifierField)identifierField.hidden=!diagnostics;
  if(ownerConfirm)ownerConfirm.hidden=!diagnostics;
- const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":"بيانات الفحص";
+ const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":mode==="serial_code"?"بيانات الرقم التسلسلي واستلام الكود":"بيانات الفحص";
  root.append(heading);
  (Array.isArray(config.fields)?config.fields:[]).forEach(field=>{
   if(!field||!field.key||!field.label)return;
@@ -238,7 +238,7 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
     const { data, error } = await supabase.rpc("create_customer_order", {
       p_service_id: selectedOrderService.id,
       p_device_brand: $("orderBrand").value,
-      p_device_model: model,
+      p_device_model: requestMode==="serial_code"?(requestFields.device_model||"طلب رقم تسلسلي"):model,
       p_identifier_last4: last4 || null,
       p_customer_notes: details.slice(0,1900)
     });
@@ -744,6 +744,8 @@ async function showAccount(target="orders") {
     .eq("customer_id", currentUser.id)
     .order("created_at", { ascending: false })
     .limit(30);
+  const responseResult=await supabase.rpc("get_my_order_responses");
+  const responseByOrder=new Map((responseResult.data||[]).map(item=>[item.order_id,item]));
   orders.replaceChildren();
   if (error) {
     orders.textContent = "تعذر تحميل الطلبات. أعد المحاولة.";
@@ -761,6 +763,16 @@ async function showAccount(target="orders") {
     const detail = document.createElement("small");
     detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
     row.append(title, detail);
+    const response=responseByOrder.get(order.id);
+    if(response){
+      const responseBox=document.createElement("section");responseBox.className="customer-order-response";
+      const responseTitle=document.createElement("strong");responseTitle.textContent="وصل رد الخدمة";
+      const code=document.createElement("pre");code.textContent=response.response_code||"";
+      responseBox.append(responseTitle,code);
+      if(response.response_message){const note=document.createElement("p");note.textContent=response.response_message;responseBox.append(note);}
+      if(response.responded_at){const date=document.createElement("small");date.textContent="تاريخ الرد: "+new Date(response.responded_at).toLocaleString("ar-EG");responseBox.append(date);}
+      row.append(responseBox);
+    }
     orders.append(row);
   });
   await loadCustomerWallet();
@@ -1095,6 +1107,67 @@ function table(headers,rows) {
   rows.forEach(cells=>{const row=document.createElement("tr");cells.forEach(cell=>{const td=document.createElement("td");if(cell instanceof Node)td.append(cell);else td.textContent=String(cell??"");row.append(td);});body.append(row);});
   t.append(body);wrap.append(t);return wrap;
 }
+let adminReplyOrderId=null;
+function ensureAdminOrderReplyModal(){
+ let modal=$("adminOrderReplyModal");if(modal)return modal;
+ modal=document.createElement("div");modal.id="adminOrderReplyModal";modal.className="admin-order-reply-backdrop";modal.hidden=true;
+ modal.innerHTML=`<section class="admin-order-reply-dialog" role="dialog" aria-modal="true" aria-labelledby="adminOrderReplyTitle" dir="rtl">
+  <header class="admin-order-reply-head"><div><span class="admin-order-reply-kicker">UNLOCLY · ORDER RESPONSE</span><h2 id="adminOrderReplyTitle">تفاصيل الطلب والرد بالكود</h2><p id="adminOrderReplyMeta">تحميل بيانات الطلب...</p></div><button type="button" class="btn btn-ghost" id="adminOrderReplyClose">إغلاق</button></header>
+  <div class="admin-order-reply-content">
+   <section class="admin-order-request"><h3>بيانات العميل والرقم التسلسلي</h3><pre id="adminOrderRequestDetails">تحميل...</pre></section>
+   <label class="admin-order-reply-field">الكود / نتيجة الخدمة<textarea id="adminOrderResponseCode" rows="4" maxlength="2000" placeholder="اكتب الكود أو النتيجة التي سيستلمها العميل..." required></textarea></label>
+   <label class="admin-order-reply-field">رسالة للعميل (اختياري)<textarea id="adminOrderResponseMessage" rows="3" maxlength="1200" placeholder="تعليمات أو توضيح إضافي للعميل"></textarea></label>
+   <p id="adminOrderReplyError" class="admin-order-reply-error" role="alert"></p>
+  </div>
+  <footer class="admin-order-reply-actions"><button type="button" class="btn btn-ghost" id="adminOrderReplyCancel">إلغاء</button><button type="button" class="btn" id="adminOrderReplySave">إرسال الرد للعميل</button></footer>
+ </section>`;
+ document.body.append(modal);
+ const close=()=>{modal.hidden=true;document.body.classList.remove("admin-order-reply-open");adminReplyOrderId=null;};
+ $("adminOrderReplyClose").addEventListener("click",close);$("adminOrderReplyCancel").addEventListener("click",close);
+ modal.addEventListener("click",event=>{if(event.target===modal)close();});
+ $("adminOrderReplySave").addEventListener("click",async()=>{
+  const button=$("adminOrderReplySave"),code=$("adminOrderResponseCode").value.trim(),messageText=$("adminOrderResponseMessage").value.trim();
+  $("adminOrderReplyError").textContent="";
+  if(!code){$("adminOrderReplyError").textContent="اكتب الكود أو نتيجة الخدمة أولًا.";return;}
+  if(!adminReplyOrderId){$("adminOrderReplyError").textContent="لم يتم تحديد الطلب.";return;}
+  button.disabled=true;button.textContent="جاري إرسال الرد...";
+  try{
+   const {error}=await supabase.rpc("admin_reply_order",{p_order_id:adminReplyOrderId,p_response_code:code,p_response_message:messageText||null});
+   if(error)throw error;
+   adminNotice("تم إرسال الكود للعميل بنجاح.");
+   close();await loadAdminOrders();
+  }catch(error){$("adminOrderReplyError").textContent="تعذر إرسال الرد: "+(error.message||"خطأ غير معروف");}
+  finally{button.disabled=false;button.textContent="إرسال الرد للعميل";}
+ });
+ return modal;
+}
+async function openAdminOrderReply(orderId){
+ const modal=ensureAdminOrderReplyModal();adminReplyOrderId=orderId;
+ $("adminOrderReplyTitle").textContent="تفاصيل الطلب والرد بالكود";
+ $("adminOrderReplyMeta").textContent="جاري تحميل بيانات الطلب...";
+ $("adminOrderRequestDetails").textContent="تحميل...";
+ $("adminOrderResponseCode").value="";$("adminOrderResponseMessage").value="";$("adminOrderReplyError").textContent="";
+ modal.hidden=false;document.body.classList.add("admin-order-reply-open");
+ try{
+  const {data,error}=await supabase.rpc("admin_get_order_detail",{p_order_id:orderId});
+  if(error)throw error;
+  const order=Array.isArray(data)?data[0]:data;
+  if(!order)throw new Error("لم يتم العثور على الطلب.");
+  $("adminOrderReplyMeta").textContent="طلب #"+order.order_number+" · "+(order.service_name||"خدمة")+" · "+(order.customer_name||order.customer_email||"عميل");
+  $("adminOrderRequestDetails").textContent=[
+   "العميل: "+(order.customer_name||"—"),
+   "البريد: "+(order.customer_email||"—"),
+   "رقم التواصل: "+(order.customer_phone||"—"),
+   "الخدمة: "+(order.service_name||"—"),
+   "موديل الجهاز: "+(order.device_model||"—"),
+   "الرقم/بيانات الطلب:",
+   order.customer_notes||"لا توجد تفاصيل إضافية"
+  ].join("\\n");
+  $("adminOrderResponseCode").value=order.response_code||"";
+  $("adminOrderResponseMessage").value=order.response_message||"";
+ }catch(error){$("adminOrderRequestDetails").textContent="تعذر تحميل التفاصيل: "+(error.message||error);}
+}
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("adminOrderReplyModal")?.hidden){$("adminOrderReplyModal").hidden=true;document.body.classList.remove("admin-order-reply-open");adminReplyOrderId=null;}});
 async function loadAdminOrders() {
   const root=$("adminOrders");root.replaceChildren();
   try {
@@ -1108,7 +1181,9 @@ async function loadAdminOrders() {
       status.value=o.status;
       const save=document.createElement("button");save.type="button";save.textContent="حفظ الحالة";
       save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_order_status",{p_order_id:o.id,p_status:status.value,p_note:"تحديث من لوحة الإدارة"});adminNotice("تم تحديث حالة الطلب.");await loadAdminOrders();}catch(e){adminNotice(e.message,true);save.disabled=false;}});
-      const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save);
+      const reply=document.createElement("button");reply.type="button";reply.className="btn";reply.textContent="تفاصيل / إرسال الكود";
+      reply.addEventListener("click",()=>openAdminOrderReply(o.id));
+      const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save,reply);
       return [o.order_number,o.customer_name||o.customer_email,o.service_name,o.device_model,o.status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,actions];
     });
     root.append(table(["رقم","العميل","الخدمة","الجهاز","الحالة","السعر","إجراء"],rows));
@@ -1280,7 +1355,8 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    diagnostics:{mode:"diagnostics",fields:[]},
    rental:{mode:"rental",fields:[{key:"rental_duration",label:"مدة الإيجار المطلوبة",type:"select",required:true},{key:"account_email",label:"البريد المرتبط بالحساب إن لزم",type:"text",required:false},{key:"notes",label:"ملاحظات",type:"textarea",required:false}]},
    manual:{mode:"manual",fields:[{key:"device_model",label:"نوع الجهاز أو الخدمة",type:"text",required:true},{key:"contact_phone",label:"رقم التواصل",type:"phone",required:true},{key:"details",label:"اشرح المطلوب",type:"textarea",required:true}]},
-   account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof_note",label:"وصف إثبات الملكية أو التفويض (لا تكتب كلمة مرور)",type:"text",required:false},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]}
+   account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof_note",label:"وصف إثبات الملكية أو التفويض (لا تكتب كلمة مرور)",type:"text",required:false},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]},
+   serial_code:{mode:"serial_code",fields:[{key:"serial_number",label:"الرقم التسلسلي (SN)",type:"text",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:false},{key:"request_note",label:"ملاحظات إضافية",type:"textarea",required:false}]}
   };
   await adminCall("admin_set_service_request_form",{p_service_id:serviceId,p_config:requestPresets[requestMode]});
   const file=$("adminServiceImage").files?.[0];

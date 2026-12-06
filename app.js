@@ -1504,6 +1504,33 @@ async function adminDeleteService(id){
  try{await adminCall("admin_delete_service",{p_service_id:id});adminSelectedServiceIds.delete(id);saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});adminNotice("تم حذف الخدمة نهائيًا مع الحفاظ على سجل الطلبات.");await Promise.all([loadAdminServices(),loadServices()]);if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();}
  catch(e){adminNotice("تعذر حذف الخدمة: "+(e.message||e),true);}
 }
+
+async function adminDeleteServicesInCategories(categoryIds,label){
+ const ids=adminServiceRows.filter(service=>categoryIds.has(service.category_id)).map(service=>service.id);
+ if(!ids.length){adminNotice("لا توجد خدمات داخل "+label+".",true);return;}
+ const prompt="سيتم حذف "+ids.length+" خدمة حذفًا نهائيًا من "+label+". ستظل الطلبات السابقة محفوظة، لكن لن تبقى الخدمات في الكتالوج. هل تريد المتابعة؟";
+ if(!confirm(prompt))return;
+ if(!confirm("تأكيد أخير: حذف "+ids.length+" خدمة نهائيًا؟ لا يمكن التراجع عن الحذف."))return;
+ const button=document.activeElement;
+ if(button&&"disabled" in button)button.disabled=true;
+ let deleted=0;
+ try{
+  for(const id of ids){
+   await adminCall("admin_delete_service",{p_service_id:id});
+   deleted++;
+   adminSelectedServiceIds.delete(id);
+  }
+  saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});
+  adminNotice("تم حذف "+deleted+" خدمة من "+label+" نهائيًا، مع الحفاظ على سجلات الطلبات القديمة.");
+ }catch(error){
+  saveAdminWorkspaceState({selectedServiceIds:[...adminSelectedServiceIds]});
+  adminNotice("تم حذف "+deleted+" من "+ids.length+" خدمة. توقف التنفيذ بسبب خطأ: "+(error.message||error)+". أعد المحاولة لإكمال الباقي.",true);
+ }finally{
+  if(button&&"disabled" in button)button.disabled=false;
+  await Promise.all([loadAdminServices(),loadServices()]);
+  if($("adminCatalogModal")&&!$("adminCatalogModal").hidden)renderAdminCatalogModal();
+ }
+}
 function adminCategoryDescendants(categoryId){
  const found=[];const queue=[categoryId];const seen=new Set(queue);
  while(queue.length){const parentId=queue.shift();adminCategoryChildren(parentId).forEach(child=>{if(!seen.has(child.id)){seen.add(child.id);found.push(child);queue.push(child.id);}});}
@@ -1541,13 +1568,20 @@ function renderAdminCatalogModal(){
  const scopeIds=new Set([selected.id,...descendants.map(c=>c.id)]);
  const scopedServices=adminServiceRows.filter(s=>scopeIds.has(s.category_id));
  const serviceHeading=document.createElement("h3");serviceHeading.textContent="الخدمات والأسعار داخل القسم ("+scopedServices.length+")";body.append(serviceHeading);
+ const deleteAllScope=adminBulkButton("حذف جميع خدمات القسم وفروعه",()=>adminDeleteServicesInCategories(scopeIds,adminCategoryPath(selected)),"btn-ghost");
+ deleteAllScope.classList.add("admin-danger-action");
+ body.append(deleteAllScope);
  if(!scopedServices.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لا توجد خدمات مسجلة في هذا القسم أو أقسامه الفرعية.";body.append(empty);return;}
  const groups=[selected,...descendants].filter(category=>scopedServices.some(service=>service.category_id===category.id));
  groups.forEach(category=>{
   const group=document.createElement("section");group.className="admin-service-category-group";
+  const groupHead=document.createElement("div");groupHead.className="admin-service-category-group-head";
   const groupTitle=document.createElement("h4");groupTitle.textContent=category.name_ar||"خدمات القسم";
   const groupServices=scopedServices.filter(service=>service.category_id===category.id);
-  group.append(groupTitle);adminRenderServiceSelection(group,groupServices);body.append(group);
+  const deleteGroup=adminBulkButton("حذف خدمات هذا القسم ("+groupServices.length+")",()=>adminDeleteServicesInCategories(new Set([category.id]),adminCategoryPath(category)),"btn-ghost");
+  deleteGroup.classList.add("admin-danger-action");
+  groupHead.append(groupTitle,deleteGroup);
+  group.append(groupHead);adminRenderServiceSelection(group,groupServices);body.append(group);
  });
 }
 

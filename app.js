@@ -103,6 +103,53 @@ async function loadOrderPaymentOptions() {
   });
 }
 
+
+function renderServiceRequestFields(service){
+ const root=$("orderDynamicFields");if(!root)return;
+ root.replaceChildren();
+ const config=service.request_form_config||{mode:"diagnostics",fields:[]};
+ const mode=config.mode||"diagnostics";
+ const deviceStep=document.querySelector("#serviceOrderBackdrop .order-step.highlight");
+ const brandField=$("orderBrand")?.closest(".order-field");
+ const modelField=$("orderModel")?.closest(".order-field");
+ const identifierField=$("orderIdentifier")?.closest(".order-field");
+ const ownerConfirm=$("orderOwnerConfirm")?.closest(".check-row");
+ const diagnostics=mode==="diagnostics";
+ if(brandField)brandField.hidden=!diagnostics;
+ if(modelField)modelField.hidden=!diagnostics;
+ if(identifierField)identifierField.hidden=!diagnostics;
+ if(ownerConfirm)ownerConfirm.hidden=!diagnostics;
+ const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":"بيانات الفحص";
+ root.append(heading);
+ (Array.isArray(config.fields)?config.fields:[]).forEach(field=>{
+  if(!field||!field.key||!field.label)return;
+  const wrap=document.createElement("div");wrap.className="order-field";
+  const label=document.createElement("label");label.textContent=field.label+(field.required?" *":"");
+  let input;
+  if(field.type==="textarea"){input=document.createElement("textarea");input.rows=2;}
+  else if(field.type==="select"){
+   input=document.createElement("select");input.add(new Option("اختر "+field.label,""));
+   const defaults=field.key==="rental_duration"?["ساعة","6 ساعات","12 ساعة","24 ساعة","أسبوع"]:field.key==="account_type"?["Apple ID","حساب آخر"]:["iPhone","iPad","Mac","أخرى"];
+   defaults.forEach(v=>input.add(new Option(v,v)));
+  }else{
+   input=document.createElement("input");input.type=field.type==="number"?"number":field.type==="phone"?"tel":"text";
+  }
+  input.dataset.requestKey=field.key;input.dataset.requestLabel=field.label;
+  input.required=!!field.required;input.maxLength=field.type==="textarea"?1200:180;
+  label.htmlFor="request_"+field.key;input.id="request_"+field.key;
+  wrap.append(label,input);root.append(wrap);
+ });
+}
+function collectServiceRequestFields(){
+ const root=$("orderDynamicFields"),values={};
+ if(!root)return values;
+ root.querySelectorAll("[data-request-key]").forEach(input=>{
+  const value=String(input.value||"").trim();
+  if(input.required&&!value)throw new Error("أكمل الحقل: "+input.dataset.requestLabel);
+  if(value)values[input.dataset.requestKey]=value;
+ });
+ return values;
+}
 function openServiceOrder(service) {
   selectedOrderService = service;
   $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
@@ -113,6 +160,7 @@ function openServiceOrder(service) {
   $("orderSideTime").textContent = hours;
   $("orderModel").value = "";
   $("orderIdentifier").value = "";
+  renderServiceRequestFields(service);
   $("orderNotes").value = service.requirements || "";
   $("orderError").textContent = "";
   $("orderOwnerConfirm").checked = false;
@@ -146,15 +194,18 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   const name = $("orderCustomerName").value.trim();
   const phone = $("orderCustomerPhone").value.trim();
   const last4 = $("orderIdentifier").value.trim();
-  if (!brand || !model || !name || !phone) {
-    $("orderError").textContent = "أكمل الاسم ورقم التواصل وموديل الجهاز.";
+  const requestMode=selectedOrderService.request_form_config?.mode||"diagnostics";
+  let requestFields={};
+  try{requestFields=collectServiceRequestFields();}catch(validationError){$("orderError").textContent=validationError.message;return;}
+  if (!name || !phone || (requestMode==="diagnostics"&&(!brand||!model))) {
+    $("orderError").textContent = requestMode==="diagnostics"?"أكمل نوع الجهاز والموديل والاسم ورقم التواصل.":"أكمل الاسم ورقم التواصل والبيانات المطلوبة.";
     return;
   }
   if (last4 && !/^\d{4}$/.test(last4)) {
     $("orderError").textContent = "اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";
     return;
   }
-  if (!$("orderOwnerConfirm").checked) {
+  if (requestMode==="diagnostics" && !$("orderOwnerConfirm").checked) {
     $("orderError").textContent = "يرجى تأكيد ملكية الجهاز أو التفويض من مالكه.";
     return;
   }
@@ -165,7 +216,7 @@ $("orderContinueBtn")?.addEventListener("click", async () => {
   try {
     const paymentLabel = selectedOrderPayment ? (selectedOrderPayment.type === "wallet" ? "المحفظة " + selectedOrderPayment.currency : selectedOrderPayment.name) : "سيتم تحديدها لاحقًا";
     const paymentInfo = selectedOrderPayment?.instructions || "";
-    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
+    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nطريقة الطلب: " + requestMode + "\nبيانات النموذج: " + JSON.stringify(requestFields) + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
     const { data, error } = await supabase.rpc("create_customer_order", {
       p_service_id: selectedOrderService.id,
       p_device_brand: $("orderBrand").value,
@@ -569,7 +620,7 @@ async function loadServices(){
  const withTimeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error("انتهت مهلة تحميل "+label+" بعد 10 ثوانٍ.")),10000))]);
  try{
   const categoryPromise=withTimeout(supabase.from("service_categories").select("id,parent_id,name_ar,name_en,slug,description_ar,sort_order").eq("is_active",true).is("archived_at",null).order("sort_order"),"الأقسام");
-  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,image_path,status,archived_at").is("archived_at",null).order("name_ar"),"الخدمات");
+  const servicePromise=withTimeout(supabase.from("services").select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,request_form_config,image_path,status,archived_at").is("archived_at",null).order("name_ar"),"الخدمات");
   const [categoryResult,serviceResult]=await Promise.allSettled([categoryPromise,servicePromise]);
   if(categoryResult.status==="rejected") throw categoryResult.reason;
   if(categoryResult.value.error) throw categoryResult.value.error;
@@ -1625,12 +1676,14 @@ async function loadAdminProfitSummary(){
  try{
   const data=await adminCall("admin_finance_summary");
   const items=[
-   ["إجمالي الطلبات المكتملة",data.orders_count],
-   ["إجمالي الإيرادات",Number(data.revenue||0).toLocaleString("ar-EG")+" EGP"],
-   ["إجمالي التكلفة",Number(data.cost||0).toLocaleString("ar-EG")+" EGP"],
-   ["الربح الإجمالي",Number(data.gross_profit||0).toLocaleString("ar-EG")+" EGP"],
+   ["الطلبات المكتملة",data.orders_count],
    ["طلبات بلا تكلفة مسجلة",data.orders_with_unknown_cost]
   ];
+  (data.by_currency||[]).forEach(row=>{
+   items.push(["الإيرادات · "+row.currency,Number(row.revenue||0).toLocaleString("ar-EG")+" "+row.currency]);
+   items.push(["التكاليف · "+row.currency,Number(row.cost||0).toLocaleString("ar-EG")+" "+row.currency]);
+   items.push(["الربح الإجمالي · "+row.currency,Number(row.gross_profit||0).toLocaleString("ar-EG")+" "+row.currency]);
+  });
   root.replaceChildren();
   items.forEach(([label,value])=>{const card=document.createElement("div");card.className="admin-stat";const b=document.createElement("b");b.textContent=String(value??0);const span=document.createElement("span");span.textContent=label;card.append(b,span);root.append(card);});
  }catch(error){root.textContent="تعذر تحميل حساب الأرباح: "+(error.message||error);}

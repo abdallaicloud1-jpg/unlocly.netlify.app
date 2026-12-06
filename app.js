@@ -985,10 +985,14 @@ function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
 }
+const ADMIN_WORKSPACE_STATE_KEY="unlocly.owner.workspace.v1";
+function readAdminWorkspaceState(){try{return JSON.parse(sessionStorage.getItem(ADMIN_WORKSPACE_STATE_KEY)||"{}");}catch(_){return {};}}
+function saveAdminWorkspaceState(patch={}){try{sessionStorage.setItem(ADMIN_WORKSPACE_STATE_KEY,JSON.stringify({...readAdminWorkspaceState(),...patch,updatedAt:Date.now()}));}catch(_){}}
 function showAdminPanel(name) {
   document.querySelectorAll(".admin-panel").forEach(p=>p.classList.toggle("active",p.id==="admin-"+name));
   document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.classList.toggle("active",b.dataset.panel===name));
   $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
+  saveAdminWorkspaceState({panel:name});
 }
 document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>showAdminPanel(b.dataset.panel)));
 async function adminCall(fn,args={}) {
@@ -1241,7 +1245,7 @@ function adminCategoryChildren(parentId){
  return adminCategoryRows.filter(c=>(c.parent_id||null)===(parentId||null)).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
 }
 function adminCatalogEditCategory(category){
- const catalogModal=$("adminCatalogModal");if(catalogModal)catalogModal.hidden=true;document.body.classList.remove("admin-modal-open");
+ const catalogModal=$("adminCatalogModal");if(catalogModal)catalogModal.hidden=true;document.body.classList.remove("admin-modal-open");saveAdminWorkspaceState({catalogOpen:false});
  $("adminCategoryId").value=category.id;
  $("adminCategoryName").value=category.name_ar||"";
  $("adminCategoryNameEn").value=category.name_en||"";
@@ -1258,6 +1262,7 @@ function adminCatalogEditCategory(category){
 }
 function adminCatalogOpenCategory(category){
  adminCatalogSelectedId=category.id;
+ saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});
  renderAdminCatalogHierarchy();
 }
 const adminSelectedCategoryIds=new Set();
@@ -1304,7 +1309,7 @@ function adminSelectionCheckbox(id,set){
 }
 let adminCatalogDetailServiceId=null;
 function adminOpenServiceEditor(s){
- const modal=$("adminCatalogModal");if(modal)modal.hidden=true;document.body.classList.remove("admin-modal-open");
+ const modal=$("adminCatalogModal");if(modal)modal.hidden=true;document.body.classList.remove("admin-modal-open");saveAdminWorkspaceState({catalogOpen:false});
  showAdminPanel("services");
  resetAdminServiceForm();
  $("adminServiceId").value=s.id;
@@ -1415,7 +1420,7 @@ function renderAdminCatalogHierarchy(){
  const top=document.createElement("div");top.className="admin-hierarchy-actions";top.append(adminBulkButton("＋ إضافة قسم جديد",()=>$("adminCategoryNewBtn").click(),"btn"),adminBulkButton("＋ إضافة خدمة جديدة",()=>$("adminServiceNewBtn").click()));root.append(top);
  const rootRows=rootCards.map(meta=>({meta,category:adminCategoryRows.find(c=>!c.parent_id&&c.slug===meta.slug)})).filter(x=>x.category);
  const cards=document.createElement("div");cards.className="admin-root-category-grid";
- rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");renderAdminCatalogModal();});card.append(open);root.appendChild(cards);cards.append(card);});
+ rootRows.forEach(({meta,category})=>{const card=document.createElement("article");card.className="admin-root-category-card-wrap";const open=document.createElement("button");open.type="button";open.className="admin-root-category-card";const icon=document.createElement("span");icon.className="admin-root-category-icon";icon.textContent=meta.icon;const name=document.createElement("strong");name.textContent=meta.title;const count=document.createElement("small");count.textContent=categoryServiceCountAdmin(category)+" خدمة";const action=document.createElement("span");action.textContent="فتح القسم في نافذة مستقلة ←";open.append(icon,name,count,action);open.addEventListener("click",()=>{adminCatalogRootId=category.id;adminCatalogSelectedId=category.id;$("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");saveAdminWorkspaceState({catalogOpen:true,catalogRootId:adminCatalogRootId,catalogSelectedId:adminCatalogSelectedId});renderAdminCatalogModal();});card.append(open);root.appendChild(cards);cards.append(card);});
  root.append(cards);
  if(!rootRows.length){const empty=document.createElement("p");empty.className="admin-hierarchy-empty";empty.textContent="لم يتم العثور على الأقسام الرئيسية الأربعة في قاعدة البيانات.";root.append(empty);}
 }
@@ -1540,8 +1545,16 @@ async function openOwnerWorkspace(){
   await adminCall("admin_dashboard_summary");
   $("view-site").style.display="none";
   $("view-owner").style.display="";
-  showAdminPanel("overview");
+  const saved=readAdminWorkspaceState();
+  showAdminPanel(saved.panel&&adminTitles[saved.panel]?saved.panel:"overview");
   await refreshAdmin();
+  const restored=readAdminWorkspaceState();
+  if(restored.catalogOpen&&restored.catalogRootId&&adminCategoryRows.some(c=>c.id===restored.catalogRootId)){
+   adminCatalogRootId=restored.catalogRootId;
+   adminCatalogSelectedId=adminCategoryRows.some(c=>c.id===restored.catalogSelectedId)?restored.catalogSelectedId:restored.catalogRootId;
+   $("adminCatalogModal").hidden=false;document.body.classList.add("admin-modal-open");renderAdminCatalogModal();
+  }
+  if(Number.isFinite(restored.scrollY))requestAnimationFrame(()=>window.scrollTo({top:restored.scrollY,behavior:"instant"}));
  }catch(error){
   history.replaceState(null,"",location.pathname+location.search);
   adminNotice("هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.",true);
@@ -1554,4 +1567,12 @@ window.addEventListener("hashchange",()=>{
  $("view-owner").style.display="none";
 });
 if(location.hash==="#owner"){void openOwnerWorkspace();}
+window.addEventListener("pagehide",()=>saveAdminWorkspaceState({scrollY:window.scrollY}));
+window.addEventListener("pageshow",event=>{
+ if(event.persisted&&location.hash==="#owner"){
+  const state=readAdminWorkspaceState();if(state.panel)showAdminPanel(state.panel);
+  if(Number.isFinite(state.scrollY))window.scrollTo({top:state.scrollY,behavior:"instant"});
+ }
+});
+window.addEventListener("scroll",()=>{if(location.hash==="#owner")saveAdminWorkspaceState({scrollY:window.scrollY});},{passive:true});
 

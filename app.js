@@ -1644,15 +1644,9 @@ $("adminCatalogModal")?.addEventListener("scroll",()=>{
  saveAdminWorkspaceState({catalogScrollTop:modal.scrollTop});
  adminUpdateScrollRail();
 },{passive:true});
-// Treat the full dimmed catalog area as a scroll surface, not only the white dialog.
-$("adminCatalogModal")?.addEventListener("wheel",event=>{
- const modal=$("adminCatalogModal");
- if(modal.hidden)return;
- const canScroll=modal.scrollHeight>modal.clientHeight;
- if(!canScroll)return;
- event.preventDefault();
- modal.scrollTop+=event.deltaY;
-},{passive:false});
+// Keep the page and the dialog as two independent native scroll areas.
+// Wheel events over the dialog scroll its own content; events on the dimmed page
+// continue to scroll the owner workspace behind the fixed dialog.
 document.addEventListener("keydown",event=>{
  const modal=$("adminCatalogModal");
  if(!modal||modal.hidden)return;

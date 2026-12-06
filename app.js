@@ -1444,6 +1444,7 @@ function adminCatalogEditCategory(category){
  $("adminCategoryName").value=category.name_ar||"";
  $("adminCategoryNameEn").value=category.name_en||"";
  $("adminCategoryDescription").value=category.description_ar||"";
+ $("adminCategoryImage").value="";$("adminCategoryRemoveImage").checked=false;adminCategoryImagePreview(category.image_path||null);
  $("adminCategorySlug").value=category.slug||"";
  $("adminCategorySort").value=category.sort_order??10;
  $("adminCategoryActive").checked=!!category.is_active;
@@ -1793,7 +1794,8 @@ async function loadAdminCategories(){
 function adminCategoryImagePreview(path=null){const root=$("adminCategoryImagePreview");if(!root)return;root.replaceChildren();if(!path)return;const img=document.createElement("img");img.alt="الصورة الحالية للقسم";img.src=supabase.storage.from("service-media").getPublicUrl(path).data.publicUrl;root.append(img);}
 $("adminCategoryImage")?.addEventListener("change",()=>{const file=$("adminCategoryImage").files?.[0];if(!file)return;const url=URL.createObjectURL(file);adminCategoryImagePreview();const img=document.createElement("img");img.alt="معاينة الصورة الجديدة";img.src=url;$("adminCategoryImagePreview").append(img);});
 function resetAdminCategoryForm(){
- $("adminCategoryForm").reset();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;$("adminCategorySort").value=10;$("adminCategoryEditorTitle").textContent="إضافة قسم جديد";populateAdminCategoryParentOptions(null);
+ $("adminCategoryForm").reset();
+ $("adminCategoryImage").value="";$("adminCategoryRemoveImage").checked=false;adminCategoryImagePreview();$("adminCategoryId").value="";$("adminCategoryActive").checked=true;$("adminCategorySort").value=10;$("adminCategoryEditorTitle").textContent="إضافة قسم جديد";populateAdminCategoryParentOptions(null);
 }
 $("adminCategoryNewBtn")?.addEventListener("click",()=>{resetAdminCategoryForm();openOwnerEditor("adminCategoryEditor");$("adminCategoryName").focus({preventScroll:true});});
 $("adminCategoryEditorClose")?.addEventListener("click",()=>{closeOwnerEditor("adminCategoryEditor");});

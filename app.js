@@ -1118,7 +1118,7 @@ function ensureAdminOrderReplyModal(){
  modal.innerHTML=`<section class="admin-order-reply-dialog" role="dialog" aria-modal="true" aria-labelledby="adminOrderReplyTitle" dir="rtl">
   <header class="admin-order-reply-head"><div><span class="admin-order-reply-kicker">UNLOCLY · ORDER RESPONSE</span><h2 id="adminOrderReplyTitle">تفاصيل الطلب والرد بالكود</h2><p id="adminOrderReplyMeta">تحميل بيانات الطلب...</p></div><button type="button" class="btn btn-ghost" id="adminOrderReplyClose">إغلاق</button></header>
   <div class="admin-order-reply-content">
-   <section class="admin-order-request"><h3>بيانات العميل والرقم التسلسلي</h3><pre id="adminOrderRequestDetails">تحميل...</pre></section>
+   <section class="admin-order-request"><h3>بيانات العميل والرقم التسلسلي</h3><div id="adminOrderRequestDetails" class="admin-order-request-grid">تحميل...</div></section>
    <label class="admin-order-reply-field">الكود / نتيجة الخدمة<textarea id="adminOrderResponseCode" rows="4" maxlength="2000" placeholder="اكتب الكود أو النتيجة التي سيستلمها العميل..." required></textarea></label>
    <label class="admin-order-reply-field">رسالة للعميل (اختياري)<textarea id="adminOrderResponseMessage" rows="3" maxlength="1200" placeholder="تعليمات أو توضيح إضافي للعميل"></textarea></label>
    <p id="adminOrderReplyError" class="admin-order-reply-error" role="alert"></p>

@@ -1811,7 +1811,7 @@ $("adminCategoryClear")?.addEventListener("click",()=>{
 });
 function adminCategorySlugValue(){
  const field=$("adminCategorySlug");
- let slug=(field.value||"").trim().toLowerCase().replace(/\\s+/g,"-");
+ let slug=(field.value||"").trim().toLowerCase().replace(/\s+/g,"-");
  if(!/^[a-z0-9-]{2,80}$/.test(slug)){
   const english=($("adminCategoryNameEn").value||"").trim().toLowerCase()
    .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,55);

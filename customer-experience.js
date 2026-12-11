@@ -180,7 +180,8 @@ function focusService(service) {
     card.scrollIntoView({ behavior: "smooth", block: "center" });
     card.style.outline = "3px solid var(--gold)";
     setTimeout(() => { card.style.outline = ""; }, 2400);
-    const action = card.matches("button") ? card : card.querySelector("button.btn:not(:disabled)");
+    const actions = [...card.querySelectorAll("button.btn:not(:disabled)")];
+    const action = card.matches("button") ? card : actions[actions.length - 1];
     action?.click();
     return;
   }

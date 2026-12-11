@@ -132,6 +132,27 @@ async function loadSmartServices() {
   servicesCache = servicesCache.map(s => ({ ...s, category: byId.get(s.category_id) || null }));
 }
 
+function enhanceCatalogCards() {
+  if (!servicesCache.length) return;
+  const grid = $("servicesGrid");
+  if (!grid) return;
+  for (const card of grid.querySelectorAll(".catalog-service-card")) {
+    if (card.dataset.uxTruth === "1") continue;
+    const title = card.querySelector("h3")?.textContent || "";
+    const service = servicesCache.find(item => normalizeText(item.name_ar) === normalizeText(title));
+    if (!service) continue;
+    const truth = el("div","ux-smart-meta");
+    truth.append(el("span","ux-chip",service.estimated_hours ? "مدة تقديرية: "+service.estimated_hours+" ساعة" : "المدة بعد مراجعة الطلب"));
+    truth.append(el("span","ux-chip",service.provider_id ? "مزود مرتبط — التحقق من الجاهزية قبل التنفيذ" : "مراجعة وتنفيذ بواسطة فريق Unlocly"));
+    const requirements = serviceRequirements(service);
+    if (requirements) truth.append(el("span","ux-chip","المطلوب: "+requirements));
+    const state = card.querySelector(".service-status");
+    if (state) state.insertAdjacentElement("afterend",truth);
+    else card.append(truth);
+    card.dataset.uxTruth = "1";
+  }
+}
+
 function scoreService(service, tokens, fullQuery) {
   const haystack = normalizeText([
     service.name_ar, service.name_en, service.description_ar, service.description_en,

@@ -80,7 +80,7 @@ function parseBatchValues(raw) {
   let rawValues = [];
   if (lines.length > 1) {
     const header = splitRow(lines[0]);
-    const identifierColumn = header.findIndex(cell => /^(imei|serial|serial number|identifier|device id|device_id|sn|number)$/i.test(cell));
+    const identifierColumn = header.findIndex(cell => /^(imei|imei number|serial|serial number|identifier|device identifier|device id|device_id|sn|number|imei\/serial)$/i.test(cell));
     if (identifierColumn >= 0) {
       rawValues = lines.slice(1).map(line => splitRow(line)[identifierColumn] || "");
     } else {
@@ -118,7 +118,7 @@ function downloadCsv(filename, rows) {
 }
 
 async function exportQuickCheckReport() {
-  if (!activeUser) return;
+  if (!activeUser) { const message = $("quickCheckMessage"); if (message) message.textContent = "سجّل الدخول أولًا لتصدير سجل الفحوصات الخاص بحسابك."; return; }
   const buttons = [...document.querySelectorAll("[data-ux-export-checks]")];
   buttons.forEach(button => { button.disabled = true; button.textContent = "جاري تجهيز التقرير..."; });
   try {

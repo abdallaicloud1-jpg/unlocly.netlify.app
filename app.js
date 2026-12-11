@@ -2290,7 +2290,7 @@ async function loadAdminDeposits(){
 $("adminStaffForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{
-  const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);
+  const permissions={};document.querySelectorAll(".admin-permissions input").forEach(c=>permissions[c.value]=c.checked);if($("staffRole").value==="technician")permissions["orders.manage"]=true;
   await adminCall("admin_upsert_staff",{p_email:$("staffEmail").value.trim(),p_role:$("staffRole").value,p_permissions:permissions,p_is_active:true});
   adminNotice("تمت إضافة الموظف أو تحديث صلاحياته.");$("adminStaffForm").reset();await loadAdminStaff();
  }catch(error){adminNotice(error.message,true);}finally{btn.disabled=false;}

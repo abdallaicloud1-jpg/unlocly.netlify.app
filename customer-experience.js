@@ -781,7 +781,6 @@ function ensurePassportAndCare() {
 
 const previousInit=init;
 async function initExtendedExperience(){
-  await previousInit();
   initCompareAndCare();
   const account=$("accountPanel");
   if(account){

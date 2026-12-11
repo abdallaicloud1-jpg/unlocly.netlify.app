@@ -102,7 +102,7 @@ begin
   from public.audit_logs a
   where a.actor_id = auth.uid()
     and a.entity_type = 'auth'
-    and a.action like 'owner\_%' escape '\\'
+    and a.action in ('owner_login_success','owner_session_revoke_others','owner_logout','owner_mfa_started','owner_mfa_verified','owner_mfa_removed')
   order by a.created_at desc
   limit greatest(1, least(coalesce(p_limit, 50), 100));
 end;

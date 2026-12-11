@@ -1284,15 +1284,17 @@ async function loadAdminOrders() {
     });
     root.append(table(["رقم","العميل","الخدمة","الجهاز","الحالة","السعر","إجراء"],rows));
     if((guestOrders||[]).length){
-      const guestRows=guestOrders.map(o=>[
-        o.order_number,"زائر · "+(o.payer_phone||"—"),o.service_name,
-        [o.device_brand,o.device_model].filter(Boolean).join(" "),
-        o.status+" / "+o.payment_status,
-        o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,
-        "طلب زائر · "+(o.payment_method||"غير محدد")
-      ]);
+      const guestRows=guestOrders.map(o=>{
+        const status=document.createElement("select");
+        ["pending_payment","payment_verification","paid","confirmed","in_progress","waiting_customer","completed","rejected","cancelled"].forEach(v=>status.add(new Option(statusLabel(v),v)));
+        status.value=o.status;
+        const save=document.createElement("button");save.type="button";save.textContent="حفظ الحالة";
+        save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_guest_order_status",{p_guest_order_id:o.id,p_status:status.value,p_note:"تحديث يدوي من لوحة الإدارة"});adminNotice("تم تحديث حالة طلب الزائر.");await loadAdminOrders();}catch(e){adminNotice(e.message,true);save.disabled=false;}});
+        const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save);
+        return [o.order_number,"زائر · "+(o.payer_phone||"—"),o.service_name,[o.device_brand,o.device_model].filter(Boolean).join(" "),statusLabel(o.status)+" / "+o.payment_status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,o.payment_method==="instapay"?"إنستا باي":"فودافون كاش",actions];
+      });
       const heading=document.createElement("h3");heading.textContent="طلبات الزوار";heading.style.marginTop="24px";root.append(heading);
-      root.append(table(["رقم","مرجع الموبايل","الخدمة","الجهاز","الحالة","السعر","الدفع"],guestRows));
+      root.append(table(["رقم","رقم التحويل","الخدمة","الجهاز","الحالة","السعر","وسيلة الدفع","إجراء"],guestRows));
     }
   }catch(e){root.textContent=e.message;}
 }

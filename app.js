@@ -240,7 +240,9 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
   let orderId,orderNumber,guest=false,guestToken=null;
   if(currentUser){
-   const {data,error}=await supabase.rpc("create_customer_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
+   const couponCode=document.getElementById("unloclyCouponCode")?.value.trim()||"";
+   const orderArgs={p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)};
+   const {data,error}=couponCode?await supabase.rpc("create_customer_order_with_coupon",{...orderArgs,p_coupon_code:couponCode}):await supabase.rpc("create_customer_order",orderArgs);
    if(error)throw error;orderId=data;
    const lookup=await supabase.from("orders").select("order_number").eq("id",orderId).maybeSingle();orderNumber=lookup.data?.order_number||String(orderId).slice(0,8).toUpperCase();
   }else{

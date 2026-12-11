@@ -2402,6 +2402,29 @@ async function loadAdminCustomers(){
  catch(e){root.textContent=e.message;}
 }
 $("adminRefreshBtn")?.addEventListener("click",refreshAdmin);
+
+async function openTechnicianPortal(){
+ const site=$("view-site"),owner=$("view-owner"),login=$("view-owner-login"),portal=$("view-technician");
+ if(!currentUser){if(portal)portal.style.display="none";site.style.display="";openAuth("login");return;}
+ try{
+  const rows=await adminCall("technician_my_orders");
+  site.style.display="none";owner.style.display="none";login.style.display="none";portal.style.display="";
+  const root=$("techPortalOrders");root.replaceChildren();
+  if(!rows?.length){root.textContent="لا توجد مهام مسندة لحسابك حاليًا.";return;}
+  root.append(table(["رقم الطلب","الخدمة","الجهاز","العميل","الحالة","ملاحظة"],rows.map(o=>{
+   const status=document.createElement("select");
+   [["in_progress","قيد التنفيذ"],["waiting_customer","بانتظار العميل"],["completed","مكتمل"]].forEach(([v,t])=>status.add(new Option(t,v)));
+   status.value=["in_progress","waiting_customer","completed"].includes(o.status)?o.status:"in_progress";
+   const save=document.createElement("button");save.type="button";save.textContent="حفظ الحالة";
+   save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("technician_update_assigned_order_status",{p_order_id:o.order_id,p_status:status.value,p_note:"تحديث من مساحة الفني"});adminNotice("تم تحديث الطلب.");await openTechnicianPortal();}catch(e){alert("تعذر تحديث الطلب: "+e.message);save.disabled=false;}});
+   const action=document.createElement("div");action.className="admin-actions";action.append(status,save);
+   return [o.order_number,o.service_name,o.device_model||"—",o.customer_name||"—",statusLabel(o.status),action];
+  })));
+ }catch(e){if(portal)portal.style.display="none";site.style.display="";openAuth("login");console.warn("Technician portal access:",e);}
+}
+$("techRefreshBtn")?.addEventListener("click",()=>void openTechnicianPortal());
+$("techLogoutBtn")?.addEventListener("click",async()=>{await supabase.auth.signOut({scope:"local"});currentUser=null;location.hash="";$("view-technician").style.display="none";$("view-site").style.display="";});
+
 function isOwnerWorkspaceRoute(){
  return location.hash==="#owner" || location.hash==="#owner-login" || new URLSearchParams(location.search).get("workspace")==="owner";
 }
@@ -2447,6 +2470,8 @@ async function openOwnerWorkspace(){
  }finally{ownerWorkspaceOpening=false;}
 }
 function handleOwnerWorkspaceNavigation(){
+ if(location.hash==="#technician"){if(currentUser)void openTechnicianPortal();else{ $("view-site").style.display="";$("view-technician").style.display="none";openAuth("login");}return;}
+ $("view-technician").style.display="none";
  if(isOwnerWorkspaceRoute()){
   if(currentUser)void openOwnerWorkspace();else showOwnerLogin();
   return;
@@ -2458,7 +2483,7 @@ function handleOwnerWorkspaceNavigation(){
 }
 window.addEventListener("hashchange",handleOwnerWorkspaceNavigation);
 window.addEventListener("popstate",handleOwnerWorkspaceNavigation);
-if(isOwnerWorkspaceRoute()){if(currentUser)void openOwnerWorkspace();else showOwnerLogin();}
+if(isOwnerWorkspaceRoute()){if(currentUser)void openOwnerWorkspace();else showOwnerLogin();}else if(location.hash==="#technician"){if(currentUser)void openTechnicianPortal();}
 window.addEventListener("pagehide",()=>saveAdminWorkspaceState({scrollY:window.scrollY}));
 window.addEventListener("pageshow",event=>{
  if(event.persisted&&isOwnerWorkspaceRoute()){

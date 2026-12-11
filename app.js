@@ -252,8 +252,9 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const resultText=document.createElement("p");resultText.textContent="تم استلام طلبك رقم "+orderNumber+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية. بعد التأكيد سيُعتمد المبلغ المطلوب للطلب، وأي زيادة أو مبلغ جزئي يُضاف إلى رصيد رقم الموبايل الذي حوّلت منه."+(guestToken?"\nرمز متابعة الطلب: "+guestToken:"");
   const wa=document.createElement("a");wa.href="https://wa.me/201018945038?text="+encodeURIComponent("مرحبًا، أرسلت طلب رقم "+orderNumber+" على Unlocly. وسيلة الدفع: "+selectedOrderPayment.name+". رقم الموبايل الذي حوّلت منه: "+payerPhone+". المبلغ الذي حوّلته: "+claimedAmount+" جنيه. سأرفق صورة الإيصال هنا.");wa.target="_blank";wa.rel="noopener noreferrer";wa.className="btn";wa.textContent="إرسال تفاصيل التحويل عبر واتساب";
   $("orderResult").append(resultText,wa);
+  const completedQuickCheck=quickCheckPending;
   if(currentUser)await showAccount("orders");
-  if(currentUser&&quickCheckPending){for(const value of quickCheckPending.values){await supabase.from("quick_check_history").insert({user_id:currentUser.id,service_id:quickCheckPending.serviceId,order_id:orderId,identifier_type:quickCheckPending.type,identifier_value:value});}quickCheckPending=null;await loadQuickCheckHistory();}
+  if(completedQuickCheck){if(currentUser){for(const value of completedQuickCheck.values){const saved=await supabase.from("quick_check_history").insert({user_id:currentUser.id,service_id:completedQuickCheck.serviceId,order_id:orderId,identifier_type:completedQuickCheck.type,identifier_value:value});if(saved.error)console.warn("quick check history save failed",saved.error);}}quickCheckPending=null;if(currentUser)await loadQuickCheckHistory();}
  }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
 });

@@ -66,7 +66,7 @@ async function loadClientErrors(){
 }
 function reportClientError(message,source,line,column,stack){
  if(window.__unloclyErrorReporting)return;window.__unloclyErrorReporting=true;
- var safe=function(v,n){return String(v||"").replace(/(token|password|secret|api[_-]?key)=([^\\s&]+)/gi,"$1=[redacted]").replace(/Bearer\\s+[^\\s]+/gi,"Bearer [redacted]").replace(/[A-Fa-f0-9]{32,}/g,"[redacted]").slice(0,n);};
+ var safe=function(v,n){return String(v||"").replace(/(token|password|secret|api[_-]?key)=([^\s&]+)/gi,"$1=[redacted]").replace(/Bearer\s+[^\s]+/gi,"Bearer [redacted]").replace(/[A-Fa-f0-9]{32,}/g,"[redacted]").slice(0,n);};
  window.supabaseClient.auth.getUser().then(function(r){if(!r.data?.user)return;return rpc("record_client_error",{p_message:safe(message||"Unknown error",1200),p_source:safe(String(source||"").split("?")[0],500),p_line:Number(line)||0,p_column:Number(column)||0,p_stack:safe(stack,4000),p_page:location.pathname.slice(0,300)});}).catch(function(){}).finally(function(){window.__unloclyErrorReporting=false;});
 }
 function installErrorReporting(){

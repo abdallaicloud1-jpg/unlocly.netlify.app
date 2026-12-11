@@ -228,16 +228,16 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});
   if(uploadError)throw uploadError;
   const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
-  let orderId,orderNumber,guest=false;
+  let orderId,orderNumber,guest=false,guestToken=null;
   if(currentUser){
    const {data,error}=await supabase.rpc("create_customer_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
    if(error)throw error;orderId=data;
    const lookup=await supabase.from("orders").select("order_number").eq("id",orderId).maybeSingle();orderNumber=lookup.data?.order_number||String(orderId).slice(0,8).toUpperCase();
   }else{
    const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
-   if(error)throw error;orderId=data.order_id;orderNumber=data.order_number;guest=true;
+   if(error)throw error;orderId=data.order_id;orderNumber=data.order_number;guest=true;guestToken=data.tracking_token;
   }
-  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_claimed_amount:claimedAmount,p_proof_path:proofPath});
+  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_claimed_amount:claimedAmount,p_proof_path:proofPath,p_guest_tracking_token:guestToken});
   if(paymentError)throw paymentError;
   closeServiceOrder();$("orderResult").hidden=false;$("orderResult").style.display="block";
   $("orderResult").textContent="تم استلام طلبك رقم "+orderNumber+" وإثبات التحويل. الدفع الآن بانتظار المراجعة اليدوية. بعد التأكيد سيُضاف المبلغ إلى رصيد رقم الموبايل الذي حوّلت منه.";
@@ -460,7 +460,7 @@ $("rentalConfirmOrder")?.addEventListener("click",async()=>{
   const proofPath="manual-payments/"+folder+"/"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});if(uploadError)throw uploadError;
   const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedRentalRequest.serviceId,p_device_brand:selectedRentalRequest.tool,p_device_model:selectedRentalRequest.serviceName,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_identifier_last4:null,p_customer_notes:"طلب خدمة إيجار. تم إرفاق إثبات التحويل للمراجعة اليدوية."});if(error)throw error;
-  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:null,p_guest_order_id:data.order_id,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_claimed_amount:Number($("rentalPaidAmount").value),p_proof_path:proofPath});if(paymentError)throw paymentError;
+  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:null,p_guest_order_id:data.order_id,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_claimed_amount:Number($("rentalPaidAmount").value),p_proof_path:proofPath,p_guest_tracking_token:data.tracking_token});if(paymentError)throw paymentError;
   $("rentalCreatedNumber").textContent=String(data.order_number);$("rentalCreatedPhone").textContent=$("rentalPayerPhone").value.trim();$("rentalCreatedToken").textContent=data.tracking_token;
   $("rentalCreatedSummary").textContent="تم إرسال طلب الإيجار رقم "+data.order_number+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية، وبعد التأكيد سيُضاف المبلغ إلى رصيد رقم الهاتف المحوّل منه.";setRentalStep(4);
  }catch(error){$("rentalRequestMessage").textContent="تعذر إكمال الطلب: "+(error.message||"خطأ غير معروف");}

@@ -209,8 +209,8 @@ function closeServiceOrder() {
   $("serviceOrderBackdrop").setAttribute("aria-hidden","true");
   document.body.style.overflow = "";
 }
-$("serviceOrderClose")?.addEventListener("click", closeServiceOrder);
-$("orderCancelBtn")?.addEventListener("click", closeServiceOrder);
+$("serviceOrderClose")?.addEventListener("click", () => {quickCheckPending=null;closeServiceOrder();});
+$("orderCancelBtn")?.addEventListener("click", () => {quickCheckPending=null;closeServiceOrder();});
 $("serviceOrderBackdrop")?.addEventListener("click", (event) => {
   if (event.target === $("serviceOrderBackdrop")) closeServiceOrder();
 });
@@ -598,7 +598,8 @@ function renderCatalogServices(category){
   if(orderable){button.textContent="عرض التفاصيل وطلب الخدمة";button.addEventListener("click",()=>openServiceOrder(service));}
   else{button.disabled=true;button.textContent=service.status==="active"?"السعر يحتاج مراجعة":"قريبًا · غير متاح للطلب";button.title="يمكن تعديل حالة الخدمة وسعرها من لوحة المالك";}
   const state=document.createElement("span");state.className="service-status";state.textContent=service.status==="active"?(orderable?"متاحة للطلب":"نشطة · بانتظار السعر"):service.status==="paused"?"متوقفة مؤقتًا":service.status==="maintenance"?"تحت الصيانة":"قيد التجهيز";
-  card.append(icon,title,price,note,state,button);grid.append(card);
+  const favorite=document.createElement("button");favorite.type="button";favorite.className="btn btn-ghost";favorite.textContent="☆ إضافة للمفضلة";favorite.addEventListener("click",async()=>{if(!currentUser){openAuth("login");return;}const {error}=await supabase.from("customer_favorites").upsert({user_id:currentUser.id,service_id:service.id},{onConflict:"user_id,service_id"});favorite.textContent=error?"تعذر الحفظ":"★ تمت الإضافة";if(!error)await loadCustomerFavorites();});
+  card.append(icon,title,price,note,state,favorite,button);grid.append(card);
  });
 }
 $("catalogBackBtn")?.addEventListener("click",()=>{

@@ -592,14 +592,17 @@ async function loadRescuePanel() {
   root.replaceChildren();
   try {
     const { data, error } = await supabase.from("orders")
-      .select("id,order_number,service_name_snapshot,status,created_at,services(estimated_hours)")
+      .select("id,order_number,service_id,service_name_snapshot,status,created_at,services(estimated_hours)")
       .eq("customer_id",activeUser.id)
       .in("status",["confirmed","in_progress"])
       .order("created_at",{ascending:true}).limit(30);
     if (error) throw error;
+    const serviceIds=[...new Set((data||[]).map(order=>order.service_id).filter(Boolean))];
+    const slaResult=serviceIds.length?await supabase.from("service_sla_targets").select("service_id,target_hours,is_enabled").in("service_id",serviceIds):{data:[]};
+    const slaByService=new Map((slaResult.data||[]).filter(x=>x.is_enabled).map(x=>[x.service_id,Number(x.target_hours)]));
     const now = Date.now();
     const delayed = (data || []).filter(order => {
-      const hours = Number(order.services?.estimated_hours || 0);
+      const hours = slaByService.get(order.service_id) || Number(order.services?.estimated_hours || 0);
       return hours > 0 && now > new Date(order.created_at).getTime() + hours * 3600000;
     });
     if (!delayed.length) { root.hidden = true; return; }

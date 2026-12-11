@@ -763,8 +763,8 @@ $("customerPreferencesForm")?.addEventListener("submit",async event=>{
 });
 function showCustomerTab(name){
  document.querySelectorAll("[data-customer-tab]").forEach(b=>b.classList.toggle("active",b.dataset.customerTab===name));
- $("myOrders").closest("h3").hidden=name!=="orders";$("myOrders").hidden=name!=="orders";
- $("myNotifications").closest("h3").hidden=name!=="orders";$("myNotifications").hidden=name!=="orders";
+ $("myOrders").previousElementSibling.hidden=name!=="orders";$("myOrders").hidden=name!=="orders";
+ $("myNotifications").previousElementSibling.hidden=name!=="orders";$("myNotifications").hidden=name!=="orders";
  $("myWallet").closest(".account-wallet").hidden=name!=="orders";
  $("customerSettingsPanel").hidden=name!=="settings";
  $("customerSecurityPanel").hidden=name!=="security";
@@ -859,7 +859,7 @@ $("quickCheckSubmitBtn")?.addEventListener("click",()=>{
  const current=$("orderNotes").value.trim();
  $("orderNotes").value=(current?current+"\n\n":"")+"طلب فحص سريع "+(type==="imei"?"IMEI":"Serial")+" ("+values.length+" رقم):\n"+values.join("\n");
  if(service.request_form_config?.mode==="diagnostics"){
-  $("orderBrand").value="غير محدد";$("orderModel").value="فحص سريع IMEI / Serial";$("orderOwnerConfirm").checked=true;
+  $("orderBrand").value="iPhone";$("orderModel").value="فحص سريع IMEI / Serial";$("orderOwnerConfirm").checked=true;
  }
  $("quickCheckMessage").textContent="أكمل بيانات الطلب والدفع لإرسال الفحص. لن تظهر نتيجة فورية قبل ربط مزود الفحص.";
 });

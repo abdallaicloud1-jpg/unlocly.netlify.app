@@ -74,9 +74,24 @@ function addStyles() {
 
 
 function parseBatchValues(raw) {
-  const values = String(raw || "").replace(/^\uFEFF/, "").split(/[\r\n,;\t]+/)
-    .map(value => value.trim().replace(/^["']|["']$/g, "").trim())
-    .filter(Boolean);
+  const source = String(raw || "").replace(/^\uFEFF/, "").trim();
+  const lines = source.split(/\r?\n/).filter(line => line.trim());
+  const splitRow = line => line.split(/[,;\t]/).map(cell => cell.trim().replace(/^["']|["']$/g, "").trim());
+  let rawValues = [];
+  if (lines.length > 1) {
+    const header = splitRow(lines[0]);
+    const identifierColumn = header.findIndex(cell => /^(imei|serial|serial number|identifier|device id|device_id|sn|number)$/i.test(cell));
+    if (identifierColumn >= 0) {
+      rawValues = lines.slice(1).map(line => splitRow(line)[identifierColumn] || "");
+    } else {
+      rawValues = lines.flatMap(line => splitRow(line));
+    }
+  } else {
+    rawValues = source.split(/[,;\t]/);
+  }
+  const headerWords = new Set(["imei","serial","serial number","identifier","device id","device_id","sn","number"]);
+  const values = rawValues.map(value => value.trim().replace(/^["']|["']$/g, "").trim())
+    .filter(value => value && !headerWords.has(value.toLowerCase()));
   const normalized = [];
   const seen = new Set();
   let duplicates = 0;

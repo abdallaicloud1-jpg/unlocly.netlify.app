@@ -1567,9 +1567,17 @@ async function loadAdminOrders() {
       save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_order_status",{p_order_id:o.id,p_status:status.value,p_note:"تحديث من لوحة الإدارة"});adminNotice("تم تحديث حالة الطلب.");await loadAdminOrders();}catch(e){adminNotice(e.message,true);save.disabled=false;}});
       const reply=document.createElement("button");reply.type="button";reply.className="btn";reply.textContent="تفاصيل / إرسال الرد";
       reply.addEventListener("click",()=>openAdminOrderReply(o.id));
-      const actions=document.createElement("div");actions.className="admin-actions";actions.append(status,save,reply);
+      const actions=document.createElement("div");actions.className="admin-actions";
+      const pick=document.createElement("input");pick.type="checkbox";pick.dataset.bulkOrderId=o.id;pick.setAttribute("aria-label","تحديد الطلب "+o.order_number);
+      actions.append(pick,status,save,reply);
       return [o.order_number,o.customer_name||o.customer_email,o.service_name,o.device_model,o.status,o.quoted_amount==null?"بانتظار التسعير":o.quoted_amount+" "+o.currency,actions];
     });
+    const bulkBar=document.createElement("div");bulkBar.className="admin-actions";bulkBar.style.marginBottom="12px";
+    const bulkStatus=document.createElement("select");["confirmed","in_progress","waiting_customer","completed","rejected","cancelled"].forEach(v=>bulkStatus.add(new Option(statusLabel(v),v)));
+    const bulkButton=document.createElement("button");bulkButton.type="button";bulkButton.className="btn";bulkButton.textContent="تطبيق على الطلبات المحددة";
+    const bulkInfo=document.createElement("small");bulkInfo.textContent="يمكن تحديد حتى 100 طلب في المرة الواحدة.";
+    bulkButton.addEventListener("click",async()=>{const ids=[...root.querySelectorAll("[data-bulk-order-id]:checked")].map(x=>x.dataset.bulkOrderId);if(!ids.length){adminNotice("حدد طلبًا واحدًا على الأقل.",true);return;}if(!confirm("تأكيد تحديث "+ids.length+" طلب؟"))return;bulkButton.disabled=true;try{const updated=await adminCall("owner_bulk_update_orders",{p_order_ids:ids,p_status:bulkStatus.value,p_note:"تحديث جماعي من لوحة المالك"});adminNotice("تم تحديث "+updated+" طلب.");await loadAdminOrders();}catch(e){adminNotice("تعذر التحديث الجماعي: "+e.message,true);bulkButton.disabled=false;}});
+    bulkBar.append(bulkStatus,bulkButton,bulkInfo);root.append(bulkBar);
     root.append(table(["رقم","العميل","الخدمة","الجهاز","الحالة","السعر","إجراء"],rows));
     if((guestOrders||[]).length){
       const guestRows=guestOrders.map(o=>{

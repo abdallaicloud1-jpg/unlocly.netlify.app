@@ -12,8 +12,9 @@ const UNLOCLY_THEME_KEY="unlocly.theme.v1";
 function applyUnloclyTheme(theme){
  const selected=theme==="light"?"light":"dark";
  document.documentElement.dataset.theme=selected;
+ document.documentElement.style.colorScheme=selected;
  const button=$("themeToggle");
- if(button){button.textContent=selected==="dark"?"☀️":"🌙";button.title=selected==="dark"?"تفعيل الوضع الفاتح":"تفعيل الوضع الداكن";button.setAttribute("aria-label",button.title);}
+ if(button){button.textContent=selected==="dark"?"☀️":"🌙";button.title=selected==="dark"?"تفعيل الوضع الفاتح":"تفعيل الوضع الداكن";button.setAttribute("aria-label",button.title);button.setAttribute("aria-pressed",selected==="dark"?"true":"false");}
  try{localStorage.setItem(UNLOCLY_THEME_KEY,selected);}catch(_){}
 }
 let initialTheme="dark";
@@ -254,7 +255,12 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   $("orderResult").append(resultText,wa);
   const completedQuickCheck=quickCheckPending;
   if(currentUser)await showAccount("orders");
-  if(completedQuickCheck){if(currentUser){for(const value of completedQuickCheck.values){const saved=await supabase.from("quick_check_history").insert({user_id:currentUser.id,service_id:completedQuickCheck.serviceId,order_id:orderId,identifier_type:completedQuickCheck.type,identifier_value:value});if(saved.error)console.warn("quick check history save failed",saved.error);}}quickCheckPending=null;if(currentUser)await loadQuickCheckHistory();}
+  if(completedQuickCheck){
+   const {data:quickRows,error:quickError}=await supabase.rpc("create_quick_check_items",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_tracking_token:guest?guestToken:null,p_identifier_type:completedQuickCheck.type,p_identifiers:completedQuickCheck.values});
+   if(quickError)console.error("individual quick-check rows were not saved",quickError);
+   else $("quickCheckMessage").textContent="تم إنشاء "+quickRows+" سجل فحص مستقل. ستظهر نتيجة كل رقم منفصلة بعد المراجعة اليدوية.";
+   quickCheckPending=null;if(currentUser)await loadQuickCheckHistory();
+  }
  }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
 });
@@ -773,6 +779,36 @@ $("customerPreferencesForm")?.addEventListener("submit",async event=>{
  }catch(error){if(msg)msg.textContent="تعذر الحفظ: "+(error.message||error);}
  finally{button.disabled=false;}
 });
+async function loadCustomerQuickChecks(){
+ const root=$("customerQuickChecks");if(!root||!currentUser)return;root.textContent="جاري تحميل الفحوصات...";
+ const {data,error}=await supabase.from("quick_check_items").select("id,identifier_type,identifier_value,status,result_text,created_at,services(name_ar)").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ root.replaceChildren();if(error){root.textContent="تعذر تحميل الفحوصات.";return;}if(!data?.length){root.textContent="لا توجد فحوصات حتى الآن.";return;}
+ const labels={pending_manual:"بانتظار المراجعة",processing:"قيد الفحص",needs_info:"مطلوب بيانات إضافية",completed:"مكتمل",rejected:"مرفوض"};
+ data.forEach(item=>{const card=document.createElement("article");card.className="my-order";const b=document.createElement("b");b.textContent=item.identifier_type.toUpperCase()+" · "+item.identifier_value;const meta=document.createElement("small");meta.textContent=(item.services?.name_ar||"فحص")+" · "+(labels[item.status]||item.status);card.append(b,meta);if(item.result_text){const p=document.createElement("p");p.textContent=item.result_text;card.append(p);}root.append(card);});
+}
+async function loadCustomerSupportTickets(){
+ const root=$("customerSupportTickets");if(!root||!currentUser)return;root.textContent="جاري تحميل التذاكر...";
+ const {data,error}=await supabase.from("support_tickets").select("id,subject,category,status,created_at,updated_at").eq("customer_id",currentUser.id).order("updated_at",{ascending:false}).limit(50);
+ root.replaceChildren();if(error){root.textContent="تعذر تحميل تذاكر الدعم: "+error.message;return;}if(!data?.length){root.textContent="لا توجد تذاكر دعم حتى الآن.";return;}
+ data.forEach(ticket=>{
+  const card=document.createElement("article");card.className="my-order";const title=document.createElement("b");title.textContent=ticket.subject;const meta=document.createElement("small");meta.textContent=ticket.category+" · "+ticket.status+" · "+new Date(ticket.created_at).toLocaleDateString("ar-EG");
+  const messages=document.createElement("div");messages.className="ticket-thread";messages.textContent="جاري تحميل المحادثة...";
+  const reply=document.createElement("textarea");reply.rows=2;reply.maxLength=5000;reply.placeholder="اكتب ردًا أو أضف معلومة...";
+  const send=document.createElement("button");send.type="button";send.className="btn btn-ghost";send.textContent="إرسال رسالة";send.addEventListener("click",async()=>{if(!reply.value.trim())return;send.disabled=true;const {error}=await supabase.from("support_ticket_messages").insert({ticket_id:ticket.id,sender_id:currentUser.id,sender_role:"customer",message:reply.value.trim()});if(error){messages.textContent="تعذر إرسال الرسالة: "+error.message;send.disabled=false;return;}reply.value="";await renderTicketMessages(ticket.id,messages);send.disabled=false;});
+  void renderTicketMessages(ticket.id,messages);card.append(title,meta,messages,reply,send);root.append(card);
+ });
+}
+async function renderTicketMessages(ticketId,root){
+ const {data,error}=await supabase.from("support_ticket_messages").select("id,sender_role,message,created_at").eq("ticket_id",ticketId).order("created_at");
+ root.replaceChildren();if(error){root.textContent="تعذر تحميل المحادثة.";return;}if(!data?.length){root.textContent="لا توجد رسائل.";return;}
+ data.forEach(m=>{const line=document.createElement("p");line.className="ticket-message "+(m.sender_role==="staff"?"from-staff":"from-customer");line.textContent=(m.sender_role==="staff"?"دعم Unlocly: ":"أنت: ")+m.message;root.append(line);});
+}
+$("customerSupportForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser){openAuth("login");return;}
+ const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),msg=$("customerSupportMessage");button.disabled=true;msg.textContent="جاري إرسال التذكرة...";
+ try{const {data,error}=await supabase.rpc("create_support_ticket",{p_subject:$("supportSubject").value.trim(),p_category:$("supportCategory").value,p_message:$("supportMessage").value.trim()});if(error)throw error;form.reset();msg.textContent="تم إنشاء تذكرة الدعم. يمكنك متابعة الرد هنا.";await loadCustomerSupportTickets();}
+ catch(e){msg.textContent="تعذر إنشاء التذكرة: "+e.message;}finally{button.disabled=false;}
+});
 function showCustomerTab(name){
  document.querySelectorAll("[data-customer-tab]").forEach(b=>b.classList.toggle("active",b.dataset.customerTab===name));
  $("myOrders").previousElementSibling.hidden=name!=="orders";$("myOrders").hidden=name!=="orders";
@@ -781,9 +817,11 @@ function showCustomerTab(name){
  $("customerSettingsPanel").hidden=name!=="settings";
  $("customerSecurityPanel").hidden=name!=="security";
  $("customerFavoritesPanel").hidden=name!=="favorites";
+ $("customerQuickChecksPanel").hidden=name!=="checks";$("customerSupportPanel").hidden=name!=="support";
  if(name==="settings")void loadCustomerPreferences();
  if(name==="security")void loadCustomerMfa();
  if(name==="favorites")void loadCustomerFavorites();
+ if(name==="checks")void loadCustomerQuickChecks();if(name==="support")void loadCustomerSupportTickets();
 }
 document.querySelectorAll("[data-customer-tab]").forEach(b=>b.addEventListener("click",()=>showCustomerTab(b.dataset.customerTab)));
 async function loadCustomerMfa(){
@@ -833,10 +871,11 @@ function quickCheckServices(){
 }
 async function loadQuickCheckHistory(){
  const root=$("quickCheckHistory");if(!root)return;
- if(!currentUser){root.textContent="سجّل الدخول لحفظ سجل الفحوصات.";return;}
- const {data,error}=await supabase.from("quick_check_history").select("id,identifier_type,identifier_value,created_at,services(name_ar)").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(10);
- root.replaceChildren();if(error){root.textContent="تعذر تحميل السجل.";return;}if(!data?.length){root.textContent="لا توجد فحوصات سابقة.";return;}
- data.forEach(item=>{const row=document.createElement("div");row.className="quick-check-entry";row.textContent=(item.identifier_type==="imei"?"IMEI: ":"Serial: ")+item.identifier_value+" · "+(item.services?.name_ar||"خدمة فحص")+" · "+new Date(item.created_at).toLocaleDateString("ar-EG");root.append(row);});
+ if(!currentUser){root.textContent="سجّل الدخول لعرض سجل الفحوصات المحفوظ.";return;}
+ const {data,error}=await supabase.from("quick_check_items").select("id,identifier_type,identifier_value,status,result_text,created_at,services(name_ar)").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+ root.replaceChildren();if(error){root.textContent="تعذر تحميل السجل: "+error.message;return;}if(!data?.length){root.textContent="لا توجد فحوصات سابقة.";return;}
+ const labels={pending_manual:"بانتظار المراجعة اليدوية",processing:"قيد الفحص",needs_info:"مطلوب بيانات إضافية",completed:"اكتمل الفحص",rejected:"تعذر تنفيذ الفحص"};
+ data.forEach(item=>{const row=document.createElement("article");row.className="quick-check-entry";const title=document.createElement("b");title.textContent=(item.identifier_type==="imei"?"IMEI: ":"Serial: ")+item.identifier_value;const meta=document.createElement("small");meta.textContent=(item.services?.name_ar||"خدمة فحص")+" · "+(labels[item.status]||item.status)+" · "+new Date(item.created_at).toLocaleDateString("ar-EG");row.append(title,meta);if(item.result_text){const result=document.createElement("p");result.textContent=item.result_text;row.append(result);}root.append(row);});
 }
 async function loadCustomerFavorites(){
  const root=$("customerFavoritesList"),quick=$("quickCheckFavorites");if(!currentUser){if(root)root.textContent="سجّل الدخول لحفظ المفضلة.";if(quick)quick.textContent="سجّل الدخول لحفظ خدماتك المفضلة.";return;}
@@ -936,6 +975,7 @@ function updateAuthButton() {
   if (button) button.textContent = currentUser ? "حسابي" : "دخول / حساب جديد";
   const homeAccount=$("homeAccount"); if(homeAccount) homeAccount.hidden=!currentUser;
   const homeDetails=$("homeAccountDetails"); if(homeDetails) homeDetails.hidden=!currentUser;
+  const visitor=$("visitorPortal");if(visitor)visitor.hidden=!!currentUser;
   if(currentUser) refreshHomeDashboard();
 }
 supabase.auth.onAuthStateChange((_event, session) => {
@@ -1243,7 +1283,7 @@ $("depositForm")?.addEventListener("submit", async (event) => {
 });
 
 /* Owner workspace */
-const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",security:"مركز الأمان",customers:"العملاء"};
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",quickchecks:"مركز الفحوصات اليدوية",support:"تذاكر الدعم",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",security:"مركز الأمان",customers:"العملاء"};
 function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
@@ -1257,7 +1297,7 @@ function showAdminPanel(name) {
   $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
   saveAdminWorkspaceState({panel:name});
 }
-document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();}));
+document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();}));
 async function adminCall(fn,args={}) {
   const {data,error}=await supabase.rpc(fn,args);
   if(error) throw error;
@@ -1350,7 +1390,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary(),loadAdminQuickChecks(),loadAdminSupportTickets()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -1470,6 +1510,42 @@ async function loadAdminOrders() {
       root.append(table(["رقم","رقم التحويل","الخدمة","الجهاز","الحالة","السعر","وسيلة الدفع","إجراء"],guestRows));
     }
   }catch(e){root.textContent=e.message;}
+}
+async function loadAdminQuickChecks(){
+ const root=$("adminQuickChecks");if(!root)return;root.textContent="جاري تحميل سجلات الفحص...";
+ try{
+  const rows=await adminCall("admin_list_quick_check_items");root.replaceChildren();
+  if(!rows?.length){root.textContent="لا توجد سجلات فحص حتى الآن.";return;}
+  rows.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-card quick-check-admin-card";
+   const head=document.createElement("div");head.className="quick-check-admin-head";const title=document.createElement("b");title.textContent=item.identifier_type.toUpperCase()+" · "+item.identifier_value;const meta=document.createElement("small");meta.textContent="طلب #"+item.order_number+" · "+item.service_name+" · "+(item.customer_name||"زائر");head.append(title,meta);
+   const controls=document.createElement("div");controls.className="quick-check-admin-controls";
+   const status=document.createElement("select");[{v:"pending_manual",t:"بانتظار المراجعة"},{v:"processing",t:"قيد الفحص"},{v:"needs_info",t:"مطلوب بيانات إضافية"},{v:"completed",t:"مكتمل"},{v:"rejected",t:"مرفوض"}].forEach(x=>status.add(new Option(x.t,x.v)));status.value=item.status;
+   const result=document.createElement("textarea");result.rows=3;result.maxLength=10000;result.placeholder="النتيجة التي ستظهر للعميل...";result.value=item.result_text||"";
+   const note=document.createElement("input");note.maxLength=2000;note.placeholder="ملاحظة داخلية للمالك (اختياري)";note.value=item.owner_note||"";
+   const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="حفظ نتيجة هذا الرقم";
+   save.addEventListener("click",async()=>{save.disabled=true;try{await adminCall("admin_update_quick_check_item",{p_item_id:item.id,p_status:status.value,p_result_text:result.value,p_owner_note:note.value});adminNotice("تم تحديث سجل الفحص وإرسال إشعار للعميل عند وجود حساب.");await loadAdminQuickChecks();}catch(e){adminNotice("تعذر حفظ نتيجة الفحص: "+e.message,true);save.disabled=false;}});
+   controls.append(status,result,note,save);card.append(head,controls);root.append(card);
+  });
+ }catch(e){root.textContent="تعذر تحميل سجلات الفحص: "+e.message;}
+}
+async function loadAdminSupportTickets(){
+ const root=$("adminSupportTickets");if(!root)return;root.textContent="جاري تحميل تذاكر الدعم...";
+ try{
+  const rows=await adminCall("admin_list_support_tickets");root.replaceChildren();
+  if(!rows?.length){root.textContent="لا توجد تذاكر دعم.";return;}
+  rows.forEach(ticket=>{
+   const card=document.createElement("article");card.className="admin-card support-ticket-card";
+   const title=document.createElement("b");title.textContent=ticket.subject+" · "+(ticket.customer_name||"عميل");
+   const meta=document.createElement("small");meta.textContent="التصنيف: "+ticket.category+" · الحالة: "+ticket.status+" · "+new Date(ticket.created_at).toLocaleString("ar-EG");
+   const last=document.createElement("p");last.textContent=ticket.last_message||"لا توجد رسائل.";
+   const reply=document.createElement("textarea");reply.rows=3;reply.maxLength=5000;reply.placeholder="اكتب رد الدعم الفني...";
+   const status=document.createElement("select");["waiting_customer","in_progress","resolved","closed"].forEach(v=>status.add(new Option(({waiting_customer:"بانتظار العميل",in_progress:"قيد المعالجة",resolved:"تم الحل",closed:"مغلقة"})[v],v)));
+   const send=document.createElement("button");send.type="button";send.className="btn";send.textContent="إرسال الرد";
+   send.addEventListener("click",async()=>{if(!reply.value.trim())return;send.disabled=true;try{await adminCall("admin_reply_support_ticket",{p_ticket_id:ticket.id,p_message:reply.value.trim(),p_status:status.value});adminNotice("تم إرسال الرد للعميل.");await loadAdminSupportTickets();}catch(e){adminNotice(e.message,true);send.disabled=false;}});
+   card.append(title,meta,last,reply,status,send);root.append(card);
+  });
+ }catch(e){root.textContent="تعذر تحميل تذاكر الدعم: "+e.message;}
 }
 let adminServiceRows=[];
 let adminProviderRows=[];

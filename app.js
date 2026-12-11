@@ -194,6 +194,9 @@ function openServiceOrder(service) {
   $("orderOwnerConfirm").checked = false;
   $("orderCustomerName").value = $("f_name").value || currentUser?.user_metadata?.display_name || "";
   $("orderCustomerPhone").value = $("f_phone").value || currentUser?.user_metadata?.phone || "";
+  $("orderPayerPhone").value = $("orderCustomerPhone").value;
+  $("orderPaymentAmount").value = service.price == null ? "" : String(service.price);
+  $("orderPaymentProof").value = "";
   $("serviceOrderBackdrop").classList.add("open");
   $("serviceOrderBackdrop").setAttribute("aria-hidden","false");
   document.body.style.overflow = "hidden";
@@ -428,6 +431,7 @@ function openRentalRequest(tool,serviceName,price,serviceId=null){
  $("rentalPayerPhone").value="";$("rentalPaidAmount").value=String(price);$("rentalPaymentProof").value="";
  $("rentalPaymentMessage").textContent="";
  $("rentalRequestMessage").textContent="";
+ $("rentalCreatedSummary").replaceChildren();
  $("rentalRequestBackdrop").classList.add("open");
  $("rentalRequestBackdrop").setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";

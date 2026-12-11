@@ -117,7 +117,7 @@ async function loadOrderPaymentOptions(){
   const radio=document.createElement("input");radio.type="radio";radio.name="orderPaymentChoice";radio.value=method.name;
   const copy=document.createElement("span"),title=document.createElement("b"),sub=document.createElement("small");
   title.textContent=method.name;sub.textContent="الدفع اليدوي · EGP";copy.append(title,sub);label.append(radio,copy);root.append(label);
-  const option={type:"method",id:method.name.toLowerCase().includes("insta")?"instapay":"vodafone_cash",name:method.name,currency:method.currency,instructions:method.instructions||""};
+  const option={type:"method",id:(method.name.toLowerCase().includes("insta")||method.name.includes("إنستا"))?"instapay":"vodafone_cash",name:method.name,currency:method.currency,instructions:method.instructions||""};
   radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;});
   if(index===0){radio.checked=true;selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
  });
@@ -419,7 +419,7 @@ function openRentalRequest(tool,serviceName,price,serviceId=null){
  $("rentalServiceAccess").textContent=/Source/i.test(serviceName)?(serviceName.match(/\d+\s*Source/i)||["عدد المصادر كما هو موضح باسم الخدمة"])[0]:"تفاصيل الوصول حسب باقة الخدمة";
  $("rentalServiceDescription").textContent=tool.name==="UnlockTool"?"خدمة إيجار وصول مؤقت إلى خدمة UnlockTool حسب الباقة المختارة. راجع مدة الإيجار وعدد المصادر الموضحين في اسم الخدمة.":"خدمة إيجار مؤقتة حسب الباقة والمدة الموضحتين في اسم الخدمة.";
  $("rentalPaymentMethod").value="";
- $("rentalPayerPhone").value="";
+ $("rentalPayerPhone").value="";$("rentalPaidAmount").value=String(price);$("rentalPaymentProof").value="";
  $("rentalPaymentMessage").textContent="";
  $("rentalRequestMessage").textContent="";
  $("rentalRequestBackdrop").classList.add("open");
@@ -442,45 +442,29 @@ $("rentalRequestContinue")?.addEventListener("click",()=>{
 });
 $("rentalPaymentBack")?.addEventListener("click",()=>setRentalStep(1));
 $("rentalPaymentContinue")?.addEventListener("click",()=>{
- const method=$("rentalPaymentMethod").value;
- const phone=$("rentalPayerPhone").value.trim();
+ const method=$("rentalPaymentMethod").value,phone=$("rentalPayerPhone").value.trim(),proof=$("rentalPaymentProof").files?.[0],paid=Number($("rentalPaidAmount").value);
  if(!method){$("rentalPaymentMessage").textContent="اختر وسيلة الدفع أولًا.";return;}
- if(!/^\+?[0-9 ()-]{8,20}$/.test(phone)){$("rentalPaymentMessage").textContent="اكتب رقم الموبايل الذي ستدفع منه بشكل صحيح.";return;}
- $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;
- $("rentalReviewAmount").textContent=rentalFormatPrice(selectedRentalRequest.price);
- $("rentalConfirmService").textContent=selectedRentalRequest.serviceName;
- $("rentalConfirmPhone").textContent=phone;
- setRentalStep(3);
+ if(!/^\+?[0-9 ()-]{8,20}$/.test(phone)){$("rentalPaymentMessage").textContent="اكتب رقم الموبايل الذي حوّلت منه بشكل صحيح.";return;}
+ if(!paid||paid<=0){$("rentalPaymentMessage").textContent="اكتب المبلغ الذي حوّلته.";return;}
+ if(!proof){$("rentalPaymentMessage").textContent="ارفع صورة إيصال التحويل أولًا.";return;}
+ if(proof.size>10*1024*1024){$("rentalPaymentMessage").textContent="حجم الملف يجب ألا يتجاوز 10 ميجابايت.";return;}
+ $("rentalConfirmMethod").textContent=$("rentalPaymentMethod").selectedOptions[0].textContent;$("rentalReviewAmount").textContent=rentalFormatPrice(paid);$("rentalConfirmService").textContent=selectedRentalRequest.serviceName;$("rentalConfirmPhone").textContent=phone;setRentalStep(3);
 });
 $("rentalConfirmBack")?.addEventListener("click",()=>setRentalStep(2));
 $("rentalRequestDone")?.addEventListener("click",closeRentalRequest);
 $("rentalConfirmOrder")?.addEventListener("click",async()=>{
- const button=$("rentalConfirmOrder");
- button.disabled=true;
- button.textContent="جاري إنشاء الطلب...";
- $("rentalRequestMessage").textContent="";
+ const button=$("rentalConfirmOrder");button.disabled=true;button.textContent="جاري إرسال الطلب وإثبات الدفع...";$("rentalRequestMessage").textContent="";
  try{
-  const {data,error}=await supabase.rpc("create_guest_order",{
-   p_service_id:selectedRentalRequest.serviceId,
-   p_device_brand:selectedRentalRequest.tool,
-   p_device_model:selectedRentalRequest.serviceName,
-   p_payer_phone:$("rentalPayerPhone").value.trim(),
-   p_payment_method:$("rentalPaymentMethod").value,
-   p_identifier_last4:null,
-   p_customer_notes:"طلب زائر لخدمة إيجار. لا يتطلب إنشاء حساب."
-  });
-  if(error) throw error;
-  $("rentalCreatedNumber").textContent=String(data.order_number);
-  $("rentalCreatedPhone").textContent=$("rentalPayerPhone").value.trim();
-  $("rentalCreatedToken").textContent=data.tracking_token;
-  $("rentalCreatedSummary").textContent="تم حفظ الطلب رقم "+data.order_number+" بإجمالي "+rentalFormatPrice(data.amount)+"، وحالته الآن بانتظار الدفع. لم يتم تأكيد الدفع.";
-  setRentalStep(4);
- }catch(error){
-  $("rentalRequestMessage").textContent=error.message==="service_price_not_configured"?"سعر الخدمة غير مضبوط في قاعدة البيانات.":"تعذر إنشاء الطلب: "+(error.message||"خطأ غير معروف");
- }finally{
-  button.disabled=false;
-  button.textContent="تأكيد وإنشاء الطلب";
- }
+  const proof=$("rentalPaymentProof").files?.[0],folder=currentUser?.id||"guest",ext=(proof?.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  if(!proof)throw new Error("ارفع صورة إيصال التحويل.");
+  const proofPath="manual-payments/"+folder+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});if(uploadError)throw uploadError;
+  const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedRentalRequest.serviceId,p_device_brand:selectedRentalRequest.tool,p_device_model:selectedRentalRequest.serviceName,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_identifier_last4:null,p_customer_notes:"طلب خدمة إيجار. تم إرفاق إثبات التحويل للمراجعة اليدوية."});if(error)throw error;
+  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:null,p_guest_order_id:data.order_id,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_claimed_amount:Number($("rentalPaidAmount").value),p_proof_path:proofPath});if(paymentError)throw paymentError;
+  $("rentalCreatedNumber").textContent=String(data.order_number);$("rentalCreatedPhone").textContent=$("rentalPayerPhone").value.trim();$("rentalCreatedToken").textContent=data.tracking_token;
+  $("rentalCreatedSummary").textContent="تم إرسال طلب الإيجار رقم "+data.order_number+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية، وبعد التأكيد سيُضاف المبلغ إلى رصيد رقم الهاتف المحوّل منه.";setRentalStep(4);
+ }catch(error){$("rentalRequestMessage").textContent="تعذر إكمال الطلب: "+(error.message||"خطأ غير معروف");}
+ finally{button.disabled=false;button.textContent="تأكيد وإنشاء الطلب";}
 });
 function checkGroup(name){
  const n=(name||"").toLocaleLowerCase("ar");

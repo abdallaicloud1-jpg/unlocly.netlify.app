@@ -661,3 +661,135 @@ async function init() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
 else init();
+
+
+// Unlocly Service Compare, Care reports, and customer Rental/Activation Passport.
+function initCompareAndCare() {
+  const catalog = $("servicesGrid");
+  if (catalog && !$("uxServiceCompare")) {
+    const root = el("section","ux-smartdesk"); root.id="uxServiceCompare";
+    root.append(el("span","ux-eyebrow","UNLOCLY SERVICE COMPARE"));
+    root.append(el("h3","","قارن الخدمات قبل ما تطلب"));
+    root.append(el("p","","اختار خدمات من نفس القسم لمقارنة السعر والمتطلبات والمدة وطريقة التنفيذ."));
+    const controls=el("div","ux-smart-input");
+    const category=el("select"); category.id="uxCompareCategory";
+    category.style.cssText="flex:1;min-width:180px;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit";
+    const go=el("button","btn","عرض المقارنة");go.type="button";
+    controls.append(category,go);root.append(controls);
+    const choices=el("div","ux-smart-results");choices.id="uxCompareChoices";root.append(choices);
+    const result=el("div","ux-smart-results");result.id="uxCompareResult";root.append(result);
+    catalog.parentNode.insertBefore(root,catalog);
+    const render=()=>{
+      if(!servicesCache.length){choices.replaceChildren(el("div","ux-empty","جاري تحميل الخدمات النشطة..."));return;}
+      const categories=[...new Map(servicesCache.filter(s=>s.category).map(s=>[s.category.id,s.category])).values()];
+      const previous=category.value;
+      category.replaceChildren(new Option("اختر القسم",""));
+      categories.forEach(c=>category.add(new Option(c.name_ar,c.id)));
+      if(categories.some(c=>c.id===previous))category.value=previous;
+      choices.replaceChildren();
+      const selected=category.value;
+      const list=servicesCache.filter(s=>!selected||s.category_id===selected);
+      if(!list.length){choices.append(el("div","ux-empty","لا توجد خدمات نشطة في هذا القسم حاليًا."));return;}
+      for(const service of list){
+        const label=el("label","ux-smart-card");
+        const check=el("input");check.type="checkbox";check.value=service.id;check.style.marginInlineEnd="8px";
+        label.append(check,el("strong","",service.name_ar));
+        label.append(el("div","ux-muted",service.price==null?"السعر بعد مراجعة الطلب":Number(service.price).toLocaleString("ar-EG")+" "+(service.currency||"EGP")));
+        choices.append(label);
+      }
+    };
+    category.addEventListener("change",render);
+    go.addEventListener("click",()=>{
+      const ids=[...choices.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+      result.replaceChildren();
+      if(ids.length<2||ids.length>4){result.append(el("div","ux-empty","اختار خدمتين إلى أربع خدمات للمقارنة."));return;}
+      for(const s of servicesCache.filter(item=>ids.includes(item.id))){
+        const card=el("article","ux-smart-card");
+        card.append(el("h4","",s.name_ar));
+        card.append(el("div","ux-smart-meta",s.price==null?"السعر غير محدد":Number(s.price).toLocaleString("ar-EG")+" "+(s.currency||"EGP")));
+        card.append(el("p","ux-muted",s.estimated_hours?("المدة التقديرية: "+s.estimated_hours+" ساعة"):"المدة تحدد بعد المراجعة"));
+        card.append(el("p","ux-muted","التنفيذ: "+(s.provider_id?"مزود مرتبط؛ الجاهزية تحتاج تحقق":"مراجعة فريق Unlocly")));
+        const req=serviceRequirements(s);if(req)card.append(el("p","ux-muted","المتطلبات: "+req));
+        if(s.description_ar)card.append(el("p","ux-muted",s.description_ar));
+        result.append(card);
+      }
+      result.prepend(el("div","ux-muted","المقارنة مبنية على بيانات الكتالوج الحالية؛ السعر والمدة النهائيان يخضعان لتأكيد الطلب."));
+    });
+    if(servicesCache.length)render();
+    else window.addEventListener("unlocly:catalog-ready",render,{once:true});
+  }
+}
+
+function ensurePassportAndCare() {
+  const panel=$("accountPanel"),tabs=panel?.querySelector(".customer-account-tabs");
+  if(!panel||!tabs||$("uxPassportCarePanel"))return;
+  const tab=el("button","customer-tab","التأجيرات والتفعيلات");tab.type="button";tab.dataset.customerTab="passports";tabs.append(tab);
+  const section=el("section","customer-settings-panel ux-device-panel");section.id="uxPassportCarePanel";section.hidden=true;
+  section.append(el("span","ux-eyebrow","UNLOCLY PASSPORT"));
+  section.append(el("h3","","سجل التأجيرات والتفعيلات"));
+  section.append(el("p","","هنا هتلاقي السجلات التي أضافها فريق Unlocly لحسابك، مع الحالة وتاريخ البداية والانتهاء."));
+  const list=el("div","ux-device-list");list.id="uxPassportList";section.append(list);
+  const care=el("div","ux-device-panel");care.style.marginTop="18px";
+  care.append(el("h3","","Unlocly Care — تقرير خدماتك"));
+  care.append(el("p","","صدّر سجل طلباتك ونتائج الردود المسجلة على حسابك في ملف CSV."));
+  const exportBtn=el("button","btn","تصدير تقرير خدماتي");exportBtn.type="button";
+  const status=el("div","ux-muted");status.id="uxCareStatus";
+  care.append(exportBtn,status);section.append(care);
+  const anchor=$("customerQuickChecksPanel")||panel.querySelector(".customer-account-tabs");
+  anchor.insertAdjacentElement("afterend",section);
+  tab.addEventListener("click",()=>{
+    panel.querySelectorAll("[data-customer-tab]").forEach(b=>b.classList.toggle("active",b===tab));
+    panel.querySelectorAll(".customer-settings-panel").forEach(p=>p.hidden=p!==section);
+    ["myOrders","myNotifications"].forEach(id=>{if($(id)){$(id).hidden=true;$(id).previousElementSibling && ($ (id).previousElementSibling.hidden=true);}});
+    $("myWallet")?.closest(".account-wallet")?.setAttribute("hidden","");
+    void loadCustomerPassports();
+  });
+  async function loadCustomerPassports(){
+    list.replaceChildren(el("div","ux-empty","جاري تحميل سجلاتك..."));
+    const {data,error}=await supabase.from("customer_service_passports")
+      .select("id,service_kind,title,reference_code,status,started_at,expires_at,customer_note,created_at")
+      .eq("customer_id",activeUser.id).order("created_at",{ascending:false}).limit(100);
+    list.replaceChildren();
+    if(error){list.append(el("div","ux-empty","تعذر تحميل السجلات حاليًا."));return;}
+    if(!data?.length){list.append(el("div","ux-empty","لا توجد تأجيرات أو تفعيلات مسجلة على حسابك حتى الآن."));return;}
+    for(const item of data){
+      const card=el("article","ux-device-card");
+      const kind=item.service_kind==="rental"?"تأجير":item.service_kind==="activation"?"تفعيل":"خدمة";
+      card.append(el("h4","",item.title));
+      card.append(el("div","ux-muted",kind+" · "+({active:"نشط",expired:"منتهي",revoked:"ملغي",completed:"مكتمل",pending:"قيد المراجعة"}[item.status]||item.status)));
+      if(item.reference_code)card.append(el("small","","المرجع: "+item.reference_code));
+      if(item.started_at)card.append(el("small","","البداية: "+new Date(item.started_at).toLocaleString("ar-EG")));
+      if(item.expires_at)card.append(el("small","","الانتهاء: "+new Date(item.expires_at).toLocaleString("ar-EG")));
+      if(item.customer_note)card.append(el("p","ux-muted",item.customer_note));
+      list.append(card);
+    }
+  }
+  exportBtn.addEventListener("click",async()=>{
+    exportBtn.disabled=true;status.textContent="جاري تجهيز التقرير...";
+    try{
+      const {data,error}=await supabase.from("orders")
+        .select("order_number,service_name_snapshot,status,payment_status,quoted_amount,currency,created_at,response_code,response_message,responded_at")
+        .eq("customer_id",activeUser.id).order("created_at",{ascending:false}).limit(1000);
+      if(error)throw error;
+      const rows=[["رقم الطلب","الخدمة","الحالة","حالة الدفع","المبلغ","العملة","تاريخ الطلب","كود الرد","النتيجة المسجلة","تاريخ الرد"]];
+      for(const o of data||[])rows.push([o.order_number,o.service_name_snapshot,statusLabels[o.status]||o.status,o.payment_status,o.quoted_amount??"",o.currency,o.created_at,o.response_code||"",o.response_message||"",o.responded_at||""]);
+      downloadCsv("Unlocly-Care-Orders.csv",rows);status.textContent="تم تجهيز التقرير من سجلات حسابك.";
+    }catch(e){status.textContent="تعذر إنشاء التقرير. حاول مرة أخرى.";}
+    finally{exportBtn.disabled=false;}
+  });
+}
+
+const previousInit=init;
+async function initExtendedExperience(){
+  await previousInit();
+  initCompareAndCare();
+  const account=$("accountPanel");
+  if(account){
+    const {data}=await supabase.auth.getSession();
+    activeUser=data?.session?.user||activeUser;
+    if(activeUser)ensurePassportAndCare();
+    supabase.auth.onAuthStateChange((_event,session)=>{activeUser=session?.user||null;if(activeUser)ensurePassportAndCare();});
+  }
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>void initExtendedExperience(),{once:true});
+else void initExtendedExperience();

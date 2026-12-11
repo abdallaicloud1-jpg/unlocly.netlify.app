@@ -34,6 +34,14 @@ function addStyles() {
   const style = el("style");
   style.id = "unlocly-experience-styles";
   style.textContent = `
+    .ux-batch-studio{margin:12px 0;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+    .ux-batch-studio h3{margin:5px 0;font-size:1rem}
+    .ux-batch-studio p{margin:4px 0 10px}
+    .ux-batch-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .ux-batch-file{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:9px;padding:8px 11px;font-size:.82rem;cursor:pointer}
+    .ux-batch-file input{max-width:190px;font-size:.75rem}
+    .ux-batch-preview{margin-top:10px;display:grid;gap:7px}
+    .ux-batch-summary{display:flex;gap:7px;flex-wrap:wrap}
     .ux-smartdesk{margin:18px 0 22px;padding:20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,var(--panel),var(--panel-2));}
     .ux-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:1px;color:var(--text-dim)}
     .ux-smartdesk h3,.ux-device-panel h3{margin:5px 0 7px;font-size:1.12rem}
@@ -62,6 +70,148 @@ function addStyles() {
     @media(max-width:560px){.ux-smart-input{flex-direction:column}.ux-device-form{grid-template-columns:1fr}.ux-device-form .wide{grid-column:auto}}
   `;
   document.head.append(style);
+}
+
+
+function parseBatchValues(raw) {
+  const values = String(raw || "").replace(/^\uFEFF/, "").split(/[\r\n,;\t]+/)
+    .map(value => value.trim().replace(/^["']|["']$/g, "").trim())
+    .filter(Boolean);
+  const normalized = [];
+  const seen = new Set();
+  let duplicates = 0;
+  for (const value of values) {
+    const key = value.toLocaleUpperCase("en-US");
+    if (seen.has(key)) { duplicates++; continue; }
+    seen.add(key); normalized.push(value);
+  }
+  return { values: normalized, total: values.length, duplicates, invalid: normalized.filter(v => v.length < 4 || v.length > 120).length };
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  return '"' + text.replace(/"/g, '""') + '"';
+}
+
+function downloadCsv(filename, rows) {
+  const csv = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const anchor = el("a");
+  anchor.href = url; anchor.download = filename; anchor.hidden = true;
+  document.body.append(anchor); anchor.click(); anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportQuickCheckReport() {
+  if (!activeUser) return;
+  const buttons = [...document.querySelectorAll("[data-ux-export-checks]")];
+  buttons.forEach(button => { button.disabled = true; button.textContent = "جاري تجهيز التقرير..."; });
+  try {
+    const { data, error } = await supabase.from("quick_check_items")
+      .select("identifier_type,identifier_value,status,result_text,created_at,completed_at,services(name_ar)")
+      .eq("user_id", activeUser.id).order("created_at", { ascending: false }).limit(1000);
+    if (error) throw error;
+    const rows = [["نوع الرقم","الرقم","الخدمة","الحالة","النتيجة","تاريخ الإنشاء","تاريخ الاكتمال"]];
+    for (const item of data || []) rows.push([
+      item.identifier_type, item.identifier_value, item.services?.name_ar || "فحص",
+      statusLabels[item.status] || item.status, item.result_text || "",
+      new Date(item.created_at).toLocaleString("en-GB"),
+      item.completed_at ? new Date(item.completed_at).toLocaleString("en-GB") : ""
+    ]);
+    downloadCsv("Unlocly-Quick-Checks.csv", rows);
+    buttons.forEach(button => button.textContent = "تصدير سجل الفحوصات");
+  } catch (error) {
+    buttons.forEach(button => button.textContent = "تعذر التصدير — حاول مجددًا");
+    console.error("Unlocly report export:", error);
+  } finally {
+    buttons.forEach(button => { button.disabled = false; });
+  }
+}
+
+function initBatchStudio() {
+  const textarea = $("quickCheckIdentifiers"), submit = $("quickCheckSubmitBtn");
+  const card = document.querySelector(".quick-check-card");
+  if (!textarea || !submit || !card || $("uxBatchStudio")) return;
+  const panel = el("section", "ux-batch-studio");
+  panel.id = "uxBatchStudio";
+  panel.append(el("span","ux-eyebrow","UNLOCLY BATCH STUDIO"));
+  panel.append(el("h3","","إدارة الفحص الجماعي"));
+  panel.append(el("p","ux-muted","الصق الأرقام أو استورد ملف CSV / TXT. هنراجع التكرار والتنسيق قبل إنشاء الطلب. الحد الحالي 25 رقمًا لكل طلب."));
+  const tools = el("div","ux-batch-tools");
+  const fileLabel = el("label","ux-batch-file","استيراد ملف CSV أو TXT");
+  const file = el("input"); file.type = "file"; file.accept = ".csv,.txt,text/csv,text/plain"; file.id = "uxBatchFile";
+  fileLabel.append(file);
+  const normalize = el("button","btn btn-ghost","تنظيم القائمة"); normalize.type = "button";
+  tools.append(fileLabel,normalize);
+  const preview = el("div","ux-batch-preview"); preview.id = "uxBatchPreview"; preview.setAttribute("aria-live","polite");
+  preview.append(el("div","ux-empty","أضف الأرقام لعرض ملخص القائمة."));
+  panel.append(tools,preview);
+  const actions = card.querySelector(".quick-check-actions");
+  if (actions) actions.insertAdjacentElement("beforebegin",panel);
+  else card.append(panel);
+  const update = () => {
+    const parsed = parseBatchValues(textarea.value);
+    preview.replaceChildren();
+    const summary = el("div","ux-batch-summary");
+    summary.append(el("span","ux-chip","الإجمالي: "+parsed.total));
+    summary.append(el("span","ux-chip","أرقام فريدة: "+parsed.values.length));
+    summary.append(el("span","ux-chip","مكرر تم اكتشافه: "+parsed.duplicates));
+    summary.append(el("span","ux-chip","تنسيق غير صالح: "+parsed.invalid));
+    preview.append(summary);
+    if (parsed.values.length > 25) preview.append(el("div","ux-empty","القائمة أكبر من الحد المسموح. قسّمها إلى طلبات منفصلة لا تتجاوز 25 رقمًا."));
+    else if (parsed.invalid) preview.append(el("div","ux-empty","راجع الأرقام التي يقل طولها عن 4 أو يزيد عن 120 حرفًا."));
+    else if (parsed.values.length) preview.append(el("div","ux-muted","القائمة جاهزة للمراجعة النهائية قبل إرسال الطلب."));
+    else preview.append(el("div","ux-empty","أضف رقمًا واحدًا على الأقل."));
+  };
+  textarea.addEventListener("input",update);
+  normalize.addEventListener("click",() => {
+    const parsed = parseBatchValues(textarea.value);
+    textarea.value = parsed.values.join("\n");
+    update();
+    textarea.focus();
+  });
+  file.addEventListener("change",async() => {
+    const selected = file.files?.[0]; if (!selected) return;
+    if (selected.size > 1024 * 1024) { preview.replaceChildren(el("div","ux-empty","الملف أكبر من 1 ميجابايت.")); file.value=""; return; }
+    try {
+      const content = await selected.text();
+      const parsed = parseBatchValues(content);
+      textarea.value = parsed.values.join("\n");
+      update();
+      if (parsed.duplicates) preview.append(el("div","ux-muted","تم استبعاد "+parsed.duplicates+" رقم مكرر من الملف."));
+    } catch (_) { preview.replaceChildren(el("div","ux-empty","تعذر قراءة الملف. استخدم CSV أو TXT بترميز UTF-8.")); }
+  });
+  submit.addEventListener("click",event => {
+    const parsed = parseBatchValues(textarea.value);
+    if (parsed.values.length > 25 || !parsed.values.length || parsed.invalid) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      update();
+      $("quickCheckMessage").textContent = parsed.values.length > 25
+        ? "الحد الأقصى 25 رقمًا في الطلب الواحد. قسّم القائمة أولًا."
+        : parsed.invalid ? "راجع تنسيق الأرقام؛ الطول المقبول من 4 إلى 120 حرفًا." : "أدخل رقمًا واحدًا على الأقل.";
+      return;
+    }
+    textarea.value = parsed.values.join("\n");
+    if (parsed.duplicates) $("quickCheckMessage").textContent = "تم استبعاد "+parsed.duplicates+" رقم مكرر. راجع القائمة ثم أكمل الطلب.";
+  }, true);
+  window.UnloclyBatchStudio = { getValues: () => parseBatchValues(textarea.value).values };
+  const exportButtons = [];
+  const addExport = root => {
+    if (!root || root.querySelector("[data-ux-export-checks]")) return;
+    const button = el("button","btn btn-ghost","تصدير سجل الفحوصات");
+    button.type = "button"; button.dataset.uxExportChecks = "1";
+    button.addEventListener("click",exportQuickCheckReport);
+    root.insertAdjacentElement("beforebegin",button);
+    exportButtons.push(button);
+  };
+  addExport($("quickCheckHistory"));
+  addExport($("customerQuickChecks"));
+  const observer = new MutationObserver(() => {
+    addExport($("quickCheckHistory")); addExport($("customerQuickChecks"));
+  });
+  observer.observe(card,{childList:true,subtree:true});
+  if ($("accountPanel")) observer.observe($("accountPanel"),{childList:true,subtree:true});
+  update();
 }
 
 function renderSmartDesk() {
@@ -472,6 +622,7 @@ function onSession(user) {
 
 async function init() {
   addStyles();
+  initBatchStudio();
   renderSmartDesk();
   try {
     const { data } = await supabase.auth.getSession();

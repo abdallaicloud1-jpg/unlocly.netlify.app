@@ -869,6 +869,21 @@ function quickCheckServices(){
  rows.forEach(s=>select.add(new Option(s.name_ar+" — "+s.price+" "+s.currency,s.id)));
  if(!rows.length)select.add(new Option("لا توجد خدمات فحص مفعّلة حاليًا",""));
 }
+$("guestTrackBtn")?.addEventListener("click",async()=>{
+ const button=$("guestTrackBtn"),root=$("guestTrackResult"),orderNumber=Number($("guestTrackNumber").value),token=$("guestTrackToken").value.trim();
+ if(!Number.isSafeInteger(orderNumber)||orderNumber<1||token.length!==48){root.textContent="أدخل رقم طلب صحيحًا ورمز متابعة مكوّنًا من 48 حرفًا.";return;}
+ button.disabled=true;root.textContent="جاري التحقق من بيانات الطلب...";
+ try{
+  const {data,error}=await supabase.rpc("get_guest_order_status",{p_order_number:orderNumber,p_tracking_token:token});if(error)throw error;
+  const statusNames={pending:"بانتظار المراجعة",pending_payment:"بانتظار الدفع",payment_verification:"مراجعة التحويل",paid:"تم الدفع",confirmed:"تم التأكيد",in_progress:"قيد التنفيذ",waiting_customer:"بانتظار ردك",completed:"مكتمل",rejected:"مرفوض",cancelled:"ملغي"};
+  const paymentNames={unpaid:"غير مدفوع",pending:"قيد مراجعة الدفع",pending_review:"قيد مراجعة الدفع",confirmed:"تم التأكيد",paid:"تم الدفع",partial:"دفعة جزئية",rejected:"مرفوض"};
+  const summary=document.createElement("p");summary.textContent="طلب #"+data.order_number+" · "+data.service_name+" · الحالة: "+(statusNames[data.status]||data.status)+" · الدفع: "+(paymentNames[data.payment_status]||data.payment_status);
+  const {data:checks,error:checksError}=await supabase.rpc("get_guest_quick_check_items",{p_order_number:orderNumber,p_tracking_token:token});
+  root.replaceChildren(summary);
+  if(!checksError&&checks?.length){const heading=document.createElement("h4");heading.textContent="نتائج الفحص لكل رقم";root.append(heading);checks.forEach(item=>{const line=document.createElement("article");line.className="quick-check-entry";const b=document.createElement("b");b.textContent=item.identifier_type.toUpperCase()+" · "+item.identifier_value;const state=document.createElement("small");state.textContent=({pending_manual:"بانتظار المراجعة",processing:"قيد الفحص",needs_info:"مطلوب بيانات إضافية",completed:"مكتمل",rejected:"مرفوض"})[item.status]||item.status;line.append(b,state);if(item.result_text){const result=document.createElement("p");result.textContent=item.result_text;line.append(result);}root.append(line);});}
+ }catch(e){root.textContent="لم نتمكن من العثور على الطلب. تأكد من رقم الطلب ورمز المتابعة.";}
+ finally{button.disabled=false;}
+});
 async function loadQuickCheckHistory(){
  const root=$("quickCheckHistory");if(!root)return;
  if(!currentUser){root.textContent="سجّل الدخول لعرض سجل الفحوصات المحفوظ.";return;}
@@ -918,6 +933,7 @@ async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
   $("accountPanel").hidden = false;
+  showCustomerTab("orders");
   $("authTitle").textContent = "حسابي";
   $("accountName").textContent = currentUser.user_metadata?.display_name || "حساب العميل";
   $("accountEmail").textContent = currentUser.email || "";

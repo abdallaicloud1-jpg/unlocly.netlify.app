@@ -184,6 +184,11 @@ function collectServiceRequestFields(){
 }
 function openServiceOrder(service) {
   selectedOrderService = service;
+  window.__unloclySelectedServiceId = service.id;
+  window.__unloclyBaseServicePrice = service.price == null ? "" : String(service.price);
+  window.__unloclyCurrentUser = currentUser || null;
+  const couponInput=document.getElementById("unloclyCouponCode");if(couponInput)couponInput.value="";
+  const couponResult=document.getElementById("unloclyCouponResult");if(couponResult)couponResult.textContent="الكوبون متاح لحسابات العملاء المسجلة فقط.";
   $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
   $("orderServiceIcon").textContent = service.service_type === "diagnostics" ? "🔎" : service.service_type === "repair" ? "🛠️" : "📱";
   $("orderServicePrice").textContent = service.price == null ? "يحدد بعد مراجعة الطلب" : new Intl.NumberFormat("ar-EG").format(service.price) + " " + (service.currency || "EGP");

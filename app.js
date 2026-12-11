@@ -719,11 +719,23 @@ $("homeAllOrdersBtn")?.addEventListener("click",()=>currentUser?showAccount():op
 async function loadCustomerNotifications(){
  const root=$("myNotifications");if(!root||!currentUser)return;
  root.textContent="جاري تحميل الإشعارات...";
- const {data,error}=await supabase.from("notifications").select("id,title,body,created_at,read_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(15);
+ const [{data,error},{data:prefsRow}]=await Promise.all([
+  supabase.from("notifications").select("id,title,body,created_at,read_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
+  supabase.from("customer_preferences").select("notification_preferences").eq("user_id",currentUser.id).maybeSingle()
+ ]);
  root.replaceChildren();
  if(error){root.textContent="تعذر تحميل الإشعارات.";return;}
  if(!data?.length){root.textContent="لا توجد إشعارات جديدة.";return;}
- data.forEach(item=>{
+ const prefs=prefsRow?.notification_preferences||{orders:true,support:true,wallet:true,security:true};
+ const visible=data.filter(item=>{
+  const text=(item.title+" "+item.body).toLowerCase();
+  if(/أمان|دخول|جلسة|تحقق|حماية|security|login/i.test(text))return prefs.security!==false;
+  if(/رصيد|محفظة|تحويل|إيداع|سحب|wallet|deposit/i.test(text))return prefs.wallet!==false;
+  if(/دعم|تذكرة|رد فني|support|ticket/i.test(text))return prefs.support!==false;
+  return prefs.orders!==false;
+ });
+ if(!visible.length){root.textContent="لا توجد إشعارات ضمن الأنواع التي فعّلتها.";return;}
+ visible.forEach(item=>{
   const row=document.createElement("article");row.className="my-order";
   const title=document.createElement("b");title.textContent=item.title;
   const body=document.createElement("p");body.textContent=item.body;body.style.margin="5px 0";

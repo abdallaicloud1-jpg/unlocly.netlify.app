@@ -49,6 +49,24 @@ function installCouponWidget(){
  };
 }
 
-function start(){if(!window.supabaseClient)return;installAdmin();installCustomer();installCouponWidget();publicContent();$("view-owner")?.addEventListener("click",function(e){var b=e.target.closest(".admin-nav[data-panel]");if(b&&["coupons","referrals","sla","audit","reviews","promotions","health"].includes(b.dataset.panel))open(b.dataset.panel,b.textContent.trim());});document.addEventListener("click",function(e){if(["accountBtn","mobileAccountBtn","homeAllOrdersBtn"].includes(e.target.id))setTimeout(loadCustomer,700);});if(window.supabaseClient.auth?.onAuthStateChange)window.supabaseClient.auth.onAuthStateChange(function(){setTimeout(loadCustomer,500);});}
+
+async function renderLivePromotions(){
+ var zone=document.querySelector(".campaign-zone");
+ if(!zone||$("bsLivePromotions"))return;
+ var host=document.createElement("div");host.id="bsLivePromotions";host.className="suite-live-promotions";zone.append(host);
+ try{
+  var r=await window.supabaseClient.from("promotions").select("id,title_ar,body_ar,image_path").eq("is_active",true).order("sort_order").limit(8);
+  if(r.error)throw r.error;
+  (r.data||[]).forEach(function(p){
+   var card=document.createElement("article");card.className="admin-card";
+   var title=document.createElement("h3");title.textContent=p.title_ar;card.append(title);
+   if(p.body_ar){var body=document.createElement("p");body.textContent=p.body_ar;card.append(body);}
+   if(p.image_path){var img=document.createElement("img");img.src=p.image_path;img.alt="";img.loading="lazy";img.style.maxWidth="100%";img.style.borderRadius="12px";card.append(img);}
+   host.append(card);
+  });
+ }catch(e){host.textContent="تعذر تحميل الحملات حاليًا.";}
+}
+
+function start(){if(!window.supabaseClient)return;installAdmin();installCustomer();installCouponWidget();publicContent();renderLivePromotions();$("view-owner")?.addEventListener("click",function(e){var b=e.target.closest(".admin-nav[data-panel]");if(b&&["coupons","referrals","sla","audit","reviews","promotions","health"].includes(b.dataset.panel))open(b.dataset.panel,b.textContent.trim());});document.addEventListener("click",function(e){if(["accountBtn","mobileAccountBtn","homeAllOrdersBtn"].includes(e.target.id))setTimeout(loadCustomer,700);});if(window.supabaseClient.auth?.onAuthStateChange)window.supabaseClient.auth.onAuthStateChange(function(){setTimeout(loadCustomer,500);});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();

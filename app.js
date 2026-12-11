@@ -1555,11 +1555,14 @@ async function loadAdminSupportTickets(){
    const title=document.createElement("b");title.textContent=ticket.subject+" · "+(ticket.customer_name||"عميل");
    const meta=document.createElement("small");meta.textContent="التصنيف: "+ticket.category+" · الحالة: "+ticket.status+" · "+new Date(ticket.created_at).toLocaleString("ar-EG");
    const last=document.createElement("p");last.textContent=ticket.last_message||"لا توجد رسائل.";
+   const thread=document.createElement("div");thread.className="ticket-thread";thread.hidden=true;
+   const show=document.createElement("button");show.type="button";show.className="btn btn-ghost";show.textContent="عرض المحادثة كاملة";
+   show.addEventListener("click",async()=>{show.disabled=true;try{const messages=await adminCall("admin_get_support_ticket_messages",{p_ticket_id:ticket.id});thread.replaceChildren();messages.forEach(m=>{const line=document.createElement("p");line.className="ticket-message "+(m.sender_role==="staff"?"from-staff":"from-customer");line.textContent=(m.sender_name||"")+": "+m.message;thread.append(line);});thread.hidden=false;show.textContent="تحديث المحادثة";}catch(e){thread.textContent="تعذر تحميل المحادثة: "+e.message;thread.hidden=false;}finally{show.disabled=false;}});
    const reply=document.createElement("textarea");reply.rows=3;reply.maxLength=5000;reply.placeholder="اكتب رد الدعم الفني...";
    const status=document.createElement("select");["waiting_customer","in_progress","resolved","closed"].forEach(v=>status.add(new Option(({waiting_customer:"بانتظار العميل",in_progress:"قيد المعالجة",resolved:"تم الحل",closed:"مغلقة"})[v],v)));
    const send=document.createElement("button");send.type="button";send.className="btn";send.textContent="إرسال الرد";
    send.addEventListener("click",async()=>{if(!reply.value.trim())return;send.disabled=true;try{await adminCall("admin_reply_support_ticket",{p_ticket_id:ticket.id,p_message:reply.value.trim(),p_status:status.value});adminNotice("تم إرسال الرد للعميل.");await loadAdminSupportTickets();}catch(e){adminNotice(e.message,true);send.disabled=false;}});
-   card.append(title,meta,last,reply,status,send);root.append(card);
+   card.append(title,meta,last,show,thread,reply,status,send);root.append(card);
   });
  }catch(e){root.textContent="تعذر تحميل تذاكر الدعم: "+e.message;}
 }

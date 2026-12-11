@@ -2351,7 +2351,7 @@ async function loadTechnicianWorkspace(){
  assignedRoot.textContent="جاري تحميل الطلبات والفنيين...";
  try{
   const [orders,staff]=await Promise.all([adminCall("admin_list_orders"),adminCall("owner_list_technicians")]);
-  const eligible=(staff||[]).filter(s=>s.is_active&&s.permissions?.["orders.manage"]);
+  const eligible=(staff||[]).filter(s=>s.is_active&&(s.role==="technician"||s.role==="support"||s.role==="manager"||s.permissions?.["orders.manage"]));
   if(!orders?.length){assignedRoot.textContent="لا توجد طلبات مسجلة.";return;}
   const rows=orders.map(o=>{
    const select=document.createElement("select");select.add(new Option("اختر فنيًا",""));

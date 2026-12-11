@@ -50,6 +50,8 @@ let serviceCache = [];
 let selectedOrderService = null;
 let selectedOrderPayment = null;
 let selectedRentalTool = null;
+let quickCheckPending = null;
+let customerMfaFactorId = null;
 
 function message(text, type = "") {
   authMessage.textContent = text;
@@ -251,6 +253,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const wa=document.createElement("a");wa.href="https://wa.me/201018945038?text="+encodeURIComponent("مرحبًا، أرسلت طلب رقم "+orderNumber+" على Unlocly. وسيلة الدفع: "+selectedOrderPayment.name+". رقم الموبايل الذي حوّلت منه: "+payerPhone+". المبلغ الذي حوّلته: "+claimedAmount+" جنيه. سأرفق صورة الإيصال هنا.");wa.target="_blank";wa.rel="noopener noreferrer";wa.className="btn";wa.textContent="إرسال تفاصيل التحويل عبر واتساب";
   $("orderResult").append(resultText,wa);
   if(currentUser)await showAccount("orders");
+  if(currentUser&&quickCheckPending){for(const value of quickCheckPending.values){await supabase.from("quick_check_history").insert({user_id:currentUser.id,service_id:quickCheckPending.serviceId,order_id:orderId,identifier_type:quickCheckPending.type,identifier_value:value});}quickCheckPending=null;await loadQuickCheckHistory();}
  }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
 });
@@ -643,6 +646,7 @@ async function loadServices(){
    serviceCache.filter(service=>service.status==="active"&&Number(service.price)>0).forEach(service=>select.add(new Option(service.name_ar,service.id)));
   }
   renderCatalogCategories();
+  quickCheckServices();
   const categoryCount=$("homeCategoryCount");if(categoryCount)categoryCount.textContent=String(catalogCategories.length);
   const serviceCount=$("homeServiceCount");if(serviceCount)serviceCount.textContent=String(serviceCache.length);
   if(serviceResult.status==="rejected"||(serviceResult.status==="fulfilled"&&serviceResult.value.error)){
@@ -725,6 +729,138 @@ async function loadCustomerNotifications(){
   row.append(title,body,date);root.append(row);
  });
 }
+async function loadCustomerPreferences(){
+ if(!currentUser)return;
+ const msg=$("customerPreferencesMessage");if(msg)msg.textContent="جاري تحميل الإعدادات...";
+ let {data,error}=await supabase.from("customer_preferences").select("*").eq("user_id",currentUser.id).maybeSingle();
+ if(error){if(msg)msg.textContent="تعذر تحميل الإعدادات.";return;}
+ if(!data){
+  const created=await supabase.from("customer_preferences").upsert({user_id:currentUser.id,full_name:currentUser.user_metadata?.display_name||"",preferred_currency:"EGP",notification_preferences:{orders:true,support:true,wallet:true,security:true}},{onConflict:"user_id"}).select("*").maybeSingle();
+  data=created.data;if(created.error){if(msg)msg.textContent="تعذر إنشاء إعدادات الحساب.";return;}
+ }
+ $("customerFullName").value=data.full_name||currentUser.user_metadata?.display_name||"";
+ $("customerPreferredCurrency").value=data.preferred_currency||"EGP";
+ $("customerWhatsApp").value=data.whatsapp||"";
+ $("customerFacebook").value=data.facebook_url||"";
+ $("customerTelegram").value=data.telegram_username||"";
+ const prefs=data.notification_preferences||{};
+ $("notifyOrders").checked=prefs.orders!==false;$("notifySupport").checked=prefs.support!==false;$("notifyWallet").checked=prefs.wallet!==false;$("notifySecurity").checked=prefs.security!==false;
+ if(msg)msg.textContent="";
+}
+$("customerPreferencesForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();if(!currentUser)return;
+ const button=event.currentTarget.querySelector('button[type="submit"]'),msg=$("customerPreferencesMessage");button.disabled=true;if(msg)msg.textContent="جاري الحفظ...";
+ try{
+  const fullName=$("customerFullName").value.trim();
+  const payload={user_id:currentUser.id,full_name:fullName,preferred_currency:$("customerPreferredCurrency").value,whatsapp:$("customerWhatsApp").value.trim(),facebook_url:$("customerFacebook").value.trim(),telegram_username:$("customerTelegram").value.trim().replace(/^@/,""),notification_preferences:{orders:$("notifyOrders").checked,support:$("notifySupport").checked,wallet:$("notifyWallet").checked,security:$("notifySecurity").checked},updated_at:new Date().toISOString()};
+  const {error}=await supabase.from("customer_preferences").upsert(payload,{onConflict:"user_id"});if(error)throw error;
+  if(fullName){const updated=await supabase.auth.updateUser({data:{display_name:fullName}});if(updated.error)throw updated.error;$("accountName").textContent=fullName;}
+  if(msg)msg.textContent="تم حفظ إعدادات الحساب.";
+ }catch(error){if(msg)msg.textContent="تعذر الحفظ: "+(error.message||error);}
+ finally{button.disabled=false;}
+});
+function showCustomerTab(name){
+ document.querySelectorAll("[data-customer-tab]").forEach(b=>b.classList.toggle("active",b.dataset.customerTab===name));
+ $("myOrders").closest("h3").hidden=name!=="orders";$("myOrders").hidden=name!=="orders";
+ $("myNotifications").closest("h3").hidden=name!=="orders";$("myNotifications").hidden=name!=="orders";
+ $("myWallet").closest(".account-wallet").hidden=name!=="orders";
+ $("customerSettingsPanel").hidden=name!=="settings";
+ $("customerSecurityPanel").hidden=name!=="security";
+ $("customerFavoritesPanel").hidden=name!=="favorites";
+ if(name==="settings")void loadCustomerPreferences();
+ if(name==="security")void loadCustomerMfa();
+ if(name==="favorites")void loadCustomerFavorites();
+}
+document.querySelectorAll("[data-customer-tab]").forEach(b=>b.addEventListener("click",()=>showCustomerTab(b.dataset.customerTab)));
+async function loadCustomerMfa(){
+ const status=$("customerMfaStatus"),remove=$("customerMfaRemoveBtn");if(!currentUser||!status)return;
+ status.textContent="جاري فحص حالة التحقق بخطوتين...";
+ try{
+  const {data,error}=await supabase.auth.mfa.listFactors();if(error)throw error;
+  const verified=(data?.totp||[]).filter(f=>f.status==="verified");
+  customerMfaFactorId=verified[0]?.id||null;
+  status.textContent=customerMfaFactorId?"التحقق بخطوتين مفعّل عبر تطبيق المصادقة.":"لم يتم تفعيل التحقق بخطوتين بعد.";
+  $("customerMfaEnrollBtn").hidden=!!customerMfaFactorId;remove.hidden=!customerMfaFactorId;
+ }catch(error){status.textContent="تعذر قراءة حالة الأمان: "+(error.message||error);}
+}
+$("customerMfaEnrollBtn")?.addEventListener("click",async()=>{
+ const button=$("customerMfaEnrollBtn"),msg=$("customerMfaMessage");button.disabled=true;
+ try{
+  const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"Unlocly Authenticator"});if(error)throw error;
+  customerMfaFactorId=data.id;$("customerMfaQr").src=data.totp.qr_code;$("customerMfaSecret").textContent="المفتاح الاحتياطي: "+data.totp.secret;$("customerMfaSetup").hidden=false;
+  if(msg)msg.textContent="امسح رمز QR بتطبيق المصادقة ثم أدخل الرمز المكوّن من 6 أرقام.";
+ }catch(error){if(msg)msg.textContent="تعذر بدء الإعداد: "+(error.message||error);}
+ finally{button.disabled=false;}
+});
+$("customerMfaVerifyBtn")?.addEventListener("click",async()=>{
+ const code=$("customerMfaCode").value.trim(),msg=$("customerMfaMessage"),button=$("customerMfaVerifyBtn");
+ if(!/^\d{6}$/.test(code)){msg.textContent="أدخل رمزًا صحيحًا من 6 أرقام.";return;}
+ button.disabled=true;
+ try{
+  const challenge=await supabase.auth.mfa.challenge({factorId:customerMfaFactorId});if(challenge.error)throw challenge.error;
+  const verified=await supabase.auth.mfa.verify({factorId:customerMfaFactorId,challengeId:challenge.data.id,code});if(verified.error)throw verified.error;
+  $("customerMfaSetup").hidden=true;$("customerMfaCode").value="";msg.textContent="تم تفعيل التحقق بخطوتين بنجاح.";await loadCustomerMfa();
+ }catch(error){msg.textContent="لم يتم قبول الرمز: "+(error.message||error);}
+ finally{button.disabled=false;}
+});
+$("customerMfaRemoveBtn")?.addEventListener("click",async()=>{
+ if(!customerMfaFactorId||!confirm("هل تريد إلغاء التحقق بخطوتين لهذا الحساب؟"))return;
+ const msg=$("customerMfaMessage"),button=$("customerMfaRemoveBtn");button.disabled=true;
+ try{const {error}=await supabase.auth.mfa.unenroll({factorId:customerMfaFactorId});if(error)throw error;customerMfaFactorId=null;msg.textContent="تم إلغاء ربط تطبيق المصادقة.";await loadCustomerMfa();}
+ catch(error){msg.textContent="تعذر إلغاء الربط: "+(error.message||error);}
+ finally{button.disabled=false;}
+});
+function quickCheckServices(){
+ const select=$("quickCheckService");if(!select)return;
+ const rows=serviceCache.filter(s=>s.status==="active"&&Number(s.price)>0&&s.service_type==="diagnostics");
+ select.replaceChildren(new Option("اختر خدمة فحص",""));
+ rows.forEach(s=>select.add(new Option(s.name_ar+" — "+s.price+" "+s.currency,s.id)));
+ if(!rows.length)select.add(new Option("لا توجد خدمات فحص مفعّلة حاليًا",""));
+}
+async function loadQuickCheckHistory(){
+ const root=$("quickCheckHistory");if(!root)return;
+ if(!currentUser){root.textContent="سجّل الدخول لحفظ سجل الفحوصات.";return;}
+ const {data,error}=await supabase.from("quick_check_history").select("id,identifier_type,identifier_value,created_at,services(name_ar)").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(10);
+ root.replaceChildren();if(error){root.textContent="تعذر تحميل السجل.";return;}if(!data?.length){root.textContent="لا توجد فحوصات سابقة.";return;}
+ data.forEach(item=>{const row=document.createElement("div");row.className="quick-check-entry";row.textContent=(item.identifier_type==="imei"?"IMEI: ":"Serial: ")+item.identifier_value+" · "+(item.services?.name_ar||"خدمة فحص")+" · "+new Date(item.created_at).toLocaleDateString("ar-EG");root.append(row);});
+}
+async function loadCustomerFavorites(){
+ const root=$("customerFavoritesList"),quick=$("quickCheckFavorites");if(!currentUser){if(root)root.textContent="سجّل الدخول لحفظ المفضلة.";if(quick)quick.textContent="سجّل الدخول لحفظ خدماتك المفضلة.";return;}
+ const {data,error}=await supabase.from("customer_favorites").select("service_id,services(id,name_ar,price,currency)").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+ const targets=[root,quick].filter(Boolean);targets.forEach(el=>el.replaceChildren());
+ if(error){targets.forEach(el=>el.textContent="تعذر تحميل المفضلة.");return;}
+ if(!data?.length){targets.forEach(el=>el.textContent="لم تضف خدمات للمفضلة بعد.");return;}
+ data.forEach(item=>{
+  const service=item.services;if(!service)return;
+  targets.forEach(el=>{
+   const row=document.createElement("div");row.className="customer-favorite-row";
+   const name=document.createElement("span");name.textContent=service.name_ar+" · "+(service.price??"السعر عند الطلب")+" "+(service.currency||"");
+   const actions=document.createElement("span");
+   const open=document.createElement("button");open.type="button";open.className="btn btn-ghost";open.textContent="طلب";open.addEventListener("click",()=>{const full=serviceCache.find(s=>s.id===service.id);if(full)openServiceOrder(full);else $("quickCheckMessage").textContent="الخدمة لم تعد متاحة في الكتالوج.";});
+   const remove=document.createElement("button");remove.type="button";remove.className="btn btn-ghost";remove.textContent="إزالة";remove.addEventListener("click",async()=>{const {error}=await supabase.from("customer_favorites").delete().eq("user_id",currentUser.id).eq("service_id",service.id);if(error){adminNotice?.("تعذر إزالة المفضلة.",true);return;}await loadCustomerFavorites();});
+   actions.append(open,remove);row.append(name,actions);el.append(row);
+  });
+ });
+}
+$("quickCheckFavoriteBtn")?.addEventListener("click",async()=>{
+ const serviceId=$("quickCheckService").value;if(!currentUser){openAuth("login");return;}if(!serviceId){$("quickCheckMessage").textContent="اختر خدمة فحص أولًا.";return;}
+ const {error}=await supabase.from("customer_favorites").upsert({user_id:currentUser.id,service_id:serviceId},{onConflict:"user_id,service_id"});
+ $("quickCheckMessage").textContent=error?"تعذر حفظ الخدمة في المفضلة.":"تمت إضافة الخدمة إلى المفضلة.";await loadCustomerFavorites();
+});
+$("quickCheckSubmitBtn")?.addEventListener("click",()=>{
+ const service=serviceCache.find(s=>s.id===$("quickCheckService").value),type=$("quickCheckType").value;
+ const values=$("quickCheckIdentifiers").value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+ if(!service){$("quickCheckMessage").textContent="اختر خدمة فحص متاحة من القائمة.";return;}
+ if(!values.length||values.length>25||values.some(v=>v.length<4||v.length>120)){ $("quickCheckMessage").textContent="أدخل رقمًا واحدًا على الأقل، وبحد أقصى 25 رقمًا، بطول من 4 إلى 120 حرفًا لكل رقم.";return;}
+ quickCheckPending={type,values,serviceId:service.id};
+ openServiceOrder(service);
+ const current=$("orderNotes").value.trim();
+ $("orderNotes").value=(current?current+"\n\n":"")+"طلب فحص سريع "+(type==="imei"?"IMEI":"Serial")+" ("+values.length+" رقم):\n"+values.join("\n");
+ if(service.request_form_config?.mode==="diagnostics"){
+  $("orderBrand").value="غير محدد";$("orderModel").value="فحص سريع IMEI / Serial";$("orderOwnerConfirm").checked=true;
+ }
+ $("quickCheckMessage").textContent="أكمل بيانات الطلب والدفع لإرسال الفحص. لن تظهر نتيجة فورية قبل ربط مزود الفحص.";
+});
 async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
@@ -773,7 +909,7 @@ async function showAccount(target="orders") {
     }
     orders.append(row);
   });
-  await Promise.all([loadCustomerWallet(),loadCustomerNotifications()]);
+  await Promise.all([loadCustomerWallet(),loadCustomerNotifications(),loadCustomerPreferences(),loadQuickCheckHistory(),loadCustomerFavorites()]);
 }
 $("signOutBtn")?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();

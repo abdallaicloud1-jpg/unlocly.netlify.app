@@ -1730,6 +1730,21 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 .admin-category-image-preview:empty{display:none}.admin-category-image-preview img{display:block;width:min(100%,320px);max-height:180px;object-fit:cover;border-radius:12px;margin:8px 0;border:1px solid var(--border)}
 .category-tile:has(.category-cover){overflow:hidden}.category-tile .category-cover{margin:0 0 14px}
 </style>
+<style id="unlocly-owner-security-center">
+#view-owner-login[hidden]{display:none!important}
+.owner-auth-shell{min-height:100vh;display:grid;grid-template-columns:minmax(280px,.92fr) minmax(360px,1.08fr);background:#151a13;color:#f5f3e9}
+.owner-auth-aside{padding:clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 20% 20%,rgba(211,166,72,.16),transparent 38%),linear-gradient(145deg,#20291c,#131810);border-left:1px solid rgba(255,255,255,.08)}
+.owner-auth-brand{display:flex;align-items:center;gap:13px}.owner-auth-brand>span{width:46px;height:46px;display:grid;place-items:center;border:1px solid #d8ac55;border-radius:15px;color:#e4bc6c;font-size:26px;font-weight:900}.owner-auth-brand b,.owner-auth-brand small{display:block}.owner-auth-brand b{letter-spacing:3px}.owner-auth-brand small{font-size:10px;letter-spacing:3px;color:#a8ad9d}
+.owner-auth-message{max-width:560px}.owner-auth-kicker{font-size:10px;letter-spacing:2.8px;color:#d9ad58;font-weight:900}.owner-auth-message h1{font-size:clamp(30px,4.4vw,54px);line-height:1.35;margin:18px 0}.owner-auth-message h1 em{font-style:normal;color:#e3bd70}.owner-auth-message p{max-width:470px;color:#b8bead;line-height:2;font-size:14px}.owner-auth-points{display:grid;gap:12px;margin-top:30px;color:#e7e7db;font-size:13px}.owner-auth-points span{display:flex;gap:9px}.owner-auth-points span:first-letter{color:#dcb15d}.owner-auth-footer{font-size:9px;letter-spacing:2px;color:#78806d}
+.owner-auth-main{display:grid;place-items:center;padding:32px 22px;background:radial-gradient(circle at 80% 10%,rgba(214,170,82,.1),transparent 34%),#171c14}.owner-auth-card{width:min(100%,460px);padding:clamp(25px,4vw,42px);border:1px solid rgba(224,190,117,.2);border-radius:22px;background:linear-gradient(155deg,rgba(43,51,35,.97),rgba(28,34,24,.98));box-shadow:0 30px 90px rgba(0,0,0,.34)}
+.owner-auth-mobile-brand{display:none;color:#d9ad58;font-size:10px;letter-spacing:2px;font-weight:900}.owner-auth-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:rgba(218,174,91,.12);border:1px solid rgba(218,174,91,.35);color:#e4bd6d;font-size:32px;margin-bottom:24px}.owner-auth-card h2{font-size:29px;margin:8px 0}.owner-auth-subtitle{color:#b4bba8;font-size:13px;line-height:1.9;margin:0 0 25px}
+.owner-auth-field{display:grid;gap:9px;margin:16px 0;color:#e6e8dc;font-size:12px;font-weight:700}.owner-auth-field input{width:100%;min-height:50px;border:1px solid #48513d;border-radius:11px;padding:0 14px;background:#171d14;color:#fff;font:inherit;outline:none}.owner-auth-field input:focus{border-color:#d9ad58;box-shadow:0 0 0 3px rgba(217,173,88,.12)}
+.owner-auth-submit{width:100%;min-height:52px;border:0;border-radius:11px;background:linear-gradient(110deg,#d6a74e,#edcf8a);color:#1b2115;font:inherit;font-weight:900;cursor:pointer;margin-top:10px}.owner-auth-submit span{margin-inline-start:8px}.owner-auth-submit:disabled{opacity:.6;cursor:wait}
+.owner-auth-feedback{min-height:8px;margin-top:12px;font-size:12px;line-height:1.8}.owner-auth-feedback.error{padding:10px 12px;border-radius:9px;background:rgba(180,69,56,.13);color:#ffb7ac}.owner-auth-feedback.success{color:#a9d8aa}
+.owner-auth-bottom{display:grid;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.09);font-size:11px;color:#9ea692}.owner-auth-bottom a{color:#e5c37c;text-decoration:underline}.owner-auth-bottom span{line-height:1.8}
+.admin-top-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-security-status{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--panel-2)}.admin-security-status b{display:block}.admin-security-status small{display:block;color:var(--text-dim);font-size:11px}.admin-security-status .security-dot{width:10px;height:10px;flex:0 0 auto;border-radius:50%;background:#c79b46}.admin-security-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:760px){.owner-auth-shell{grid-template-columns:1fr}.owner-auth-aside{display:none}.owner-auth-main{min-height:100vh;padding:20px 14px}.owner-auth-card{padding:25px 20px}.owner-auth-mobile-brand{display:block;margin-bottom:24px}.admin-security-grid{grid-template-columns:1fr}.admin-top-actions{width:100%}}
+</style>
 </head>
 <body>
 
@@ -1942,6 +1957,37 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 </nav>
 </div>
 
+<div id="view-owner-login" hidden>
+  <main class="owner-auth-shell" dir="rtl">
+    <section class="owner-auth-aside">
+      <div class="owner-auth-brand"><span>U</span><div><b>UNLOCLY</b><small>SECURITY CENTER</small></div></div>
+      <div class="owner-auth-message">
+        <span class="owner-auth-kicker">PRIVATE ADMIN ACCESS</span>
+        <h1>إدارة المنصة تبدأ من<br><em>بوابة آمنة.</em></h1>
+        <p>مساحة دخول مستقلة للمالك، منفصلة عن حسابات العملاء، مع التحقق من الصلاحيات من قاعدة البيانات قبل فتح لوحة الإدارة.</p>
+        <div class="owner-auth-points"><span>✓ تحقق من صلاحية المالك</span><span>✓ متابعة الجلسات والأجهزة</span><span>✓ سجل أحداث الأمان</span></div>
+      </div>
+      <div class="owner-auth-footer">UNLOCLY · OWNER ACCESS · PROTECTED ROUTE</div>
+    </section>
+    <section class="owner-auth-main">
+      <div class="owner-auth-card">
+        <div class="owner-auth-mobile-brand">UNLOCLY · SECURITY CENTER</div>
+        <div class="owner-auth-icon">⌑</div>
+        <span class="owner-auth-kicker">OWNER AUTHENTICATION</span>
+        <h2>دخول المالك</h2>
+        <p class="owner-auth-subtitle">استخدم بيانات حساب المالك المعتمد. حسابات العملاء والموظفين غير مخوّلة للدخول من هذه البوابة.</p>
+        <form id="ownerLoginForm" autocomplete="on">
+          <label class="owner-auth-field">البريد الإلكتروني<input id="ownerLoginEmail" type="email" autocomplete="username" maxlength="254" required placeholder="owner@example.com"></label>
+          <label class="owner-auth-field">كلمة المرور<input id="ownerLoginPassword" type="password" autocomplete="current-password" minlength="8" maxlength="72" required placeholder="كلمة المرور"></label>
+          <button class="owner-auth-submit" id="ownerLoginSubmit" type="submit">تسجيل دخول آمن <span>←</span></button>
+        </form>
+        <div id="ownerLoginMessage" class="owner-auth-feedback" role="status" aria-live="polite"></div>
+        <div class="owner-auth-bottom"><a href="/">العودة إلى واجهة العملاء</a><span>لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.</span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <div id="view-owner" style="display:none">
   <div class="admin-shell" dir="rtl">
     <aside class="admin-sidebar">
@@ -1951,11 +1997,12 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
       <button class="admin-nav" data-panel="services">الخدمات والأسعار</button>
       <button class="admin-nav" data-panel="finance">المحفظة والإيداعات</button>
       <button class="admin-nav" data-panel="staff">الموظفون والصلاحيات</button>
+       <button class="admin-nav" data-panel="security">مركز الأمان</button>
       <button class="admin-nav" data-panel="customers">العملاء</button>
       <a class="admin-nav" href="/">العودة للموقع</a>
     </aside>
     <main class="admin-main">
-      <header class="admin-top"><div><small>مساحة الإدارة الآمنة</small><h1 id="adminPanelTitle">نظرة عامة</h1></div><button class="btn btn-ghost" id="adminRefreshBtn" type="button">تحديث البيانات</button></header>
+      <header class="admin-top"><div><small>مساحة الإدارة الآمنة</small><h1 id="adminPanelTitle">نظرة عامة</h1></div><div class="admin-top-actions"><button class="btn btn-ghost" id="ownerSignOutBtn" type="button">تسجيل خروج آمن</button><button class="btn btn-ghost" id="adminRefreshBtn" type="button">تحديث البيانات</button></div></header>
       <div id="adminNotice" class="admin-notice" role="status">يتم التحقق من صلاحيات الحساب...</div>
       <section class="admin-panel active" id="admin-overview">
         <div class="admin-stats" id="adminStats"></div>
@@ -2034,7 +2081,25 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
         <div class="admin-card"><h3>إضافة موظف</h3><form id="adminStaffForm" class="admin-form"><label>بريد حساب مسجل ومؤكد<input id="staffEmail" type="email" required></label><label>الدور<select id="staffRole"><option value="manager">مدير</option><option value="support">دعم فني</option><option value="finance">مالية</option><option value="catalog">إدارة خدمات</option></select></label><div class="admin-permissions"><label><input type="checkbox" value="dashboard.view" checked> لوحة التحكم</label><label><input type="checkbox" value="orders.manage"> إدارة الطلبات</label><label><input type="checkbox" value="catalog.manage"> إدارة الخدمات</label><label><input type="checkbox" value="finance.manage"> الإدارة المالية</label><label><input type="checkbox" value="customers.view"> عرض العملاء</label><label><input type="checkbox" value="staff.manage"> إدارة الموظفين</label></div><button class="btn">إضافة الموظف</button></form></div>
         <div class="admin-card"><h3>فريق العمل</h3><div id="adminStaff" class="admin-table-wrap">تحميل الموظفين...</div></div>
       </section>
-      <section class="admin-panel" id="admin-customers"><div class="admin-card"><h3>العملاء</h3><div id="adminCustomers" class="admin-table-wrap">تحميل العملاء...</div></div></section>
+      <section class="admin-panel" id="admin-security">
+         <div class="admin-card">
+           <h3>UNLOCLY SECURITY CENTER</h3>
+           <p>إدارة جلسات حساب المالك ومراجعة أحداث الأمان. البيانات المعروضة تُقرأ من جلسات Supabase وسجل التدقيق المحمي.</p>
+           <div class="admin-security-grid">
+             <div class="admin-security-status"><span class="security-dot"></span><div><b>التحقق من صلاحية المالك</b><small>يُعاد التحقق من قاعدة البيانات قبل فتح المساحة الإدارية.</small></div></div>
+             <div class="admin-security-status"><span class="security-dot"></span><div><b>جلسات الحساب</b><small>عرض الأجهزة والجلسات النشطة المسجلة لدى Supabase Auth.</small></div></div>
+             <div class="admin-security-status"><span class="security-dot"></span><div><b>Telegram OTP</b><small>غير مربوط بعد؛ لن نعرضه كحماية مفعّلة قبل إعداد تكامل الخادم.</small></div></div>
+             <div class="admin-security-status"><span class="security-dot"></span><div><b>الأجهزة الموثوقة 30 يوماً</b><small>غير مفعّلة بعد؛ لن نستخدم تخزين المتصفح كبديل أمني.</small></div></div>
+           </div>
+           <div class="admin-security-actions">
+             <button class="btn btn-ghost" type="button" id="ownerSecurityRefreshBtn">تحديث بيانات الأمان</button>
+             <button class="btn" type="button" id="ownerRevokeOtherSessionsBtn">إنهاء جلسات الأجهزة الأخرى</button>
+           </div>
+         </div>
+         <div class="admin-card"><h3>الجلسات النشطة</h3><div id="ownerSecuritySessions" class="admin-table-wrap">تحميل الجلسات...</div></div>
+         <div class="admin-card"><h3>سجل دخول المالك وأحداث الأمان</h3><div id="ownerSecurityEvents" class="admin-table-wrap">تحميل السجل...</div></div>
+       </section>
+       <section class="admin-panel" id="admin-customers"><div class="admin-card"><h3>العملاء</h3><div id="adminCustomers" class="admin-table-wrap">تحميل العملاء...</div></div></section>
     </main>
   </div>
   <div class="admin-scroll-rail" id="adminScrollRail" aria-label="شريط تمرير لوحة المالك">

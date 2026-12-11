@@ -1422,6 +1422,15 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
  .admin-table{min-width:700px}
 }
 
+
+/* Customer tools inspired by the supplied reference screens */
+.quick-check-section,.customer-guide{padding-top:28px}
+.quick-check-card,.guide-item{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px}
+.quick-check-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick-check-fields label,.customer-settings-panel label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;font-weight:700;color:var(--text-dim)}
+.quick-check-fields input,.quick-check-fields select,.quick-check-fields textarea,.customer-settings-panel input,.customer-settings-panel select{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.quick-check-wide{grid-column:1/-1}.quick-check-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.quick-check-lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.quick-check-lists h3{font-size:.95rem}.quick-check-entry{padding:9px;border-bottom:1px solid var(--border);font-size:.82rem}.customer-account-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}.customer-tab{border:1px solid var(--border);border-radius:999px;background:var(--bg);color:var(--text);padding:8px 13px;font:inherit;cursor:pointer}.customer-tab.active{background:var(--header);color:var(--btn-text)}.customer-settings-panel{border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0}.customer-settings-panel h3{margin:12px 0}.customer-notification-preferences{display:grid;gap:10px}.customer-notification-preferences label{display:flex;flex-direction:row;align-items:center;gap:10px}.customer-notification-preferences input{width:auto}.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.guide-item summary{font-weight:800;cursor:pointer}.guide-item p,.guide-item li{color:var(--text-dim);font-size:.88rem}.guide-item ol,.guide-item ul{padding-inline-start:22px}.customer-favorite-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border-bottom:1px solid var(--border)}
+@media(max-width:680px){.quick-check-fields,.quick-check-lists,.guide-grid{grid-template-columns:1fr}.quick-check-card{padding:14px}}
 </style>
 
 <style id="admin-hierarchy-rtl-overrides">
@@ -1839,6 +1848,19 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 <section class="wrap home-metrics" aria-label="مميزات المنصة">
   <div><b id="homeCategoryCount">—</b><span>أقسام رئيسية</span></div><div><b id="homeServiceCount">—</b><span>خدمات متاحة</span></div><div><b>24/7</b><span>طلب ومتابعة إلكترونية</span></div><div><b>Global</b><span>خدمات عن بُعد</span></div>
 </section>
+<section class="section wrap quick-check-section" id="quick-check">
+ <div class="quick-check-card">
+  <div class="catalog-intro"><span class="catalog-kicker">UNLOCLY QUICK CHECK</span><h2>فحص سريع IMEI / Serial</h2><p>اختر خدمة فحص متاحة من قاعدة بيانات Unlocly، وأرسل الرقم ضمن طلبك. النتيجة لا تظهر تلقائيًا؛ يتم تنفيذ الفحص يدويًا حتى ربط مزود API.</p></div>
+  <div class="quick-check-fields">
+   <label>نوع الرقم<select id="quickCheckType"><option value="imei">IMEI</option><option value="serial">Serial</option></select></label>
+   <label>الخدمة<select id="quickCheckService"><option value="">تحميل خدمات الفحص...</option></select></label>
+   <label class="quick-check-wide">IMEI / Serial (رقم واحد أو عدة أرقام، كل رقم في سطر)<textarea id="quickCheckIdentifiers" rows="3" maxlength="3000" placeholder="اكتب IMEI أو Serial هنا"></textarea></label>
+  </div>
+  <div class="quick-check-actions"><button class="btn" type="button" id="quickCheckSubmitBtn">متابعة وطلب الفحص</button><button class="btn btn-ghost" type="button" id="quickCheckFavoriteBtn">☆ إضافة الخدمة للمفضلة</button></div>
+  <p id="quickCheckMessage" role="status"></p>
+  <div class="quick-check-lists"><div><h3>آخر الفحوصات</h3><div id="quickCheckHistory">سجل الفحوصات يظهر بعد تسجيل الدخول.</div></div><div><h3>الخدمات المفضلة</h3><div id="quickCheckFavorites">سجّل الدخول لحفظ خدماتك المفضلة.</div></div></div>
+ </div>
+</section>
 <section class="section wrap catalog-explorer" id="submit">
   <div class="catalog-intro">
     <span class="catalog-kicker">UNLOCLY SERVICE CENTER</span>
@@ -1859,6 +1881,17 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 </section>
 
 
+<section class="section wrap customer-guide" id="customer-guide">
+ <div class="catalog-intro"><span class="catalog-kicker">UNLOCLY HELP CENTER</span><h2>دليل استخدام المنصة</h2><p>خطوات مختصرة لاستخدام خدمات Unlocly ومتابعة طلباتك.</p></div>
+ <div class="guide-grid">
+  <details class="guide-item" open><summary>شحن الرصيد</summary><ol><li>افتح حسابك وانتقل إلى محفظتي ثم طلب إيداع.</li><li>اختر العملة ووسيلة الدفع، ثم أدخل المبلغ.</li><li>ارفع إيصال التحويل ورقم الهاتف الذي حوّلت منه.</li><li>تتم مراجعة التحويل يدويًا قبل إضافة الرصيد.</li></ol></details>
+  <details class="guide-item"><summary>طلب خدمة</summary><ol><li>اختر القسم والخدمة من الكتالوج.</li><li>راجع السعر والبيانات المطلوبة قبل الإرسال.</li><li>أرسل الطلب وإثبات الدفع وفق خطوات الدفع المعروضة.</li><li>يبدأ التنفيذ بعد تأكيد الدفع ومراجعة الطلب.</li></ol></details>
+  <details class="guide-item"><summary>متابعة الطلبات</summary><ul><li>افتح حسابي ثم طلباتي لمراجعة الحالة.</li><li>ستظهر ردود الخدمة والنتائج داخل تفاصيل الطلب عند إضافتها.</li></ul></details>
+  <details class="guide-item"><summary>الإشعارات والأخبار</summary><p>راجع إشعارات حسابك لمتابعة الطلبات والرصيد وردود الدعم. يمكنك تخصيص أنواع الإشعارات من إعدادات الحساب.</p></details>
+  <details class="guide-item"><summary>الدعم الفني</summary><p>تواصل مع الدعم عبر واتساب واذكر رقم الطلب ونوع المشكلة لتسهيل المتابعة.</p><a class="btn btn-ghost" href="https://wa.me/201018945038" target="_blank" rel="noopener noreferrer">فتح واتساب الدعم</a></details>
+  <details class="guide-item"><summary>تأمين حسابك</summary><p>فعّل التحقق بخطوتين من إعدادات الأمان باستخدام تطبيق مصادقة متوافق، ولا تشارك كلمة المرور أو رموز التحقق مع أي شخص.</p></details>
+ </div>
+</section>
 <section class="section wrap learning-hub" id="learning" hidden>
   <div class="learning-head">
     <div><span class="catalog-kicker">UNLOCLY ACADEMY</span><h2>أكاديمية Unlocly</h2><p>شروحات وأدلة عملية خاصة بمنصتنا، تساعدك من أول اختيار الخدمة حتى متابعة الطلب.</p></div>
@@ -2239,6 +2272,49 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
     <div id="authMessage" class="auth-message" role="status" aria-live="polite"></div>
     <div id="accountPanel" hidden>
       <div class="account-head"><b id="accountName"></b><span id="accountEmail"></span></div>
+      <div class="customer-account-tabs" role="tablist" aria-label="إعدادات الحساب">
+       <button type="button" class="customer-tab active" data-customer-tab="orders">طلباتي</button>
+       <button type="button" class="customer-tab" data-customer-tab="settings">الإعدادات</button>
+       <button type="button" class="customer-tab" data-customer-tab="security">الأمان</button>
+       <button type="button" class="customer-tab" data-customer-tab="favorites">المفضلة</button>
+      </div>
+      <section class="customer-settings-panel" id="customerSettingsPanel" hidden>
+       <h3>الإعدادات العامة</h3>
+       <form id="customerPreferencesForm" class="admin-form">
+        <label>الاسم الكامل<input id="customerFullName" maxlength="100" autocomplete="name"></label>
+        <label>العملة المفضلة<select id="customerPreferredCurrency"><option value="EGP">الجنيه المصري (EGP)</option><option value="USDT">USDT</option><option value="USD">الدولار الأمريكي (USD)</option><option value="EUR">اليورو (EUR)</option></select></label>
+        <label>رقم واتساب<input id="customerWhatsApp" type="tel" maxlength="24" autocomplete="tel"></label>
+        <label>رابط فيسبوك<input id="customerFacebook" type="url" maxlength="250" placeholder="https://facebook.com/..."></label>
+        <label>اسم مستخدم تيليجرام<input id="customerTelegram" maxlength="80" placeholder="@username"></label>
+        <button class="btn" type="submit">حفظ الإعدادات</button>
+       </form>
+       <h3>تفضيلات الإشعارات</h3>
+       <div class="customer-notification-preferences">
+        <label><input type="checkbox" id="notifyOrders" checked> تحديثات الطلبات</label>
+        <label><input type="checkbox" id="notifySupport" checked> ردود الدعم الفني</label>
+        <label><input type="checkbox" id="notifyWallet" checked> الرصيد والمعاملات المالية</label>
+        <label><input type="checkbox" id="notifySecurity" checked> تنبيهات الأمان</label>
+       </div>
+       <p id="customerPreferencesMessage" role="status"></p>
+      </section>
+      <section class="customer-settings-panel" id="customerSecurityPanel" hidden>
+       <h3>التحقق بخطوتين عبر تطبيق المصادقة</h3>
+       <p>يمكنك ربط Google Authenticator أو أي تطبيق يدعم رموز TOTP. لن يتم تفعيل الحماية إلا بعد إدخال رمز التحقق الصحيح.</p>
+       <div id="customerMfaStatus" role="status">جاري فحص حالة الحماية...</div>
+       <button class="btn" type="button" id="customerMfaEnrollBtn">إعداد تطبيق المصادقة</button>
+       <div id="customerMfaSetup" hidden>
+        <img id="customerMfaQr" alt="رمز QR لإعداد تطبيق المصادقة" style="display:block;max-width:220px;width:100%;margin:12px auto">
+        <p id="customerMfaSecret" dir="ltr"></p>
+        <label>رمز التحقق المكوّن من 6 أرقام<input id="customerMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+        <button class="btn" type="button" id="customerMfaVerifyBtn">تأكيد وتفعيل الحماية</button>
+       </div>
+       <button class="btn btn-ghost" type="button" id="customerMfaRemoveBtn" hidden>إلغاء ربط تطبيق المصادقة</button>
+       <p>ربط Telegram وتنبيهات الدخول الجديدة يحتاجان إعداد بوت وخدمة خلفية آمنة؛ لم يتم تفعيلهما تلقائيًا.</p>
+       <p id="customerMfaMessage" role="status"></p>
+      </section>
+      <section class="customer-settings-panel" id="customerFavoritesPanel" hidden>
+       <h3>الخدمات المفضلة</h3><div id="customerFavoritesList">جاري تحميل المفضلة...</div>
+      </section>
       <h3>طلباتي</h3><div id="myOrders" class="my-orders"><p>جاري تحميل طلباتك...</p></div><h3>إشعارات الحساب</h3><div id="myNotifications" class="my-orders">تحميل الإشعارات...</div><div class="account-wallet"><h3>محفظتي</h3><div id="myWallet">تحميل الرصيد...</div><h3>طلب إيداع</h3><form id="depositForm" class="admin-form"><label>المبلغ<input id="depositAmount" type="number" min="1" step="0.01" required></label><label>العملة<select id="depositCurrency"><option>EGP</option><option>USD</option><option>EUR</option><option>USDT</option></select></label><label>وسيلة الدفع<select id="depositMethod" required><option value="">اختر وسيلة الدفع</option></select></label><div id="depositInstructions"></div><label>إثبات الدفع<input id="depositProof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></label><button class="btn">إرسال طلب الإيداع</button></form><div id="myDeposits"></div></div>
       <button class="btn btn-ghost" id="signOutBtn" type="button" style="width:100%;margin-top:14px">تسجيل الخروج</button>
     </div>

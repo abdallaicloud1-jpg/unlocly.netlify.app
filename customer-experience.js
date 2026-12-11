@@ -587,6 +587,8 @@ async function loadDeviceHistory(device, root) {
 async function loadRescuePanel() {
   const panel = $("accountPanel");
   if (!panel || !activeUser) return;
+  const featureFlag=await supabase.from("site_feature_flags").select("is_enabled").eq("key","service_sla").maybeSingle();
+  if(featureFlag.data?.is_enabled===false){const existing=$("uxRescuePanel");if(existing)existing.hidden=true;return;}
   let root = $("uxRescuePanel");
   if (!root) { root = el("div","ux-rescue-wrap"); root.id = "uxRescuePanel"; panel.insertBefore(root,panel.querySelector(".customer-account-tabs")); }
   root.replaceChildren();

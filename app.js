@@ -947,7 +947,7 @@ async function repeatOrderFromHistory(order,button){
   if(order.device_brand)$("orderBrand").value=order.device_brand;
   if(order.device_model)$("orderModel").value=order.device_model;
   if(order.device_identifier_last4)$("orderIdentifier").value=order.device_identifier_last4;
-  $("orderNotes").value="إعادة طلب للخدمة السابقة رقم #"+order.order_number+".\n"+(order.customer_notes||"").slice(0,900);
+  $("orderNotes").value="إعادة طلب للخدمة السابقة رقم #"+order.order_number+". راجع التفاصيل الحالية قبل الإرسال.";
   $("orderError").textContent="راجع السعر والبيانات الحالية قبل إرسال الطلب الجديد.";
  }catch(error){
   const note=document.createElement("small");note.className="ux-muted";note.textContent=error.message||"تعذر تجهيز إعادة الطلب.";

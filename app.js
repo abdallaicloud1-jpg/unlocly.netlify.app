@@ -44,6 +44,8 @@ const authForm = $("authForm");
 const authMessage = $("authMessage");
 let authMode = "login";
 let currentUser = null;
+let ownerLoginInProgress = false;
+let ownerWorkspaceOpening = false;
 let serviceCache = [];
 let selectedOrderService = null;
 let selectedOrderPayment = null;
@@ -817,10 +819,7 @@ supabase.auth.onAuthStateChange((_event, session) => {
   currentUser = session?.user || null;
   updateAuthButton();
   if (currentUser && isOwnerWorkspaceRoute()) {
-    queueMicrotask(() => {
-      closeAuth();
-      void openOwnerWorkspace();
-    });
+    if (!ownerLoginInProgress) queueMicrotask(() => { closeAuth(); void openOwnerWorkspace(); });
     return;
   }
   if (currentUser && backdrop.classList.contains("open")) {
@@ -830,6 +829,40 @@ supabase.auth.onAuthStateChange((_event, session) => {
 // Do not block module startup on a network getUser() call.
 // Supabase emits INITIAL_SESSION through onAuthStateChange after its local session
 // initialization; this keeps the login form handlers available immediately.
+
+
+$("ownerLoginForm")?.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ const email=$("ownerLoginEmail")?.value.trim().toLowerCase()||"";
+ const password=$("ownerLoginPassword")?.value||"";
+ const button=$("ownerLoginSubmit"),feedback=$("ownerLoginMessage");
+ if(!email||!password||!button||!feedback)return;
+ if(button.disabled)return;
+ ownerLoginInProgress=true;
+ button.disabled=true;button.setAttribute("aria-busy","true");button.textContent="جارٍ التحقق من المالك...";
+ feedback.className="owner-auth-feedback";feedback.textContent="جاري التحقق من بيانات الدخول وصلاحية المالك من قاعدة البيانات...";
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data?.user||!data?.session)throw new Error("لم يتم إنشاء جلسة دخول صالحة.");
+  currentUser=data.user;
+  const {error:ownerError}=await supabase.rpc("owner_security_get_sessions");
+  if(ownerError)throw new Error("هذا الحساب لا يملك صلاحية المالك أو تعذر التحقق منها.");
+  await supabase.rpc("owner_security_record_event",{p_action:"owner_login_success",p_metadata:{device:ownerDeviceLabel(navigator.userAgent),user_agent:navigator.userAgent,route:location.hash}});
+  updateAuthButton();
+  feedback.className="owner-auth-feedback success";feedback.textContent="تم التحقق من حساب المالك. جاري فتح مركز الإدارة...";
+  ownerLoginInProgress=false;
+  await openOwnerWorkspace();
+ }catch(error){
+  if(currentUser){try{await supabase.auth.signOut({scope:"local"});}catch(_){}}
+  currentUser=null;updateAuthButton();
+  feedback.className="owner-auth-feedback error";
+  feedback.textContent=error.message||"تعذر تسجيل الدخول إلى بوابة المالك.";
+  ownerLoginInProgress=false;
+ }finally{
+  button.disabled=false;button.removeAttribute("aria-busy");button.textContent="تسجيل دخول آمن ←";
+ }
+});
 
 authForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -1087,7 +1120,7 @@ $("depositForm")?.addEventListener("submit", async (event) => {
 });
 
 /* Owner workspace */
-const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",customers:"العملاء"};
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",security:"مركز الأمان",customers:"العملاء"};
 function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
@@ -1101,12 +1134,87 @@ function showAdminPanel(name) {
   $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
   saveAdminWorkspaceState({panel:name});
 }
-document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>showAdminPanel(b.dataset.panel)));
+document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();}));
 async function adminCall(fn,args={}) {
   const {data,error}=await supabase.rpc(fn,args);
   if(error) throw error;
   return data;
 }
+function ownerDeviceLabel(userAgent){
+ const ua=String(userAgent||"");
+ if(/iPhone|iPad|iPod/i.test(ua))return "Apple · iPhone / iPad";
+ if(/Android/i.test(ua))return "Android device";
+ if(/Windows/i.test(ua))return "Windows computer";
+ if(/Macintosh|Mac OS/i.test(ua))return "Mac computer";
+ if(/Linux/i.test(ua))return "Linux computer";
+ return ua?"جهاز / متصفح غير محدد":"بيانات الجهاز غير متاحة";
+}
+async function loadOwnerSecurityCenter(){
+ const sessionsRoot=$("ownerSecuritySessions"),eventsRoot=$("ownerSecurityEvents");
+ if(!sessionsRoot||!eventsRoot)return;
+ sessionsRoot.textContent="جاري تحميل الجلسات...";
+ eventsRoot.textContent="جاري تحميل سجل الأمان...";
+ try{
+  const [sessions,events]=await Promise.all([
+   adminCall("owner_security_get_sessions"),
+   adminCall("owner_security_get_events",{p_limit:50})
+  ]);
+  sessionsRoot.replaceChildren();
+  if(!sessions?.length)sessionsRoot.textContent="لا توجد جلسات نشطة مسجلة.";
+  else sessionsRoot.append(table(
+   ["الجهاز","عنوان الشبكة","آخر نشاط","تاريخ بدء الجلسة","مستوى التحقق","الحالة"],
+   sessions.map(s=>[
+    ownerDeviceLabel(s.user_agent),
+    s.ip_address||"غير متاح",
+    s.updated_at?new Date(s.updated_at).toLocaleString("ar-EG"):"—",
+    s.created_at?new Date(s.created_at).toLocaleString("ar-EG"):"—",
+    s.assurance_level||"—",
+    s.is_current?"هذا الجهاز":"جلسة أخرى"
+   ])
+  ));
+  eventsRoot.replaceChildren();
+  if(!events?.length)eventsRoot.textContent="لا توجد أحداث أمان مسجلة حتى الآن.";
+  else eventsRoot.append(table(
+   ["الحدث","التاريخ","الجهاز"],
+   events.map(e=>[
+    ({owner_login_success:"تسجيل دخول ناجح للمالك",owner_session_revoke_others:"إنهاء جلسات الأجهزة الأخرى",owner_logout:"تسجيل خروج",owner_mfa_started:"بدء إعداد التحقق الثنائي",owner_mfa_verified:"تأكيد التحقق الثنائي",owner_mfa_removed:"إزالة التحقق الثنائي"})[e.action]||e.action,
+    e.created_at?new Date(e.created_at).toLocaleString("ar-EG"):"—",
+    e.metadata?.device||e.metadata?.user_agent||"—"
+   ])
+  ));
+ }catch(error){
+  sessionsRoot.textContent="تعذر تحميل الجلسات: "+(error.message||error);
+  eventsRoot.textContent="تعذر تحميل سجل الأمان: "+(error.message||error);
+ }
+}
+$("ownerSecurityRefreshBtn")?.addEventListener("click",()=>void loadOwnerSecurityCenter());
+$("ownerRevokeOtherSessionsBtn")?.addEventListener("click",async()=>{
+ const button=$("ownerRevokeOtherSessionsBtn");if(!button||button.disabled)return;
+ if(!confirm("سيتم إنهاء جلسات حساب المالك على الأجهزة الأخرى، مع الإبقاء على هذا الجهاز. هل تريد المتابعة؟"))return;
+ button.disabled=true;
+ try{
+  const {error}=await supabase.auth.signOut({scope:"others"});
+  if(error)throw error;
+  await adminCall("owner_security_record_event",{p_action:"owner_session_revoke_others",p_metadata:{device:ownerDeviceLabel(navigator.userAgent),user_agent:navigator.userAgent,route:location.hash}});
+  adminNotice("تم طلب إنهاء جلسات الأجهزة الأخرى.");
+  await loadOwnerSecurityCenter();
+ }catch(error){adminNotice("تعذر إنهاء الجلسات الأخرى: "+(error.message||error),true);}
+ finally{button.disabled=false;}
+});
+$("ownerSignOutBtn")?.addEventListener("click",async()=>{
+ const button=$("ownerSignOutBtn");if(button)button.disabled=true;
+ try{
+  try{await adminCall("owner_security_record_event",{p_action:"owner_logout",p_metadata:{device:ownerDeviceLabel(navigator.userAgent),user_agent:navigator.userAgent,route:location.hash}});}catch(_){}
+  const {error}=await supabase.auth.signOut({scope:"global"});
+  if(error)throw error;
+  currentUser=null;
+  location.hash="";
+  $("view-owner").style.display="none";
+  $("view-owner-login").hidden=true;
+  $("view-site").style.display="";
+ }catch(error){adminNotice("تعذر تسجيل الخروج: "+(error.message||error),true);if(button)button.disabled=false;}
+});
+
 async function refreshAdmin() {
   if(!currentUser){adminNotice("يجب تسجيل الدخول بحساب موظف معتمد.",true);return;}
   adminNotice("جاري التحقق من الصلاحيات...");
@@ -1960,15 +2068,27 @@ async function loadAdminCustomers(){
 }
 $("adminRefreshBtn")?.addEventListener("click",refreshAdmin);
 function isOwnerWorkspaceRoute(){
- return location.hash==="#owner" || new URLSearchParams(location.search).get("workspace")==="owner";
+ return location.hash==="#owner" || location.hash==="#owner-login" || new URLSearchParams(location.search).get("workspace")==="owner";
+}
+function showOwnerLogin(text=""){
+ const login=$("view-owner-login");
+ if(login){login.hidden=false;login.style.display="";}
+ $("view-site").style.display="none";
+ $("view-owner").style.display="none";
+ const feedback=$("ownerLoginMessage");
+ if(feedback&&text){feedback.className="owner-auth-feedback";feedback.textContent=text;}
 }
 async function openOwnerWorkspace(){
- const ownerRoute=isOwnerWorkspaceRoute();
+ if(ownerWorkspaceOpening)return;
+ ownerWorkspaceOpening=true;
  $("view-owner").style.display="none";
- $("view-site").style.display="";
- if(!currentUser){openAuth("login");message("سجّل الدخول بحساب المالك أو حساب موظف معتمد لفتح لوحة المالك.");return;}
+ if(!currentUser){showOwnerLogin();ownerWorkspaceOpening=false;return;}
  try{
+  const {error:ownerError}=await supabase.rpc("owner_security_get_sessions");
+  if(ownerError)throw new Error("هذا الحساب لا يملك صلاحية المالك. استخدم حساب المالك المعتمد.");
   await adminCall("admin_dashboard_summary");
+  $("view-owner-login").hidden=true;
+  $("view-owner-login").style.display="none";
   $("view-site").style.display="none";
   $("view-owner").style.display="";
   const saved=readAdminWorkspaceState();
@@ -1984,24 +2104,26 @@ async function openOwnerWorkspace(){
    if(Number.isFinite(restored.catalogScrollTop))requestAnimationFrame(()=>{$("adminCatalogModal").scrollTop=restored.catalogScrollTop;adminUpdateScrollRail();});
   }
   if(Number.isFinite(restored.scrollY))requestAnimationFrame(()=>window.scrollTo({top:restored.scrollY,behavior:"instant"}));
+  if((saved.panel||"overview")==="security")await loadOwnerSecurityCenter();
  }catch(error){
   $("view-owner").style.display="none";
-  $("view-site").style.display="";
-  const detail=String(error?.message||"تعذر التحقق من صلاحيات الحساب.");
-  adminNotice("تعذر فتح لوحة المالك: "+detail,true);
-  if(backdrop.classList.contains("open"))message("تم تسجيل الدخول، لكن الحساب لا يملك صلاحية لوحة الإدارة أو تعذر التحقق منها: "+detail,"error");
-  else alert("تعذر فتح لوحة المالك. "+detail+"\nتأكد من استخدام حساب المالك المعتمد.");
-  console.error("Unlocly owner workspace access failed",error);
- }
+  showOwnerLogin(String(error?.message||"تعذر التحقق من صلاحية المالك."));
+  console.warn("Unlocly owner access denied",error);
+ }finally{ownerWorkspaceOpening=false;}
 }
 function handleOwnerWorkspaceNavigation(){
- if(isOwnerWorkspaceRoute()){void openOwnerWorkspace();return;}
+ if(isOwnerWorkspaceRoute()){
+  if(currentUser)void openOwnerWorkspace();else showOwnerLogin();
+  return;
+ }
+ $("view-owner-login").hidden=true;
+ $("view-owner-login").style.display="none";
  $("view-site").style.display="";
  $("view-owner").style.display="none";
 }
 window.addEventListener("hashchange",handleOwnerWorkspaceNavigation);
 window.addEventListener("popstate",handleOwnerWorkspaceNavigation);
-if(isOwnerWorkspaceRoute()){void openOwnerWorkspace();}
+if(isOwnerWorkspaceRoute()){if(currentUser)void openOwnerWorkspace();else showOwnerLogin();}
 window.addEventListener("pagehide",()=>saveAdminWorkspaceState({scrollY:window.scrollY}));
 window.addEventListener("pageshow",event=>{
  if(event.persisted&&isOwnerWorkspaceRoute()){
@@ -2010,6 +2132,7 @@ window.addEventListener("pageshow",event=>{
  }
 });
 window.addEventListener("scroll",()=>{if(isOwnerWorkspaceRoute())saveAdminWorkspaceState({scrollY:window.scrollY});},{passive:true});
+
 function adminActiveScrollTarget(){
  const modal=$("adminCatalogModal");
  return modal&&!modal.hidden?modal:document.scrollingElement||document.documentElement;

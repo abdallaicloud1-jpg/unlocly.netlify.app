@@ -917,7 +917,7 @@ $("quickCheckFavoriteBtn")?.addEventListener("click",async()=>{
 });
 $("quickCheckSubmitBtn")?.addEventListener("click",()=>{
  const service=serviceCache.find(s=>s.id===$("quickCheckService").value),type=$("quickCheckType").value;
- const values=$("quickCheckIdentifiers").value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
+ const values=(window.UnloclyBatchStudio?.getValues?.()||$("quickCheckIdentifiers").value.split(/[\r\n,;\t]+/).map(v=>v.trim()).filter(Boolean));
  if(!service){$("quickCheckMessage").textContent="اختر خدمة فحص متاحة من القائمة.";return;}
  if(!values.length||values.length>25||values.some(v=>v.length<4||v.length>120)){ $("quickCheckMessage").textContent="أدخل رقمًا واحدًا على الأقل، وبحد أقصى 25 رقمًا، بطول من 4 إلى 120 حرفًا لكل رقم.";return;}
  quickCheckPending={type,values,serviceId:service.id};
@@ -929,6 +929,32 @@ $("quickCheckSubmitBtn")?.addEventListener("click",()=>{
  }
  $("quickCheckMessage").textContent="أكمل بيانات الطلب والدفع لإرسال الفحص. لن تظهر نتيجة فورية قبل ربط مزود الفحص.";
 });
+async function repeatOrderFromHistory(order,button){
+ if(!currentUser||!order?.service_id)return;
+ button.disabled=true;button.textContent="جاري تجهيز الخدمة...";
+ try{
+  let service=serviceCache.find(item=>item.id===order.service_id&&item.status==="active"&&!item.archived_at);
+  if(!service){
+   const {data,error}=await supabase.from("services")
+    .select("id,category_id,name_ar,description_ar,price,currency,estimated_hours,requirements,service_type,request_form_config,status,archived_at")
+    .eq("id",order.service_id).eq("status","active").is("archived_at",null).maybeSingle();
+   if(error)throw error;
+   service=data;
+  }
+  if(!service)throw new Error("الخدمة لم تعد متاحة. افتح الكتالوج لاختيار بديل مناسب.");
+  quickCheckPending=null;
+  openServiceOrder(service);
+  if(order.device_brand)$("orderBrand").value=order.device_brand;
+  if(order.device_model)$("orderModel").value=order.device_model;
+  if(order.device_identifier_last4)$("orderIdentifier").value=order.device_identifier_last4;
+  $("orderNotes").value="إعادة طلب للخدمة السابقة رقم #"+order.order_number+".\n"+(order.customer_notes||"").slice(0,900);
+  $("orderError").textContent="راجع السعر والبيانات الحالية قبل إرسال الطلب الجديد.";
+ }catch(error){
+  const note=document.createElement("small");note.className="ux-muted";note.textContent=error.message||"تعذر تجهيز إعادة الطلب.";
+  button.parentElement?.append(note);
+ }finally{button.disabled=false;button.textContent="إعادة طلب الخدمة";}
+}
+
 async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
@@ -947,8 +973,8 @@ async function showAccount(target="orders") {
     targetEl?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   const [{data,error},{data:guestData,error:guestError}]=await Promise.all([
-    supabase.from("orders").select("id,order_number,service_name_snapshot,device_model,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
-    supabase.from("guest_orders").select("id,order_number,service_name_snapshot,device_model,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30)
+    supabase.from("orders").select("id,order_number,service_id,service_name_snapshot,device_brand,device_model,device_identifier_last4,customer_notes,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
+    supabase.from("guest_orders").select("id,order_number,service_id,service_name_snapshot,device_brand,device_model,device_identifier_last4,customer_notes,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30)
   ]);
   const responseResult=await supabase.rpc("get_my_order_responses");
   const responseByOrder=new Map((responseResult.data||[]).map(item=>[item.order_id,item]));
@@ -964,6 +990,11 @@ async function showAccount(target="orders") {
     const detail = document.createElement("small");
     detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + " · الدفع: " + (order.payment_status==="paid"||order.payment_status==="confirmed"?"تم التأكيد":order.payment_status==="partial"?"دفعة جزئية":order.payment_status==="pending_review"||order.payment_status==="pending"?"قيد المراجعة":order.payment_status==="rejected"||order.payment_status==="failed"?"مرفوض":"غير مدفوع") + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
     row.append(title, detail);
+    if(order.service_id){
+      const repeat=document.createElement("button");repeat.type="button";repeat.className="btn btn-ghost";repeat.textContent="إعادة طلب الخدمة";
+      repeat.addEventListener("click",()=>void repeatOrderFromHistory(order,repeat));
+      row.append(repeat);
+    }
     const response=responseByOrder.get(order.id);
     if(response){
       const responseBox=document.createElement("section");responseBox.className="customer-order-response";

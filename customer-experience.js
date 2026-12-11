@@ -729,6 +729,23 @@ function ensurePassportAndCare() {
   section.append(el("h3","","سجل التأجيرات والتفعيلات"));
   section.append(el("p","","هنا هتلاقي السجلات التي أضافها فريق Unlocly لحسابك، مع الحالة وتاريخ البداية والانتهاء."));
   const list=el("div","ux-device-list");list.id="uxPassportList";section.append(list);
+  const loyalty=el("div","ux-device-panel");loyalty.style.marginTop="18px";
+  loyalty.append(el("h3","","Unlocly Loyalty — نقاطك"));
+  const loyaltySummary=el("div","ux-device-card");loyaltySummary.id="uxCustomerLoyaltySummary";loyaltySummary.textContent="جاري تحميل رصيد النقاط...";loyalty.append(loyaltySummary);
+  section.append(loyalty);
+  async function loadCustomerLoyalty(){
+    loyaltySummary.textContent="جاري تحميل رصيد النقاط...";
+    try{
+      const {data,error}=await supabase.rpc("customer_loyalty_summary");if(error)throw error;
+      const row=Array.isArray(data)?data[0]:data;
+      loyaltySummary.replaceChildren();
+      if(!row||!row.is_enabled){loyaltySummary.append(el("p","ux-muted","برنامج الولاء غير مفعّل حاليًا."));return;}
+      loyaltySummary.append(el("h4","","رصيدك: "+Number(row.points_balance||0).toLocaleString("ar-EG")+" نقطة"));
+      loyaltySummary.append(el("p","ux-muted","إجمالي النقاط المكتسبة: "+Number(row.earned_points||0).toLocaleString("ar-EG")));
+      loyaltySummary.append(el("p","ux-muted","النقاط تُحتسب وفق قواعد البرنامج على الطلبات المؤهلة المكتملة بالجنيه المصري. النقاط ليست رصيدًا نقديًا."));
+    }catch(e){loyaltySummary.textContent="تعذر تحميل نقاط الولاء حاليًا.";}
+  }
+  void loadCustomerLoyalty();
   const care=el("div","ux-device-panel");care.style.marginTop="18px";
   care.append(el("h3","","Unlocly Care — تقرير خدماتك"));
   care.append(el("p","","صدّر سجل طلباتك ونتائج الردود المسجلة على حسابك في ملف CSV."));

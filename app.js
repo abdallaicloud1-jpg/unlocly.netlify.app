@@ -1330,7 +1330,7 @@ $("depositForm")?.addEventListener("submit", async (event) => {
 });
 
 /* Owner workspace */
-const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",quickchecks:"مركز الفحوصات اليدوية",support:"تذاكر الدعم",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",security:"مركز الأمان",customers:"العملاء"};
+const adminTitles = {overview:"نظرة عامة",orders:"إدارة الطلبات",quickchecks:"مركز الفحوصات اليدوية",support:"تذاكر الدعم",services:"الأقسام والخدمات وواجهات API",finance:"المالية والأرباح والإيداعات",staff:"الموظفون والصلاحيات",security:"مركز الأمان",customers:"العملاء",technicians:"مساحة الفنيين",loyalty:"برنامج الولاء",passports:"سجلات التأجير والتفعيل"};
 function adminNotice(text, error=false) {
   const el=$("adminNotice"); if(!el) return;
   el.textContent=text; el.style.borderColor=error?"#b34b3f":"var(--border)";
@@ -1344,7 +1344,7 @@ function showAdminPanel(name) {
   $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
   saveAdminWorkspaceState({panel:name});
 }
-document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();}));
+document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();if(b.dataset.panel==="loyalty")void loadAdminLoyaltySettings();if(b.dataset.panel==="passports")void loadAdminPassports();if(b.dataset.panel==="technicians")void loadTechnicianWorkspace();}));
 async function adminCall(fn,args={}) {
   const {data,error}=await supabase.rpc(fn,args);
   if(error) throw error;
@@ -1437,7 +1437,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary(),loadAdminQuickChecks(),loadAdminSupportTickets()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary(),loadAdminQuickChecks(),loadAdminSupportTickets(),loadAdminLoyaltySettings(),loadAdminPassports(),loadTechnicianWorkspace()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -2304,6 +2304,68 @@ async function loadAdminStaff(){
   root.append(table(["البريد","الاسم","الدور","الحالة","معرّف الحساب","إجراء"],rows));
  }catch(e){root.textContent=e.message;}
 }
+
+async function loadAdminLoyaltySettings(){
+ const root=$("adminLoyaltyStatus");if(!root)return;
+ try{const rows=await adminCall("owner_list_loyalty_settings");const s=rows?.[0];if(!s)throw new Error("لا توجد إعدادات.");
+ $("loyaltyEnabled").checked=s.is_enabled;$("loyaltyRate").value=String(s.points_per_egp);$("loyaltyMinimum").value=String(s.minimum_order_egp);
+ root.textContent=s.is_enabled?"برنامج الولاء مفعّل. النقاط تُضاف بعد اكتمال طلب EGP مؤهل.":"برنامج الولاء متوقف؛ لن تُحتسب نقاط حتى تفعيله.";
+ }catch(e){root.textContent="تعذر تحميل إعدادات الولاء: "+e.message;}
+}
+$("adminLoyaltyForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{await adminCall("owner_set_loyalty_settings",{p_enabled:$("loyaltyEnabled").checked,p_points_per_egp:Number($("loyaltyRate").value),p_minimum_order_egp:Number($("loyaltyMinimum").value)});
+ adminNotice("تم حفظ إعدادات الولاء. التغييرات تطبق على الطلبات التي تكتمل بعد الحفظ.");await loadAdminLoyaltySettings();
+ }catch(err){adminNotice("تعذر حفظ إعدادات الولاء: "+err.message,true);}finally{b.disabled=false;}
+});
+function dateForInput(value){if(!value)return "";const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+async function loadAdminPassports(){
+ const root=$("adminPassports");if(!root)return;root.textContent="جاري تحميل السجلات...";
+ try{const rows=await adminCall("owner_list_service_passports");root.replaceChildren();
+ if(!rows?.length){root.textContent="لا توجد سجلات حتى الآن.";return;}
+ root.append(table(["العميل","السجل","النوع","الحالة","البداية","الانتهاء","إجراء"],rows.map(p=>{
+  const edit=document.createElement("button");edit.type="button";edit.textContent="تعديل";
+  edit.addEventListener("click",()=>{
+   $("passportRecordId").value=p.id;$("passportCustomerId").value=p.customer_id;$("passportOrderId").value=p.order_id||"";
+   $("passportKind").value=p.service_kind;$("passportTitle").value=p.title;$("passportReference").value=p.reference_code||"";
+   $("passportStatus").value=p.status;$("passportStart").value=dateForInput(p.started_at);$("passportExpiry").value=dateForInput(p.expires_at);
+   $("passportCustomerNote").value=p.customer_note||"";$("passportOwnerNote").value=p.owner_note||"";
+   $("adminPassportForm").scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  return [p.customer_name||p.customer_email||p.customer_id,p.title,p.service_kind,p.status,p.started_at?new Date(p.started_at).toLocaleString("ar-EG"):"—",p.expires_at?new Date(p.expires_at).toLocaleString("ar-EG"):"—",edit];
+ })));
+ }catch(e){root.textContent="تعذر تحميل السجلات: "+e.message;}
+}
+$("adminPassportForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();const b=e.submitter;b.disabled=true;
+ try{
+  const parseDate=id=>$(id).value?new Date($(id).value).toISOString():null;
+  await adminCall("owner_upsert_service_passport",{p_id:$("passportRecordId").value||null,p_customer_id:$("passportCustomerId").value.trim(),p_order_id:$("passportOrderId").value.trim()||null,p_service_kind:$("passportKind").value,p_title:$("passportTitle").value.trim(),p_reference_code:$("passportReference").value.trim()||null,p_status:$("passportStatus").value,p_started_at:parseDate("passportStart"),p_expires_at:parseDate("passportExpiry"),p_customer_note:$("passportCustomerNote").value.trim()||null,p_owner_note:$("passportOwnerNote").value.trim()||null});
+  adminNotice("تم حفظ سجل العميل.");$("adminPassportForm").reset();$("passportRecordId").value="";await loadAdminPassports();
+ }catch(err){adminNotice("تعذر حفظ السجل: "+err.message,true);}finally{b.disabled=false;}
+});
+async function loadTechnicianWorkspace(){
+ const assignedRoot=$("adminTechnicianAssignments"),mineRoot=$("technicianMyOrders");
+ if(mineRoot){mineRoot.textContent="جاري تحميل مهام حسابك...";try{const mine=await adminCall("technician_my_orders");mineRoot.replaceChildren();if(!mine?.length)mineRoot.textContent="لا توجد مهام مسندة إلى حسابك.";else mineRoot.append(table(["رقم الطلب","الخدمة","الجهاز","العميل","الحالة","ملاحظة التكليف"],mine.map(o=>[o.order_number,o.service_name,o.device_model||"—",o.customer_name||"—",statusLabel(o.status),o.assignment_note||"—"])));}catch(e){mineRoot.textContent="لا توجد صلاحية فني أو تعذر تحميل المهام: "+e.message;}}
+ if(!assignedRoot)return;
+ assignedRoot.textContent="جاري تحميل الطلبات والفنيين...";
+ try{
+  const [orders,staff]=await Promise.all([adminCall("admin_list_orders"),adminCall("owner_list_technicians")]);
+  const eligible=(staff||[]).filter(s=>s.is_active&&s.permissions?.["orders.manage"]);
+  if(!orders?.length){assignedRoot.textContent="لا توجد طلبات مسجلة.";return;}
+  const rows=orders.map(o=>{
+   const select=document.createElement("select");select.add(new Option("اختر فنيًا",""));
+   eligible.forEach(t=>select.add(new Option((t.display_name||t.email)+" · "+t.role,t.user_id)));
+   const assign=document.createElement("button");assign.type="button";assign.textContent="إسناد الطلب";
+   assign.addEventListener("click",async()=>{if(!select.value){adminNotice("اختر فنيًا لديه صلاحية إدارة الطلبات.",true);return;}assign.disabled=true;try{await adminCall("owner_assign_technician",{p_order_id:o.id,p_technician_id:select.value,p_note:"تكليف من مساحة المالك"});adminNotice("تم إسناد الطلب للفني.");}catch(e){adminNotice("تعذر الإسناد: "+e.message,true);}finally{assign.disabled=false;}});
+   const actions=document.createElement("div");actions.className="admin-actions";actions.append(select,assign);
+   return [o.order_number,o.service_name,o.customer_name||o.customer_email,o.status,actions];
+  });
+  assignedRoot.replaceChildren(table(["الطلب","الخدمة","العميل","الحالة","توزيع"],rows));
+  if(!eligible.length)assignedRoot.append(document.createTextNode(" لا يوجد موظف نشط بصلاحية orders.manage؛ أضف فنيًا وفعّل الصلاحية أولًا."));
+ }catch(e){assignedRoot.textContent="تعذر تحميل مساحة التوزيع: "+e.message;}
+}
+
 $("adminPaymentForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;
  try{await adminCall("admin_save_payment_method",{p_id:null,p_name:$("paymentName").value,p_instructions:$("paymentInstructions").value,p_currency:$("paymentCurrency").value,p_is_enabled:$("paymentEnabled").checked});adminNotice("تم حفظ وسيلة الدفع.");$("adminPaymentForm").reset();}

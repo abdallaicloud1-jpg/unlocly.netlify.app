@@ -2142,7 +2142,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 
           <div class="order-step" style="margin-top:12px">
             <div class="order-step-title"><span class="order-step-number">3</span> اختر وسيلة الدفع</div>
-            <p style="font-size:.78rem;color:#71809a;margin:0 0 10px">تظهر هنا وسائل الدفع المفعّلة من إعدادات Unlocly، مع رصيد محفظتك.</p>
+            <p style="font-size:.78rem;color:#71809a;margin:0 0 10px">اختر فودافون كاش أو إنستا باي، ثم ارفع إيصال التحويل وأدخل رقم الموبايل الذي حوّلت منه.</p>
             <div id="orderPaymentOptions" class="order-payment-list"><div class="order-payment-empty">جاري تحميل وسائل الدفع...</div></div>
             <div id="orderPaymentDetail" class="order-payment-detail" hidden></div>
             <div class="order-field"><label for="orderPayerPhone">رقم الموبايل الذي حوّلت منه *</label><input id="orderPayerPhone" type="tel" inputmode="tel" maxlength="24" placeholder="01xxxxxxxxx" required></div>
@@ -2163,7 +2163,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
       </section>
       <section class="order-card">
         <div class="order-card-head">الدفع الآمن</div>
-        <div class="order-card-body"><ul class="order-notes"><li>بيانات حسابك وطلباتك محفوظة داخل حسابك.</li><li>يتم توضيح وسيلة الدفع المتاحة قبل التأكيد.</li><li>يمكنك متابعة حالة الطلب من سجل الطلبات.</li></ul><div class="order-pay-note">سيتم عرض وسائل الدفع المتاحة بعد مراجعة الطلب. لا يتم تحصيل أي مبلغ من هذه الشاشة.</div></div>
+        <div class="order-card-body"><ul class="order-notes"><li>بيانات حسابك وطلباتك محفوظة داخل حسابك.</li><li>يتم توضيح وسيلة الدفع المتاحة قبل التأكيد.</li><li>يمكنك متابعة حالة الطلب من سجل الطلبات.</li></ul><div class="order-pay-note">الدفع يدوي عبر فودافون كاش أو إنستا باي إلى الرقم 01018945038. لن يبدأ التنفيذ قبل مراجعة التحويل.</div></div>
       </section>
       <div class="order-info-tile">⚡<b>التنفيذ</b><span id="orderSideTime">حسب الخدمة وبعد المراجعة</span></div>
       <div class="order-info-tile">🎧<b>الدعم الفني</b><span>متابعة من خلال حسابك</span></div>
@@ -2188,8 +2188,8 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
    <div class="rental-payment-amount"><div><small>المبلغ المطلوب تحويله (للحظ)</small><strong id="rentalPaymentAmount"></strong></div><span>نسخ المبلغ</span></div>
    <label class="rental-payment-label" for="rentalPaymentMethod">اختر وسيلة الدفع</label>
    <select id="rentalPaymentMethod" class="rental-payment-select"><option value="">اختر وسيلة الدفع</option><option value="vodafone_cash">فودافون كاش</option><option value="instapay">InstaPay</option></select>
-   <div class="rental-payment-placeholder"><b>بيانات التحويل</b><span>بيانات الدفع الإلكتروني ستُعرض من بوابة الدفع بعد ربط Paymob واعتماد مفاتيح الاختبار. لا تحوّل أموالًا من هذه الشاشة حاليًا.</span></div>
-   <div class="rental-payment-instructions"><b>تعليمات الدفع</b><ul><li>تأكد من المبلغ ووسيلة الدفع قبل التحويل.</li><li>لا تحول إلى رقم أو محفظة غير معتمدة داخل المنصة.</li><li>ستراجع الإدارة الإيصال والمبلغ يدويًا قبل اعتماد الطلب وإضافة الرصيد.</li></ul></div>
+   <div class="rental-payment-placeholder"><b>بيانات التحويل</b><span>فودافون كاش أو إنستا باي: 01018945038. بعد التحويل ارفع الإيصال واكتب رقم الهاتف الذي حوّلت منه. التأكيد يدوي.</span></div>
+   <div class="rental-payment-instructions"><b>تعليمات الدفع</b><ul><li>تأكد من المبلغ ووسيلة الدفع قبل التحويل.</li><li>استخدم رقم الدفع الرسمي 01018945038 فقط.</li><li>ستراجع الإدارة الإيصال والمبلغ يدويًا قبل اعتماد الطلب وإضافة الرصيد.</li></ul></div>
    <label class="rental-payment-label" for="rentalPayerPhone">رقم الموبايل الذي سيتم التحويل منه <span class="required-mark">*</span></label><input id="rentalPayerPhone" class="rental-payment-select" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="01xxxxxxxxx" required><label class="rental-payment-label" for="rentalPaidAmount">المبلغ الذي حوّلته *</label><input id="rentalPaidAmount" class="rental-payment-select" type="number" min="0.01" step="0.01" required><label class="rental-payment-label" for="rentalPaymentProof">إيصال التحويل *</label><input id="rentalPaymentProof" class="rental-payment-select" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required>
    <small class="rental-payment-subtitle">سيُستخدم الرقم كبيان مرجعي لمتابعة الدفع والطلب. لا تشارك رمز التتبع مع أي شخص.</small>
    <div class="rental-request-total"><b>المبلغ المطلوب</b><strong id="rentalConfirmAmount">—</strong></div>

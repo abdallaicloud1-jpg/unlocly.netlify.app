@@ -62,10 +62,10 @@ function installCustomer(){var a=$("accountPanel");if(!a||$("bsCustomer"))return
  $("bsReviewForm").onsubmit=async function(e){e.preventDefault();try{await rpc("customer_submit_order_review",{p_order_id:$("bsReviewOrder").value,p_rating:Number($("bsRating").value),p_comment:$("bsComment").value||null});$("bsReviewMsg").textContent="تم إرسال التقييم للمراجعة.";}catch(z){$("bsReviewMsg").textContent=z.message;}};
 }
 async function loadCustomer(){if(!$("bsInvoices"))return;try{var r=await rpc("customer_list_my_invoices");$("bsInvoices").innerHTML=r.length?rows(["فاتورة","طلب","الخدمة","القيمة","التاريخ"],r.map(function(x){return "<tr><td>"+x.invoice_number+"</td><td>"+x.order_number+"</td><td>"+esc(x.service_name)+"</td><td>"+x.amount+" "+esc(x.currency)+"</td><td>"+new Date(x.issued_at).toLocaleDateString("ar-EG")+"</td></tr>";}).join("")):"لا توجد فواتير صادرة حتى الآن.";}catch(e){$("bsInvoices").textContent=e.message;}try{var disputes=await rpc("customer_list_my_disputes");$("bsMyDisputes").innerHTML=rows(["الموضوع","الحالة","تاريخ الإنشاء","ملاحظة الإدارة"],(disputes||[]).map(function(d){return "<tr><td>"+esc(d.subject)+"</td><td>"+esc(d.status)+"</td><td>"+new Date(d.created_at).toLocaleDateString("ar-EG")+"</td><td>"+esc(d.owner_note||"—")+"</td></tr>";}).join(""));}catch(e){$("bsMyDisputes").textContent=e.message;}try{var code=await rpc("customer_get_or_create_referral_code");$("bsMyCode").innerHTML="<b>"+esc(code)+"</b> <button id='bsCopyCode' type='button'>نسخ</button>";$("bsCopyCode").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(code);};}catch(e){$("bsMyCode").textContent="تعذر تحميل الكود.";}}
-async function publicContent(){var r=$("reviews");if(r){r.hidden=false;var host=r.querySelector(".trust-banner");if(host&&!$("bsPublicReviews")){var d=document.createElement("div");d.id="bsPublicReviews";host.append(d);try{var v=await rpc("public_list_published_reviews");d.innerHTML=(v||[]).map(function(x){return '<article class="review-card"><b>'+esc(x.customer_label)+'</b> <span class="stars">'+("★".repeat(x.rating))+'</span><p>'+esc(x.comment||"")+'</p></article>';}).join("")||"<p>لا توجد تقييمات منشورة.</p>";}catch(e){}}}}
+async function publicContent(){var r=$("reviews");if(r){if(window.__unloclyFeatureFlags&&window.__unloclyFeatureFlags.customer_reviews===false){r.hidden=true;return;}r.hidden=false;var host=r.querySelector(".trust-banner");if(host&&!$("bsPublicReviews")){var d=document.createElement("div");d.id="bsPublicReviews";host.append(d);try{var v=await rpc("public_list_published_reviews");d.innerHTML=(v||[]).map(function(x){return '<article class="review-card"><b>'+esc(x.customer_label)+'</b> <span class="stars">'+("★".repeat(x.rating))+'</span><p>'+esc(x.comment||"")+'</p></article>';}).join("")||"<p>لا توجد تقييمات منشورة.</p>";}catch(e){}}}}
 
 function installCouponWidget(){
- var amount=$("orderPaymentAmount");if(!amount||$("unloclyCouponCode"))return;
+ var amount=$("orderPaymentAmount");if(!amount||$("unloclyCouponCode")||(window.__unloclyFeatureFlags&&window.__unloclyFeatureFlags.coupons===false))return;
  var wrap=document.createElement("div");wrap.className="order-field";wrap.innerHTML='<label for="unloclyCouponCode">كود الخصم (اختياري)</label><div style="display:flex;gap:8px"><input id="unloclyCouponCode" maxlength="32" autocomplete="off" placeholder="أدخل كود الخصم" style="flex:1;min-width:0"><button id="unloclyCouponCheck" type="button" class="btn btn-ghost">تحقق</button></div><small id="unloclyCouponResult" role="status">الكوبون متاح لحسابات العملاء المسجلة فقط.</small>';
  amount.closest(".order-field").before(wrap);
  $("unloclyCouponCheck").onclick=async function(){
@@ -83,7 +83,7 @@ function installCouponWidget(){
 
 async function renderLivePromotions(){
  var zone=document.querySelector(".campaign-zone");
- if(!zone||$("bsLivePromotions"))return;
+ if(!zone||$("bsLivePromotions")||(window.__unloclyFeatureFlags&&window.__unloclyFeatureFlags.promotions===false))return;
  var host=document.createElement("div");host.id="bsLivePromotions";host.className="suite-live-promotions";zone.append(host);
  try{
   var r=await window.supabaseClient.from("promotions").select("id,title_ar,body_ar,image_path").eq("is_active",true).order("sort_order").limit(8);
@@ -98,6 +98,11 @@ async function renderLivePromotions(){
  }catch(e){host.textContent="تعذر تحميل الحملات حاليًا.";}
 }
 
-function start(){if(!window.supabaseClient)return;installAdmin();installCustomer();installCouponWidget();publicContent();renderLivePromotions();applyPublicRuntimeSettings();$("view-owner")?.addEventListener("click",function(e){var b=e.target.closest(".admin-nav[data-panel]");if(b&&["coupons","referrals","sla","audit","reviews","promotions","health"].includes(b.dataset.panel))open(b.dataset.panel,b.textContent.trim());});document.addEventListener("click",function(e){if(["accountBtn","mobileAccountBtn","homeAllOrdersBtn","authOpenBtn"].includes(e.target.id))setTimeout(loadCustomer,700);});if(window.supabaseClient.auth?.onAuthStateChange)window.supabaseClient.auth.onAuthStateChange(function(){setTimeout(loadCustomer,500);});}
+
+async function loadPublicFeatureFlags(){
+ try{var r=await window.supabaseClient.from("site_feature_flags").select("key,is_enabled");window.__unloclyFeatureFlags={};(r.data||[]).forEach(function(x){window.__unloclyFeatureFlags[x.key]=x.is_enabled;});}catch(e){window.__unloclyFeatureFlags={};}
+}
+
+function start(){if(!window.supabaseClient)return;installAdmin();installCustomer();loadPublicFeatureFlags().then(function(){installCouponWidget();publicContent();renderLivePromotions();});applyPublicRuntimeSettings();$("view-owner")?.addEventListener("click",function(e){var b=e.target.closest(".admin-nav[data-panel]");if(b&&["coupons","referrals","sla","audit","reviews","promotions","health"].includes(b.dataset.panel))open(b.dataset.panel,b.textContent.trim());});document.addEventListener("click",function(e){if(["accountBtn","mobileAccountBtn","homeAllOrdersBtn","authOpenBtn"].includes(e.target.id))setTimeout(loadCustomer,700);});if(window.supabaseClient.auth?.onAuthStateChange)window.supabaseClient.auth.onAuthStateChange(function(){setTimeout(loadCustomer,500);});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();

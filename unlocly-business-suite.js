@@ -99,7 +99,7 @@ async function renderLivePromotions(){
    var card=document.createElement("article");card.className="admin-card";
    var title=document.createElement("h3");title.textContent=p.title_ar;card.append(title);
    if(p.body_ar){var body=document.createElement("p");body.textContent=p.body_ar;card.append(body);}
-   if(p.image_path){if(/\\.(mp4|webm)(?:[?#].*)?$/i.test(p.image_path)){var video=document.createElement("video");video.src=p.image_path;video.controls=true;video.playsInline=true;video.preload="metadata";video.style.maxWidth="100%";video.style.borderRadius="12px";card.append(video);}else{var img=document.createElement("img");img.src=p.image_path;img.alt="";img.loading="lazy";img.style.maxWidth="100%";img.style.borderRadius="12px";card.append(img);}}
+   if(p.image_path){if(/\.(mp4|webm)(?:[?#].*)?$/i.test(p.image_path)){var video=document.createElement("video");video.src=p.image_path;video.controls=true;video.playsInline=true;video.preload="metadata";video.style.maxWidth="100%";video.style.borderRadius="12px";card.append(video);}else{var img=document.createElement("img");img.src=p.image_path;img.alt="";img.loading="lazy";img.style.maxWidth="100%";img.style.borderRadius="12px";card.append(img);}}
    host.append(card);
   });
  }catch(e){host.textContent="تعذر تحميل الحملات حاليًا.";}

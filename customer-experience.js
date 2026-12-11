@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 let activeUser = null;
 let servicesCache = [];
 let deviceLoadInFlight = false;
+let editingDeviceId = null;
 
 const statusLabels = {
   pending: "بانتظار المراجعة",
@@ -70,7 +71,9 @@ function renderSmartDesk() {
   root.id = "unloclySmartDesk";
   root.setAttribute("aria-labelledby", "unloclySmartDeskTitle");
   root.append(el("span", "ux-eyebrow", "UNLOCLY SMART DESK"));
-  root.append(el("h3", "", "مش عارف تختار الخدمة المناسبة؟"));
+  const smartTitle = el("h3", "", "مش عارف تختار الخدمة المناسبة؟");
+  smartTitle.id = "unloclySmartDeskTitle";
+  root.append(smartTitle);
   const intro = el("p", "", "اكتب نوع جهازك والمشكلة أو الخدمة اللي بتدور عليها، وهنرشح لك الخدمات الأقرب من الكتالوج الفعلي.");
   root.append(intro);
   const inputWrap = el("div", "ux-smart-input");
@@ -253,7 +256,9 @@ function ensureDevicePassport() {
   noteWrap.append(el("span","","ملاحظات اختيارية"));
   const note = el("textarea"); note.id = "uxDeviceNotes"; note.rows = 2; note.maxLength = 1000; note.placeholder = "لون الجهاز أو ملحوظة تساعدك تميّزه...";
   noteWrap.append(note); form.append(noteWrap);
-  const submit = el("button","btn","حفظ الجهاز في جواز أجهزتي"); submit.type = "submit"; form.append(submit);
+  const submit = el("button","btn","حفظ الجهاز في جواز أجهزتي"); submit.type = "submit"; submit.id = "uxDeviceSubmit"; form.append(submit);
+  const cancel = el("button","btn btn-ghost","إلغاء التعديل"); cancel.type = "button"; cancel.id = "uxDeviceCancelEdit"; cancel.hidden = true; form.append(cancel);
+  cancel.addEventListener("click", () => { editingDeviceId = null; form.reset(); submit.textContent = "حفظ الجهاز في جواز أجهزتي"; cancel.hidden = true; feedback.textContent = ""; $("uxDeviceLast4").disabled = false; });
   const feedback = el("div","ux-muted"); feedback.id = "uxDeviceFeedback"; feedback.setAttribute("role","status");
   const list = el("div","ux-device-list"); list.id = "uxDeviceList";
   section.append(form,feedback,el("h3","","أجهزتي المحفوظة"),list);
@@ -298,10 +303,15 @@ async function saveDevice(event) {
       identifier_last4: type === "none" ? null : last4,
       notes: $("uxDeviceNotes").value.trim() || null
     };
-    const { error } = await supabase.from("customer_devices").insert(payload);
-    if (error) throw error;
+    const result = editingDeviceId
+      ? await supabase.from("customer_devices").update(payload).eq("id",editingDeviceId).eq("user_id",activeUser.id)
+      : await supabase.from("customer_devices").insert(payload);
+    if (result.error) throw result.error;
+    editingDeviceId = null;
     $("uxDeviceForm").reset();
-    feedback.textContent = "تم حفظ الجهاز. تقدر ترجع لسجله في أي وقت.";
+    $("uxDeviceSubmit").textContent = "حفظ الجهاز في جواز أجهزتي";
+    $("uxDeviceCancelEdit").hidden = true;
+    feedback.textContent = "تم حفظ بيانات الجهاز.";
     await loadDevices();
   } catch (error) {
     feedback.textContent = "تعذر حفظ الجهاز: " + (error.message || "خطأ غير معروف");
@@ -335,7 +345,25 @@ async function loadDevices() {
         history.textContent = "جاري تحميل السجل...";
         await loadDeviceHistory(device, history);
       });
-      actions.append(refresh);
+      const edit = el("button","btn btn-ghost","تعديل"); edit.type = "button";
+      edit.addEventListener("click", () => {
+        editingDeviceId = device.id;
+        $("uxDeviceNickname").value = device.nickname; $("uxDeviceBrand").value = device.brand; $("uxDeviceModel").value = device.model;
+        $("uxDeviceIdentifierType").value = device.identifier_type; $("uxDeviceLast4").value = device.identifier_last4 || "";
+        $("uxDeviceLast4").disabled = device.identifier_type === "none"; $("uxDeviceNotes").value = device.notes || "";
+        $("uxDeviceSubmit").textContent = "حفظ التعديلات"; $("uxDeviceCancelEdit").hidden = false;
+        $("uxDeviceFeedback").textContent = "أنت تعدّل الآن: "+device.nickname;
+        $("uxDeviceForm").scrollIntoView({behavior:"smooth",block:"center"});
+      });
+      const remove = el("button","btn btn-ghost","حذف الجهاز"); remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm("هل تريد حذف هذا الجهاز من جواز أجهزتك؟ لن يتم حذف أي طلبات قديمة.")) return;
+        remove.disabled = true;
+        const result = await supabase.from("customer_devices").delete().eq("id",device.id).eq("user_id",activeUser.id);
+        if (result.error) { remove.disabled = false; $("uxDeviceFeedback").textContent = "تعذر حذف الجهاز."; return; }
+        await loadDevices();
+      });
+      actions.append(refresh,edit,remove);
       card.append(actions);
       list.append(card);
       void loadDeviceHistory(device, history);
@@ -356,10 +384,14 @@ async function loadDeviceHistory(device, root) {
   const { data, error } = await query;
   root.replaceChildren();
   if (error) { root.textContent = "تعذر تحميل سجل الطلبات."; return; }
-  if (!data?.length) { root.textContent = "لا توجد طلبات مرتبطة بهذا الجهاز حتى الآن."; return; }
+  let guestRows = [];
+  const guestResult = await supabase.from("guest_orders").select("id,order_number,service_name_snapshot,status,created_at,device_brand,device_model,device_identifier_last4").eq("customer_id",activeUser.id).eq("device_brand",device.brand).eq("device_model",device.model).order("created_at",{ascending:false}).limit(12);
+  if (!guestResult.error) guestRows = guestResult.data || [];
+  const rows = [...(data || []).map(row=>({...row,source:"حساب"})),...guestRows.filter(row=>!device.identifier_last4 || row.device_identifier_last4===device.identifier_last4).map(row=>({...row,source:"طلب زائر مرتبط"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,12);
+  if (!rows.length) { root.textContent = "لا توجد طلبات مرتبطة بهذا الجهاز حتى الآن."; return; }
   root.append(el("strong","","سجل الطلبات"));
-  for (const order of data) {
-    const line = el("small","", "#"+order.order_number+" · "+order.service_name_snapshot+" · "+(statusLabels[order.status] || order.status)+" · "+new Date(order.created_at).toLocaleDateString("ar-EG"));
+  for (const order of rows) {
+    const line = el("small","", "#"+order.order_number+" · "+order.service_name_snapshot+" · "+(statusLabels[order.status] || order.status)+" · "+order.source+" · "+new Date(order.created_at).toLocaleDateString("ar-EG"));
     root.append(line);
   }
 }
@@ -428,7 +460,14 @@ async function init() {
   });
   window.addEventListener("unlocly:catalog-ready", () => {
     servicesCache = [];
+    void loadSmartServices().then(enhanceCatalogCards).catch(() => {});
   });
+  void loadSmartServices().then(enhanceCatalogCards).catch(() => {});
+  const catalogGrid = $("servicesGrid");
+  if (catalogGrid && window.MutationObserver) {
+    const observer = new MutationObserver(() => enhanceCatalogCards());
+    observer.observe(catalogGrid,{childList:true,subtree:true});
+  }
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});

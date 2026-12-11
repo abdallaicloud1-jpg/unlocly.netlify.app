@@ -107,34 +107,21 @@ function statusLabel(status) {
 
 
 
-async function loadOrderPaymentOptions() {
-  const root = $("orderPaymentOptions");
-  const detail = $("orderPaymentDetail");
-  if (!root) return;
-  root.replaceChildren();
-  detail.hidden = true;
-  selectedOrderPayment = null;
-  if (!currentUser) { root.textContent = "سجّل الدخول لعرض وسائل الدفع ورصيد محفظتك."; return; }
-  const [{data: methods, error: methodsError},{data: wallets, error: walletError}] = await Promise.all([
-    supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled",true).order("sort_order"),
-    supabase.from("wallet_accounts").select("currency,balance").eq("customer_id",currentUser.id)
-  ]);
-  if (methodsError || walletError) { root.textContent = "تعذر تحميل وسائل الدفع أو رصيد المحفظة. حاول إعادة فتح الطلب."; return; }
-  const options = [];
-  (methods || []).forEach(method => options.push({type:"method",id:method.id,name:method.name,currency:method.currency,instructions:method.instructions || "لا توجد تعليمات إضافية لهذه الوسيلة."}));
-  (wallets || []).forEach(wallet => options.push({type:"wallet",id:"wallet:"+wallet.currency,name:"رصيد المحفظة",currency:wallet.currency,balance:Number(wallet.balance || 0),instructions:"سيتم التحقق من الرصيد وخصم قيمة الطلب فقط بعد اعتماد السعر النهائي وموافقتك."}));
-  options.push({type:"later",id:"later",name:"تحديد وسيلة الدفع لاحقًا",currency:"",instructions:"سيتم التواصل معك لتحديد وسيلة الدفع قبل بدء التنفيذ."});
-  options.forEach((option,index) => {
-    const label=document.createElement("label"); label.className="order-payment-option";
-    const radio=document.createElement("input"); radio.type="radio"; radio.name="orderPaymentChoice"; radio.value=option.id;
-    if(index===options.length-1 && options.length===1) radio.checked=true;
-    const copy=document.createElement("span"); const title=document.createElement("b"); title.textContent=option.type==="wallet" ? "المحفظة · "+option.currency : option.name;
-    const sub=document.createElement("small");
-    sub.textContent=option.type==="wallet" ? "الرصيد المتاح: "+new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(option.balance)+" "+option.currency : option.currency ? "العملة: "+option.currency : "بدون اختيار وسيلة الآن";
-    copy.append(title,sub); label.append(radio,copy); root.append(label);
-    radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=(option.currency ? "العملة: "+option.currency+"\n" : "")+option.instructions;detail.hidden=false;});
-    if(radio.checked){selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
-  });
+async function loadOrderPaymentOptions(){
+ const root=$("orderPaymentOptions"),detail=$("orderPaymentDetail");if(!root)return;
+ root.replaceChildren();detail.hidden=true;selectedOrderPayment=null;
+ const {data:methods,error}=await supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled",true).eq("currency","EGP").order("sort_order");
+ if(error){root.textContent="تعذر تحميل وسائل الدفع.";return;}
+ (methods||[]).forEach((method,index)=>{
+  const label=document.createElement("label");label.className="order-payment-option";
+  const radio=document.createElement("input");radio.type="radio";radio.name="orderPaymentChoice";radio.value=method.name;
+  const copy=document.createElement("span"),title=document.createElement("b"),sub=document.createElement("small");
+  title.textContent=method.name;sub.textContent="الدفع اليدوي · EGP";copy.append(title,sub);label.append(radio,copy);root.append(label);
+  const option={type:"method",id:method.name.toLowerCase().includes("insta")?"instapay":"vodafone_cash",name:method.name,currency:method.currency,instructions:method.instructions||""};
+  radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;});
+  if(index===0){radio.checked=true;selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
+ });
+ if(!(methods||[]).length)root.textContent="وسائل الدفع غير متاحة حاليًا.";
 }
 
 
@@ -219,62 +206,45 @@ $("orderCancelBtn")?.addEventListener("click", closeServiceOrder);
 $("serviceOrderBackdrop")?.addEventListener("click", (event) => {
   if (event.target === $("serviceOrderBackdrop")) closeServiceOrder();
 });
-$("orderContinueBtn")?.addEventListener("click", async () => {
-  if (!selectedOrderService) return;
-  if (!currentUser) {
-    closeServiceOrder();
-    openAuth("login");
-    message("سجّل الدخول أولًا، ثم افتح الخدمة وأرسل الطلب.", "error");
-    return;
+$("orderContinueBtn")?.addEventListener("click",async()=>{
+ if(!selectedOrderService)return;
+ const brand=$("orderBrand").value,model=$("orderModel").value.trim(),name=$("orderCustomerName").value.trim(),contactPhone=$("orderCustomerPhone").value.trim();
+ const payerPhone=$("orderPayerPhone").value.trim(),claimedAmount=Number($("orderPaymentAmount").value),proof=$("orderPaymentProof").files?.[0],last4=$("orderIdentifier").value.trim();
+ const requestMode=selectedOrderService.request_form_config?.mode||"diagnostics";let requestFields={};
+ try{requestFields=collectServiceRequestFields();}catch(e){$("orderError").textContent=e.message;return;}
+ if(!name||!contactPhone||!payerPhone){$("orderError").textContent="أكمل الاسم ورقم التواصل ورقم الموبايل الذي حوّلت منه.";return;}
+ if(!selectedOrderPayment){$("orderError").textContent="اختر فودافون كاش أو إنستا باي.";return;}
+ if(!Number.isFinite(claimedAmount)||claimedAmount<=0){$("orderError").textContent="اكتب المبلغ الذي حوّلته.";return;}
+ if(!proof){$("orderError").textContent="ارفع صورة أو ملف إثبات التحويل.";return;}
+ if(proof.size>10*1024*1024){$("orderError").textContent="حجم الملف يجب ألا يتجاوز 10 ميجابايت.";return;}
+ if(requestMode==="diagnostics"&&(!brand||!model)){$("orderError").textContent="أكمل نوع الجهاز والموديل.";return;}
+ if(last4&&!/^\d{4}$/.test(last4)){$("orderError").textContent="اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";return;}
+ if(requestMode==="diagnostics"&&!$("orderOwnerConfirm").checked){$("orderError").textContent="يرجى تأكيد ملكية الجهاز أو التفويض.";return;}
+ if(!Number(selectedOrderService.price)||Number(selectedOrderService.price)<=0){$("orderError").textContent="سعر الخدمة غير محدد. تواصل مع الدعم قبل التحويل.";return;}
+ const button=$("orderContinueBtn");button.disabled=true;button.textContent="جاري إرسال الطلب وإثبات الدفع...";$("orderError").textContent="";
+ try{
+  const ext=(proof.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg",folder=currentUser?.id||"guest";
+  const proofPath="manual-payments/"+folder+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});
+  if(uploadError)throw uploadError;
+  const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
+  let orderId,orderNumber,guest=false;
+  if(currentUser){
+   const {data,error}=await supabase.rpc("create_customer_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
+   if(error)throw error;orderId=data;
+   const lookup=await supabase.from("orders").select("order_number").eq("id",orderId).maybeSingle();orderNumber=lookup.data?.order_number||String(orderId).slice(0,8).toUpperCase();
+  }else{
+   const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
+   if(error)throw error;orderId=data.order_id;orderNumber=data.order_number;guest=true;
   }
-  const brand = $("orderBrand").value;
-  const model = $("orderModel").value.trim();
-  const name = $("orderCustomerName").value.trim();
-  const phone = $("orderCustomerPhone").value.trim();
-  const last4 = $("orderIdentifier").value.trim();
-  const requestMode=selectedOrderService.request_form_config?.mode||"diagnostics";
-  let requestFields={};
-  try{requestFields=collectServiceRequestFields();}catch(validationError){$("orderError").textContent=validationError.message;return;}
-  if (!name || !phone || (requestMode==="diagnostics"&&(!brand||!model))) {
-    $("orderError").textContent = requestMode==="diagnostics"?"أكمل نوع الجهاز والموديل والاسم ورقم التواصل.":"أكمل الاسم ورقم التواصل والبيانات المطلوبة.";
-    return;
-  }
-  if (last4 && !/^\d{4}$/.test(last4)) {
-    $("orderError").textContent = "اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";
-    return;
-  }
-  if (requestMode==="diagnostics" && !$("orderOwnerConfirm").checked) {
-    $("orderError").textContent = "يرجى تأكيد ملكية الجهاز أو التفويض من مالكه.";
-    return;
-  }
-  const button = $("orderContinueBtn");
-  button.disabled = true;
-  button.textContent = "جاري إرسال الطلب...";
-  $("orderError").textContent = "";
-  try {
-    const paymentLabel = selectedOrderPayment ? (selectedOrderPayment.type === "wallet" ? "المحفظة " + selectedOrderPayment.currency : selectedOrderPayment.name) : "سيتم تحديدها لاحقًا";
-    const paymentInfo = selectedOrderPayment?.instructions || "";
-    const details = "اسم العميل: " + name + "\nرقم التواصل: " + phone + "\nطريقة الطلب: " + requestMode + "\nبيانات النموذج: " + JSON.stringify(requestFields) + "\nوسيلة الدفع المختارة: " + paymentLabel + "\nتعليمات الدفع: " + paymentInfo + "\nتفاصيل إضافية: " + $("orderNotes").value.trim();
-    const { data, error } = await supabase.rpc("create_customer_order", {
-      p_service_id: selectedOrderService.id,
-      p_device_brand: $("orderBrand").value,
-      p_device_model: requestMode==="serial_code"?(requestFields.device_model||"طلب رقم تسلسلي"):model,
-      p_identifier_last4: last4 || null,
-      p_customer_notes: details.slice(0,1900)
-    });
-    if (error) throw error;
-    closeServiceOrder();
-    $("orderResult").style.display = "block";
-    $("orderResult").textContent = "تم إرسال طلبك بنجاح. رقم الطلب: " + String(data).slice(0,8).toUpperCase() + ". يمكنك متابعة الحالة من حسابك.";
-    showAccount();
-  } catch (error) {
-    $("orderError").textContent = error.message || "تعذر إرسال الطلب. حاول مرة أخرى.";
-  } finally {
-    button.disabled = false;
-    button.textContent = "متابعة وإرسال الطلب";
-  }
+  const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_claimed_amount:claimedAmount,p_proof_path:proofPath});
+  if(paymentError)throw paymentError;
+  closeServiceOrder();$("orderResult").hidden=false;$("orderResult").style.display="block";
+  $("orderResult").textContent="تم استلام طلبك رقم "+orderNumber+" وإثبات التحويل. الدفع الآن بانتظار المراجعة اليدوية. بعد التأكيد سيُضاف المبلغ إلى رصيد رقم الموبايل الذي حوّلت منه.";
+  if(currentUser)await showAccount("orders");
+ }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
+ finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
 });
-
 let catalogCategories=[];
 let catalogSelectedCategory=null;
 let catalogServices=[];
@@ -1227,7 +1197,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -1996,6 +1966,28 @@ $("adminProviderForm")?.addEventListener("submit",async e=>{e.preventDefault();c
  adminNotice("تم حفظ المزود. يلزم إعداد سر API واختبار التكامل على الخادم قبل اعتباره متصلًا.");$("adminProviderForm").reset();$("adminProviderId").value="";await loadAdminProviders();
  }catch(err){adminNotice(err.message,true);}finally{btn.disabled=false;}});
 
+async function loadAdminManualPayments(){
+ const root=$("adminManualPayments");if(!root)return;root.textContent="جاري تحميل التحويلات...";
+ try{
+  const data=await adminCall("admin_list_manual_payments");
+  if(!data?.length){root.textContent="لا توجد تحويلات حتى الآن.";return;}
+  const rows=data.map(p=>{
+   const amount=document.createElement("input");amount.type="number";amount.min="0.01";amount.step="0.01";amount.value=String(p.claimed_amount);amount.style.maxWidth="100px";
+   const actions=document.createElement("div");actions.className="admin-actions";
+   const proof=document.createElement("button");proof.type="button";proof.textContent="عرض الإيصال";
+   proof.addEventListener("click",async()=>{const {data:d,error}=await supabase.storage.from("manual-payment-proofs").createSignedUrl(p.proof_path,120);if(error)adminNotice(error.message,true);else window.open(d.signedUrl,"_blank","noopener");});actions.append(proof);
+   if(p.status==="pending"){
+    const approve=document.createElement("button");approve.type="button";approve.textContent="تأكيد وإضافة الرصيد";
+    approve.addEventListener("click",async()=>{approve.disabled=true;try{const r=await adminCall("admin_review_manual_payment",{p_request_id:p.id,p_decision:"approve",p_received_amount:Number(amount.value),p_note:"تمت مراجعة التحويل يدويًا"});adminNotice("تم تأكيد التحويل وإضافة "+r.credited_amount+" "+p.currency+" إلى رصيد "+p.payer_phone+".");await Promise.all([loadAdminManualPayments(),loadAdminOrders()]);}catch(e){adminNotice(e.message,true);approve.disabled=false;}}); 
+    const reject=document.createElement("button");reject.type="button";reject.textContent="رفض التحويل";
+    reject.addEventListener("click",async()=>{reject.disabled=true;try{await adminCall("admin_review_manual_payment",{p_request_id:p.id,p_decision:"reject",p_received_amount:null,p_note:"لم يتم تأكيد التحويل"});adminNotice("تم رفض إثبات التحويل.");await loadAdminManualPayments();}catch(e){adminNotice(e.message,true);reject.disabled=false;}});
+    actions.append(amount,approve,reject);
+   }else{amount.disabled=true;actions.append(amount);}
+   return [p.order_number,p.service_name,p.payer_phone,p.payment_method==="instapay"?"إنستا باي":"فودافون كاش",p.expected_amount+" "+p.currency,p.claimed_amount+" "+p.currency,p.status==="pending"?"بانتظار المراجعة":p.status==="approved"?"تم التأكيد":"مرفوض",new Date(p.created_at).toLocaleString("ar-EG"),actions];
+  });
+  root.replaceChildren(table(["رقم الطلب","الخدمة","رقم التحويل","الوسيلة","المطلوب","المعلن","الحالة","التاريخ","إجراء"],rows));
+ }catch(e){root.textContent="تعذر تحميل التحويلات: "+(e.message||e);}
+}
 async function loadAdminDeposits(){
  const root=$("adminDeposits");root.replaceChildren();
  try{

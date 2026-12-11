@@ -716,7 +716,7 @@ function initCompareAndCare() {
       result.prepend(el("div","ux-muted","المقارنة مبنية على بيانات الكتالوج الحالية؛ السعر والمدة النهائيان يخضعان لتأكيد الطلب."));
     });
     if(servicesCache.length)render();
-    else window.addEventListener("unlocly:catalog-ready",render,{once:true});
+    else void loadSmartServices().then(render).catch(()=>choices.replaceChildren(el("div","ux-empty","تعذر تحميل الخدمات للمقارنة.")));
   }
 }
 

@@ -710,6 +710,21 @@ async function refreshHomeDashboard(){
 }
 $("homeAllOrdersBtn")?.addEventListener("click",()=>currentUser?showAccount():openAuth("login"));
 
+async function loadCustomerNotifications(){
+ const root=$("myNotifications");if(!root||!currentUser)return;
+ root.textContent="جاري تحميل الإشعارات...";
+ const {data,error}=await supabase.from("notifications").select("id,title,body,created_at,read_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(15);
+ root.replaceChildren();
+ if(error){root.textContent="تعذر تحميل الإشعارات.";return;}
+ if(!data?.length){root.textContent="لا توجد إشعارات جديدة.";return;}
+ data.forEach(item=>{
+  const row=document.createElement("article");row.className="my-order";
+  const title=document.createElement("b");title.textContent=item.title;
+  const body=document.createElement("p");body.textContent=item.body;body.style.margin="5px 0";
+  const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("ar-EG");
+  row.append(title,body,date);root.append(row);
+ });
+}
 async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
@@ -727,7 +742,7 @@ async function showAccount(target="orders") {
     targetEl?.scrollIntoView({behavior:"smooth",block:"start"});
   });
   const [{data,error},{data:guestData,error:guestError}]=await Promise.all([
-    supabase.from("orders").select("id,order_number,service_name_snapshot,device_model,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
+    supabase.from("orders").select("id,order_number,service_name_snapshot,device_model,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
     supabase.from("guest_orders").select("id,order_number,service_name_snapshot,device_model,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30)
   ]);
   const responseResult=await supabase.rpc("get_my_order_responses");
@@ -742,7 +757,7 @@ async function showAccount(target="orders") {
     const title = document.createElement("b");
     title.textContent = "طلب #" + order.order_number + " · " + order.service_name_snapshot;
     const detail = document.createElement("small");
-    detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + (order._guest ? " · الدفع: " + (order.payment_status==="paid"?"تم التأكيد":order.payment_status==="pending"?"مراجعة":order.payment_status==="failed"?"مرفوض":"قيد المراجعة") : "") + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
+    detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + " · الدفع: " + (order.payment_status==="paid"||order.payment_status==="confirmed"?"تم التأكيد":order.payment_status==="partial"?"دفعة جزئية":order.payment_status==="pending_review"||order.payment_status==="pending"?"قيد المراجعة":order.payment_status==="rejected"||order.payment_status==="failed"?"مرفوض":"غير مدفوع") + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
     row.append(title, detail);
     const response=responseByOrder.get(order.id);
     if(response){
@@ -758,7 +773,7 @@ async function showAccount(target="orders") {
     }
     orders.append(row);
   });
-  await loadCustomerWallet();
+  await Promise.all([loadCustomerWallet(),loadCustomerNotifications()]);
 }
 $("signOutBtn")?.addEventListener("click", async () => {
   const { error } = await supabase.auth.signOut();

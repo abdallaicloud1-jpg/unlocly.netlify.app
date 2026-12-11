@@ -598,21 +598,18 @@ async function loadRescuePanel() {
       .order("created_at",{ascending:true}).limit(30);
     if (error) throw error;
     const serviceIds=[...new Set((data||[]).map(order=>order.service_id).filter(Boolean))];
-    const slaResult=serviceIds.length?await supabase.from("service_sla_targets").select("service_id,target_hours,is_enabled").in("service_id",serviceIds):{data:[]};
-    const slaByService=new Map((slaResult.data||[]).filter(x=>x.is_enabled).map(x=>[x.service_id,Number(x.target_hours)]));
+    const slaResult=serviceIds.length?await supabase.from("service_sla_targets").select("service_id,target_hours,warning_percent,is_enabled").in("service_id",serviceIds):{data:[]};
+    const slaByService=new Map((slaResult.data||[]).filter(x=>x.is_enabled).map(x=>[x.service_id,{hours:Number(x.target_hours),warning:Number(x.warning_percent||80)}]));
     const now = Date.now();
-    const delayed = (data || []).filter(order => {
-      const hours = slaByService.get(order.service_id) || Number(order.services?.estimated_hours || 0);
-      return hours > 0 && now > new Date(order.created_at).getTime() + hours * 3600000;
-    });
+    const delayed = (data || []).map(order=>{const sla=slaByService.get(order.service_id);const hours=sla?.hours||Number(order.services?.estimated_hours||0);const warning=sla?.warning||80;const elapsed=now-new Date(order.created_at).getTime();return {...order,_slaHours:hours,_slaWarning:warning,_slaOverdue:hours>0&&elapsed>hours*3600000,_slaAlert:hours>0&&elapsed>hours*warning/100*3600000};}).filter(order=>order._slaAlert);
     if (!delayed.length) { root.hidden = true; return; }
     root.hidden = false;
     root.append(el("div","ux-muted","UNLOCLY RESCUE · متابعة استباقية"));
     for (const order of delayed.slice(0,5)) {
       const card = el("article","ux-rescue-card");
-      card.append(el("strong","","طلب #"+order.order_number+" يحتاج متابعة"));
+      card.append(el("strong","", "طلب #"+order.order_number+(order._slaOverdue?" تجاوز مدة التنفيذ المستهدفة":" اقترب من تجاوز مدة التنفيذ")));
       card.append(el("div","","الخدمة: "+order.service_name_snapshot));
-      card.append(el("p","ux-muted","تجاوز الطلب المدة التقديرية المسجلة. المدة تقديرية وليست ضمانًا؛ فريق الدعم يمكنه مراجعة الحالة."));
+      card.append(el("p","ux-muted",order._slaOverdue?"تجاوز الطلب مدة التنفيذ المستهدفة. المدة تقديرية وليست ضمانًا؛ فريق الدعم يمكنه مراجعة الحالة.":"وصل الطلب إلى حد التنبيه المحدد في إعدادات مدة التنفيذ. المدة تقديرية وليست ضمانًا."));
       const action = el("button","btn","اطلب متابعة من الدعم"); action.type = "button";
       action.addEventListener("click", () => {
         const tab = panel.querySelector('[data-customer-tab="support"]');

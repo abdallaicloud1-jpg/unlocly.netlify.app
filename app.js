@@ -1003,6 +1003,19 @@ async function showAccount(target="orders") {
       repeat.addEventListener("click",()=>void repeatOrderFromHistory(order,repeat));
       row.append(repeat);
     }
+    if(!order._guest && order.status==="completed"){
+      const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="btn btn-ghost";reviewButton.textContent="تقييم الخدمة";
+      reviewButton.addEventListener("click",()=>{
+        if(row.querySelector(".order-review-inline"))return;
+        const form=document.createElement("form");form.className="order-review-inline admin-form";form.style.marginTop="10px";
+        const rating=document.createElement("select");[5,4,3,2,1].forEach(v=>rating.add(new Option(v+" نجوم",String(v))));
+        const comment=document.createElement("textarea");comment.maxLength=1000;comment.placeholder="اكتب تعليقك (اختياري)";
+        const submit=document.createElement("button");submit.type="submit";submit.className="btn";submit.textContent="إرسال التقييم";
+        const feedback=document.createElement("small");feedback.setAttribute("role","status");form.append(rating,comment,submit,feedback);
+        form.addEventListener("submit",async ev=>{ev.preventDefault();submit.disabled=true;try{const {error:reviewError}=await supabase.rpc("customer_submit_order_review",{p_order_id:order.id,p_rating:Number(rating.value),p_comment:comment.value||null});if(reviewError)throw reviewError;feedback.textContent="تم إرسال التقييم للمراجعة.";reviewButton.disabled=true;reviewButton.textContent="تم إرسال التقييم";}catch(err){feedback.textContent="تعذر إرسال التقييم: "+err.message;submit.disabled=false;}});
+        row.append(form);
+      });row.append(reviewButton);
+    }
     const response=responseByOrder.get(order.id);
     if(response){
       const responseBox=document.createElement("section");responseBox.className="customer-order-response";

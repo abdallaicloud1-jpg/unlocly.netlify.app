@@ -1754,6 +1754,15 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 .admin-top-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-security-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-security-status{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--panel-2)}.admin-security-status b{display:block}.admin-security-status small{display:block;color:var(--text-dim);font-size:11px}.admin-security-status .security-dot{width:10px;height:10px;flex:0 0 auto;border-radius:50%;background:#c79b46}.admin-security-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 @media(max-width:760px){.owner-auth-shell{grid-template-columns:1fr}.owner-auth-aside{display:none}.owner-auth-main{min-height:100vh;padding:20px 14px}.owner-auth-card{padding:25px 20px}.owner-auth-mobile-brand{display:block;margin-bottom:24px}.admin-security-grid{grid-template-columns:1fr}.admin-top-actions{width:100%}}
 </style>
+<style id="unlocly-ux-system">
+:root[data-theme="light"]{--bg:#f4f7f5;--panel:#fff;--panel-2:#eaf2ed;--border:#d7e4dc;--text:#18352a;--text-dim:#526d60;--header:#087b5c;--header-2:#0c9670;--gold:#c58b2b;--btn-text:#fff;color-scheme:light}
+:root[data-theme="dark"]{--bg:#111a17;--panel:#192520;--panel-2:#22332b;--border:#344a3e;--text:#edf6f0;--text-dim:#b4c8bc;--header:#087b5c;--header-2:#0c9670;--gold:#e5bd68;--btn-text:#fff;color-scheme:dark}
+.visitor-portal,.guest-tracking{margin-top:16px;padding:18px 20px;border:1px solid var(--border);border-radius:18px;background:var(--panel);color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:18px}.visitor-portal[hidden]{display:none}.visitor-portal small{color:var(--header);font-weight:900}.visitor-portal h2{margin:4px 0;font-size:1.15rem}.visitor-portal p{margin:0;color:var(--text-dim);font-size:.86rem}.visitor-portal-actions{display:flex;gap:8px;flex-wrap:wrap}.guest-tracking{display:block}.guest-tracking-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;margin-top:12px}.guest-tracking-fields label{display:grid;gap:5px;font-size:.82rem;font-weight:800}.guest-tracking-fields input{min-height:44px;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.quick-check-admin-list,.support-admin-list{display:grid;gap:12px}.quick-check-admin-card,.support-ticket-card{display:grid;gap:12px}.quick-check-admin-head{display:grid;gap:4px}.quick-check-admin-head small,.support-ticket-card small{color:var(--text-dim)}.quick-check-admin-controls{display:grid;gap:9px}.quick-check-admin-controls select,.quick-check-admin-controls textarea,.quick-check-admin-controls input,.support-ticket-card textarea,.support-ticket-card select{width:100%;min-height:42px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:10px;font:inherit}.ticket-thread{display:grid;gap:7px;margin:10px 0}.ticket-message{padding:9px 11px;border-radius:10px;background:var(--panel-2);margin:0;white-space:pre-wrap}.ticket-message.from-staff{border-inline-start:3px solid var(--header)}.ticket-message.from-customer{border-inline-start:3px solid var(--gold)}
+#view-owner .admin-card,#view-owner .admin-stat{background:var(--panel);color:var(--text);border-color:var(--border);box-shadow:0 8px 24px #0001}#view-owner .admin-card h3,#view-owner .admin-stat b{color:var(--text)}#view-owner .admin-card p,#view-owner .admin-stat span{color:var(--text-dim)}#view-owner .admin-nav{color:var(--text)}#view-owner .admin-nav.active,#view-owner .admin-nav:hover{background:var(--panel-2);color:var(--header)}#view-owner .admin-table th{background:var(--panel-2);color:var(--text)}#view-owner .admin-table td{color:var(--text);border-color:var(--border)}#view-owner input,#view-owner select,#view-owner textarea{background:var(--bg);color:var(--text);border-color:var(--border)}#view-owner .admin-notice{background:var(--panel);color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--header) 48%,transparent);outline-offset:2px}
+@media(max-width:680px){.visitor-portal{align-items:stretch;flex-direction:column}.guest-tracking-fields{grid-template-columns:1fr}.visitor-portal-actions>*{flex:1;text-align:center}.quick-check-admin-card{padding:14px}}
+</style>
 </head>
 <body>
 
@@ -1806,7 +1815,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
   <div class="home-account-copy"><small>WELCOME BACK TO UNLOCLY</small><h2>مرحباً بك، <span id="homeAccountName">عميل Unlocly</span></h2><p>كل خدماتك وطلباتك ومحفظتك في مكان واحد.</p></div>
   <div class="home-account-actions"><a href="#submit" class="home-quick-link">⌕ <span>الخدمات</span></a><button type="button" class="home-quick-link" id="homeOrdersBtn">▤ <span>طلباتي</span></button><button type="button" class="home-quick-link" id="homeWalletBtn">▣ <span>محفظتي</span></button></div>
 </section>
-<section class="wrap home-account-details" id="homeAccountDetails" hidden>
+<section class="wrap visitor-portal" id="visitorPortal"><div><small>UNLOCLY GUEST ACCESS</small><h2>اطلب كزائر أو تابع طلبك</h2><p>استعرض الخدمات واطلب من غير تسجيل. احتفظ برقم الطلب ورمز المتابعة.</p></div><div class="visitor-portal-actions"><a class="btn" href="#submit">استعراض الخدمات وطلب خدمة</a><a class="btn btn-ghost" href="#guest-tracking">متابعة طلب زائر</a></div></section><section class="wrap guest-tracking" id="guest-tracking"><details class="guide-item"><summary>متابعة طلب زائر برقم الطلب ورمز المتابعة</summary><div class="guest-tracking-fields"><label>رقم الطلب<input id="guestTrackNumber" inputmode="numeric" type="number" min="1"></label><label>رمز المتابعة<input id="guestTrackToken" autocomplete="off" maxlength="48"></label><button type="button" class="btn" id="guestTrackBtn">عرض حالة الطلب</button></div><div id="guestTrackResult" role="status"></div></details></section><section class="wrap home-account-details" id="homeAccountDetails" hidden>
   <div class="home-section-head"><div><small>YOUR UNLOCLY SPACE</small><h2>إحصائيات حسابك</h2></div><button type="button" id="homeAllOrdersBtn">كل الطلبات ←</button></div>
   <div class="account-stat-grid">
     <article><span>▤</span><b id="homePendingCount">—</b><small>طلبات قيد المتابعة</small></article>
@@ -2026,7 +2035,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
     <aside class="admin-sidebar">
       <div class="admin-brand"><b>UNLOCLY</b><small>OWNER WORKSPACE</small></div>
       <button class="admin-nav active" data-panel="overview">نظرة عامة</button>
-      <button class="admin-nav" data-panel="orders">إدارة الطلبات</button>
+      <button class="admin-nav" data-panel="orders">إدارة الطلبات</button><button class="admin-nav" data-panel="quickchecks">مركز الفحوصات اليدوية</button><button class="admin-nav" data-panel="support">تذاكر الدعم الفني</button>
       <button class="admin-nav" data-panel="services">الخدمات والأسعار</button>
       <button class="admin-nav" data-panel="finance">المحفظة والإيداعات</button>
       <button class="admin-nav" data-panel="staff">الموظفون والصلاحيات</button>
@@ -2041,7 +2050,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
         <div class="admin-stats" id="adminStats"></div>
         <div class="admin-card"><h3>حالة النظام</h3><p>تُعرض البيانات الحقيقية من قاعدة Unlocly. كل إجراء إداري يتحقق من الصلاحية داخل قاعدة البيانات.</p></div>
       </section>
-      <section class="admin-panel" id="admin-orders"><div class="admin-card"><h3>طلبات العملاء</h3><div id="adminOrders" class="admin-table-wrap">تحميل الطلبات...</div></div></section>
+      <section class="admin-panel" id="admin-orders"><div class="admin-card"><h3>طلبات العملاء</h3><div id="adminOrders" class="admin-table-wrap">تحميل الطلبات...</div></div></section><section class="admin-panel" id="admin-quickchecks"><div class="admin-card"><h3>مركز الفحوصات اليدوية</h3><p>كل رقم IMEI أو Serial سجل مستقل. غيّر حالة كل رقم وأدخل نتيجته، وسيصل إشعار للعميل المسجل.</p><div id="adminQuickChecks" class="quick-check-admin-list">تحميل سجلات الفحص...</div></div></section><section class="admin-panel" id="admin-support"><div class="admin-card"><h3>تذاكر دعم العملاء</h3><p>راجع الرسائل وأرسل ردودًا وحدّث حالة التذكرة.</p><div id="adminSupportTickets" class="support-admin-list">تحميل تذاكر الدعم...</div></div></section>
       <section class="admin-panel" id="admin-services">
         <div class="admin-card admin-catalog-workspace">
           <div class="admin-catalog-intro">
@@ -2276,7 +2285,7 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
        <button type="button" class="customer-tab active" data-customer-tab="orders">طلباتي</button>
        <button type="button" class="customer-tab" data-customer-tab="settings">الإعدادات</button>
        <button type="button" class="customer-tab" data-customer-tab="security">الأمان</button>
-       <button type="button" class="customer-tab" data-customer-tab="favorites">المفضلة</button>
+       <button type="button" class="customer-tab" data-customer-tab="favorites">المفضلة</button><button type="button" class="customer-tab" data-customer-tab="checks">فحوصاتي</button><button type="button" class="customer-tab" data-customer-tab="support">الدعم الفني</button>
       </div>
       <section class="customer-settings-panel" id="customerSettingsPanel" hidden>
        <h3>الإعدادات العامة</h3>
@@ -2314,64 +2323,14 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
       </section>
       <section class="customer-settings-panel" id="customerFavoritesPanel" hidden>
        <h3>الخدمات المفضلة</h3><div id="customerFavoritesList">جاري تحميل المفضلة...</div>
-      </section>
+      </section><section class="customer-settings-panel" id="customerQuickChecksPanel" hidden><h3>سجل الفحوصات الفردية</h3><p>كل رقم IMEI أو Serial له حالة ونتيجة مستقلة.</p><div id="customerQuickChecks">ستظهر سجلاتك هنا.</div></section><section class="customer-settings-panel" id="customerSupportPanel" hidden><h3>فتح تذكرة دعم جديدة</h3><form id="customerSupportForm" class="admin-form"><label>عنوان المشكلة<input id="supportSubject" required minlength="4" maxlength="160"></label><label>نوع الطلب<select id="supportCategory"><option value="order">طلب خدمة</option><option value="payment">الدفع والمحفظة</option><option value="technical">مشكلة تقنية</option><option value="account">الحساب وتسجيل الدخول</option><option value="other">أخرى</option></select></label><label>التفاصيل<textarea id="supportMessage" required minlength="5" maxlength="5000" rows="4"></textarea></label><button class="btn" type="submit">إرسال تذكرة الدعم</button></form><p id="customerSupportMessage" role="status"></p><h3>تذاكري ومحادثاتي</h3><div id="customerSupportTickets"></div></section>
       <h3>طلباتي</h3><div id="myOrders" class="my-orders"><p>جاري تحميل طلباتك...</p></div><h3>إشعارات الحساب</h3><div id="myNotifications" class="my-orders">تحميل الإشعارات...</div><div class="account-wallet"><h3>محفظتي</h3><div id="myWallet">تحميل الرصيد...</div><h3>طلب إيداع</h3><form id="depositForm" class="admin-form"><label>المبلغ<input id="depositAmount" type="number" min="1" step="0.01" required></label><label>العملة<select id="depositCurrency"><option>EGP</option><option>USD</option><option>EUR</option><option>USDT</option></select></label><label>وسيلة الدفع<select id="depositMethod" required><option value="">اختر وسيلة الدفع</option></select></label><div id="depositInstructions"></div><label>إثبات الدفع<input id="depositProof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required></label><button class="btn">إرسال طلب الإيداع</button></form><div id="myDeposits"></div></div>
       <button class="btn btn-ghost" id="signOutBtn" type="button" style="width:100%;margin-top:14px">تسجيل الخروج</button>
     </div>
   </section>
 </div>
 
-<script>
-function initCarousel(id){
-  var root=document.getElementById(id);
-  if(!root) return;
-  var slides=root.querySelectorAll('.slide');
-  var dots=root.querySelectorAll('.dot-btn');
-  var idx=0;
-  function show(i){
-    idx=(i+slides.length)%slides.length;
-    slides.forEach(function(s,j){s.style.display=j===idx?'block':'none';});
-    dots.forEach(function(d,j){d.classList.toggle('active', j===idx);});
-  }
-  var prev=root.querySelector('.prev'), next=root.querySelector('.next');
-  if(prev) prev.addEventListener('click', function(){show(idx-1);});
-  if(next) next.addEventListener('click', function(){show(idx+1);});
-  dots.forEach(function(d,j){d.addEventListener('click', function(){show(j);});});
-  show(0);
-}
-initCarousel('promoCarousel');
-// Customer reviews are populated only from verified database records.
-
-(function(){
-  var root=document.documentElement;
-  var btn=document.getElementById('themeToggle');
-  var storageKey='unlocly-theme';
-  function apply(theme, persist){
-    var next=theme==='dark'?'dark':'light';
-    root.setAttribute('data-theme',next);
-    root.style.colorScheme=next;
-    if(btn){
-      btn.textContent=next==='dark'?'☀️':'🌙';
-      btn.setAttribute('aria-label',next==='dark'?'تفعيل الوضع الفاتح':'تفعيل الوضع الداكن');
-      btn.setAttribute('title',next==='dark'?'تفعيل الوضع الفاتح':'تفعيل الوضع الداكن');
-      btn.setAttribute('aria-pressed',next==='dark'?'true':'false');
-    }
-    if(persist){
-      try{localStorage.setItem(storageKey,next);}catch(e){}
-    }
-  }
-  var saved='light';
-  try{
-    var stored=localStorage.getItem(storageKey);
-    if(stored==='dark'||stored==='light')saved=stored;
-  }catch(e){}
-  apply(saved,false);
-  if(btn){
-    btn.addEventListener('click',function(){
-      apply(root.getAttribute('data-theme')==='dark'?'light':'dark',true);
-    });
-  }
-})();</script>
+<script>/* Theme is controlled once by app.js. */</script>
 <script>
 (function(){
  var done=false;

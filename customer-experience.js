@@ -197,7 +197,8 @@ function initBatchStudio() {
   window.UnloclyBatchStudio = { getValues: () => parseBatchValues(textarea.value).values };
   const exportButtons = [];
   const addExport = root => {
-    if (!root || root.querySelector("[data-ux-export-checks]")) return;
+    if (!root || root.dataset.uxExportAdded === "1") return;
+    root.dataset.uxExportAdded = "1";
     const button = el("button","btn btn-ghost","تصدير سجل الفحوصات");
     button.type = "button"; button.dataset.uxExportChecks = "1";
     button.addEventListener("click",exportQuickCheckReport);

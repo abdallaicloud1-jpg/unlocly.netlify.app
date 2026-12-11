@@ -96,6 +96,9 @@ $("mobileAccountBtn")?.addEventListener("click", () => currentUser ? showAccount
 function statusLabel(status) {
   return ({
     pending: "بانتظار المراجعة",
+    pending_payment: "بانتظار الدفع",
+    payment_verification: "مراجعة التحويل",
+    paid: "تم الدفع",
     confirmed: "تم التأكيد",
     in_progress: "قيد التنفيذ",
     waiting_customer: "بانتظار ردك",
@@ -715,30 +718,23 @@ async function showAccount(target="orders") {
     const targetEl=target==="wallet"?$("myWallet")?.closest(".account-wallet"):target==="account"?$("accountPanel"):orders;
     targetEl?.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  const { data, error } = await supabase
-    .from("orders")
-    .select("id,order_number,service_name_snapshot,device_model,status,created_at")
-    .eq("customer_id", currentUser.id)
-    .order("created_at", { ascending: false })
-    .limit(30);
+  const [{data,error},{data:guestData,error:guestError}]=await Promise.all([
+    supabase.from("orders").select("id,order_number,service_name_snapshot,device_model,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
+    supabase.from("guest_orders").select("id,order_number,service_name_snapshot,device_model,status,payment_status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false}).limit(30)
+  ]);
   const responseResult=await supabase.rpc("get_my_order_responses");
   const responseByOrder=new Map((responseResult.data||[]).map(item=>[item.order_id,item]));
+  const combined=[...(data||[]).map(o=>({...o,_guest:false})),...(guestData||[]).map(o=>({...o,_guest:true}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,30);
   orders.replaceChildren();
-  if (error) {
-    orders.textContent = "تعذر تحميل الطلبات. أعد المحاولة.";
-    return;
-  }
-  if (!data?.length) {
-    orders.textContent = "لا توجد طلبات حتى الآن.";
-    return;
-  }
-  data.forEach((order) => {
+  if(error||guestError){orders.textContent="تعذر تحميل الطلبات. أعد المحاولة.";return;}
+  if(!combined.length){orders.textContent="لا توجد طلبات حتى الآن.";return;}
+  combined.forEach((order) => {
     const row = document.createElement("div");
     row.className = "my-order";
     const title = document.createElement("b");
     title.textContent = "طلب #" + order.order_number + " · " + order.service_name_snapshot;
     const detail = document.createElement("small");
-    detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
+    detail.textContent = (order.device_model || "جهاز غير محدد") + " · " + statusLabel(order.status) + (order._guest ? " · الدفع: " + (order.payment_status==="paid"?"تم التأكيد":order.payment_status==="pending"?"مراجعة":order.payment_status==="failed"?"مرفوض":"قيد المراجعة") : "") + " · " + new Date(order.created_at).toLocaleDateString("ar-EG");
     row.append(title, detail);
     const response=responseByOrder.get(order.id);
     if(response){

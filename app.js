@@ -243,7 +243,10 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_claimed_amount:claimedAmount,p_proof_path:proofPath,p_guest_tracking_token:guestToken});
   if(paymentError)throw paymentError;
   closeServiceOrder();$("orderResult").hidden=false;$("orderResult").style.display="block";
-  $("orderResult").textContent="تم استلام طلبك رقم "+orderNumber+" وإثبات التحويل. الدفع الآن بانتظار المراجعة اليدوية. بعد التأكيد سيُضاف المبلغ إلى رصيد رقم الموبايل الذي حوّلت منه.";
+  $("orderResult").replaceChildren();
+  const resultText=document.createElement("p");resultText.textContent="تم استلام طلبك رقم "+orderNumber+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية. بعد التأكيد سيُعتمد المبلغ المطلوب للطلب، وأي زيادة أو مبلغ جزئي يُضاف إلى رصيد رقم الموبايل الذي حوّلت منه."+(guestToken?"\nرمز متابعة الطلب: "+guestToken:"");
+  const wa=document.createElement("a");wa.href="https://wa.me/201018945038?text="+encodeURIComponent("مرحبًا، أرسلت طلب رقم "+orderNumber+" على Unlocly. وسيلة الدفع: "+selectedOrderPayment.name+". رقم الموبايل الذي حوّلت منه: "+payerPhone+". المبلغ الذي حوّلته: "+claimedAmount+" جنيه. سأرفق صورة الإيصال هنا.");wa.target="_blank";wa.rel="noopener noreferrer";wa.className="btn";wa.textContent="إرسال تفاصيل التحويل عبر واتساب";
+  $("orderResult").append(resultText,wa);
   if(currentUser)await showAccount("orders");
  }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
@@ -465,7 +468,8 @@ $("rentalConfirmOrder")?.addEventListener("click",async()=>{
   const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedRentalRequest.serviceId,p_device_brand:selectedRentalRequest.tool,p_device_model:selectedRentalRequest.serviceName,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_identifier_last4:null,p_customer_notes:"طلب خدمة إيجار. تم إرفاق إثبات التحويل للمراجعة اليدوية."});if(error)throw error;
   const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:null,p_guest_order_id:data.order_id,p_payer_phone:$("rentalPayerPhone").value.trim(),p_payment_method:$("rentalPaymentMethod").value,p_claimed_amount:Number($("rentalPaidAmount").value),p_proof_path:proofPath,p_guest_tracking_token:data.tracking_token});if(paymentError)throw paymentError;
   $("rentalCreatedNumber").textContent=String(data.order_number);$("rentalCreatedPhone").textContent=$("rentalPayerPhone").value.trim();$("rentalCreatedToken").textContent=data.tracking_token;
-  $("rentalCreatedSummary").textContent="تم إرسال طلب الإيجار رقم "+data.order_number+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية، وبعد التأكيد سيُضاف المبلغ إلى رصيد رقم الهاتف المحوّل منه.";setRentalStep(4);
+  $("rentalCreatedSummary").textContent="تم إرسال طلب الإيجار رقم "+data.order_number+" وإثبات التحويل. الدفع بانتظار المراجعة اليدوية، وبعد التأكيد سيُعتمد المبلغ المطلوب وأي زيادة أو مبلغ جزئي سيُضاف إلى رصيد رقم الهاتف المحوّل منه.";
+  const rentalWa=document.createElement("a");rentalWa.href="https://wa.me/201018945038?text="+encodeURIComponent("مرحبًا، طلب إيجار رقم "+data.order_number+" على Unlocly. وسيلة الدفع: "+$("rentalPaymentMethod").value+". رقم الموبايل الذي حوّلت منه: "+$("rentalPayerPhone").value.trim()+". المبلغ: "+$("rentalPaidAmount").value+" جنيه. سأرفق صورة الإيصال هنا.");rentalWa.target="_blank";rentalWa.rel="noopener noreferrer";rentalWa.className="btn";rentalWa.textContent="إرسال تفاصيل التحويل عبر واتساب";$("rentalCreatedSummary").append(rentalWa);setRentalStep(4);
  }catch(error){$("rentalRequestMessage").textContent="تعذر إكمال الطلب: "+(error.message||"خطأ غير معروف");}
  finally{button.disabled=false;button.textContent="تأكيد وإنشاء الطلب";}
 });

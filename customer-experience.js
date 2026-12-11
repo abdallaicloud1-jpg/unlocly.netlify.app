@@ -1,0 +1,435 @@
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/+esm";
+
+const supabase = createClient(
+  "https://ezhfzllmmahcuyyysgzh.supabase.co",
+  "sb_publishable_5Uw_vDKlVG99fqT6WPmy1g_JTWEVVBO",
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+);
+
+const $ = (id) => document.getElementById(id);
+let activeUser = null;
+let servicesCache = [];
+let deviceLoadInFlight = false;
+
+const statusLabels = {
+  pending: "بانتظار المراجعة",
+  confirmed: "تم التأكيد",
+  in_progress: "قيد التنفيذ",
+  waiting_customer: "بانتظار بياناتك",
+  completed: "مكتمل",
+  rejected: "مرفوض",
+  cancelled: "ملغي"
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function addStyles() {
+  if ($("unlocly-experience-styles")) return;
+  const style = el("style");
+  style.id = "unlocly-experience-styles";
+  style.textContent = `
+    .ux-smartdesk{margin:18px 0 22px;padding:20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(135deg,var(--panel),var(--panel-2));}
+    .ux-eyebrow{font-size:.72rem;font-weight:800;letter-spacing:1px;color:var(--text-dim)}
+    .ux-smartdesk h3,.ux-device-panel h3{margin:5px 0 7px;font-size:1.12rem}
+    .ux-smartdesk p,.ux-device-panel p{color:var(--text-dim);font-size:.84rem;margin:0 0 12px}
+    .ux-smart-input{display:flex;gap:9px;align-items:stretch}
+    .ux-smart-input textarea{flex:1;min-height:48px;max-height:120px;resize:vertical;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:11px;font:inherit}
+    .ux-smart-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:13px}
+    .ux-smart-card,.ux-device-card,.ux-rescue-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px;min-width:0}
+    .ux-smart-card h4,.ux-device-card h4{margin:0 0 5px;font-size:.9rem}
+    .ux-smart-meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0;color:var(--text-dim);font-size:.72rem}
+    .ux-chip{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border)}
+    .ux-smart-card .btn{margin-top:6px}
+    .ux-device-panel{display:grid;gap:14px}
+    .ux-device-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .ux-device-form label{display:grid;gap:5px;font-size:.8rem;color:var(--text-dim)}
+    .ux-device-form input,.ux-device-form select,.ux-device-form textarea{width:100%;min-width:0;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);padding:9px;font:inherit}
+    .ux-device-form .wide{grid-column:1/-1}
+    .ux-device-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+    .ux-device-card small{display:block;color:var(--text-dim);font-size:.75rem}
+    .ux-device-card .ux-device-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+    .ux-rescue-wrap{display:grid;gap:9px;margin:12px 0}
+    .ux-rescue-card{border-color:#d8a64b;background:color-mix(in srgb,var(--panel) 90%,#d8a64b 10%)}
+    .ux-rescue-card strong{display:block;margin-bottom:4px}
+    .ux-muted{color:var(--text-dim);font-size:.78rem}
+    .ux-empty{padding:13px;border:1px dashed var(--border);border-radius:10px;color:var(--text-dim);font-size:.82rem}
+    @media(max-width:560px){.ux-smart-input{flex-direction:column}.ux-device-form{grid-template-columns:1fr}.ux-device-form .wide{grid-column:auto}}
+  `;
+  document.head.append(style);
+}
+
+function renderSmartDesk() {
+  const catalog = $("servicesGrid");
+  if (!catalog || $("unloclySmartDesk")) return;
+  const root = el("section", "ux-smartdesk");
+  root.id = "unloclySmartDesk";
+  root.setAttribute("aria-labelledby", "unloclySmartDeskTitle");
+  root.append(el("span", "ux-eyebrow", "UNLOCLY SMART DESK"));
+  root.append(el("h3", "", "مش عارف تختار الخدمة المناسبة؟"));
+  const intro = el("p", "", "اكتب نوع جهازك والمشكلة أو الخدمة اللي بتدور عليها، وهنرشح لك الخدمات الأقرب من الكتالوج الفعلي.");
+  root.append(intro);
+  const inputWrap = el("div", "ux-smart-input");
+  const input = el("textarea");
+  input.id = "uxSmartQuery";
+  input.maxLength = 240;
+  input.placeholder = "مثال: عايز أفحص iPhone أو أتابع مشكلة في جهاز Samsung...";
+  input.setAttribute("aria-label", "اكتب نوع الجهاز أو الخدمة المطلوبة");
+  const button = el("button", "btn", "اعرض الترشيحات");
+  button.type = "button";
+  inputWrap.append(input, button);
+  root.append(inputWrap);
+  const results = el("div", "ux-smart-results");
+  results.id = "uxSmartResults";
+  results.setAttribute("aria-live", "polite");
+  results.append(el("div", "ux-empty", "ابدأ بوصف احتياجك علشان نعرض الخدمات الأقرب."));
+  root.append(results);
+  catalog.parentNode.insertBefore(root, catalog);
+  button.addEventListener("click", () => recommendServices(input.value, results));
+  input.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") recommendServices(input.value, results);
+  });
+}
+
+function normalizeText(value) {
+  return String(value || "").toLocaleLowerCase("ar")
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي")
+    .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function serviceRequirements(service) {
+  const value = service.requirements;
+  if (Array.isArray(value)) return value.map(item => typeof item === "string" ? item : item?.label || item?.name || "").filter(Boolean).join("، ");
+  if (value && typeof value === "object") return Object.values(value).map(item => typeof item === "string" ? item : item?.label || "").filter(Boolean).join("، ");
+  return typeof value === "string" ? value : "";
+}
+
+async function loadSmartServices() {
+  const { data, error } = await supabase
+    .from("services")
+    .select("id,category_id,name_ar,name_en,description_ar,description_en,price,currency,estimated_hours,requirements,service_type,status,provider_id,archived_at")
+    .eq("status", "active")
+    .is("archived_at", null)
+    .order("name_ar")
+    .limit(500);
+  if (error) throw error;
+  servicesCache = data || [];
+  const ids = [...new Set(servicesCache.map(s => s.category_id).filter(Boolean))];
+  let categories = [];
+  if (ids.length) {
+    const result = await supabase.from("service_categories").select("id,name_ar,name_en").in("id", ids);
+    if (!result.error) categories = result.data || [];
+  }
+  const byId = new Map(categories.map(c => [c.id, c]));
+  servicesCache = servicesCache.map(s => ({ ...s, category: byId.get(s.category_id) || null }));
+}
+
+function scoreService(service, tokens, fullQuery) {
+  const haystack = normalizeText([
+    service.name_ar, service.name_en, service.description_ar, service.description_en,
+    service.category?.name_ar, service.category?.name_en, service.service_type,
+    serviceRequirements(service)
+  ].join(" "));
+  let score = 0;
+  for (const token of tokens) {
+    if (token.length < 2) continue;
+    if (normalizeText(service.name_ar + " " + service.name_en).includes(token)) score += 5;
+    else if (normalizeText(service.category?.name_ar + " " + service.category?.name_en).includes(token)) score += 3;
+    else if (haystack.includes(token)) score += 2;
+  }
+  const normalizedQuery = normalizeText(fullQuery);
+  if (normalizedQuery && haystack.includes(normalizedQuery)) score += 8;
+  return score;
+}
+
+function focusService(service) {
+  const grid = $("servicesGrid");
+  if (!grid) return;
+  const cards = [...grid.querySelectorAll(".catalog-service-card")];
+  const card = cards.find(item => normalizeText(item.querySelector("h3")?.textContent) === normalizeText(service.name_ar));
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.style.outline = "3px solid var(--gold)";
+    setTimeout(() => { card.style.outline = ""; }, 2400);
+    const action = card.matches("button") ? card : card.querySelector("button.btn:not(:disabled)");
+    action?.click();
+    return;
+  }
+  $("submit")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const msg = $("uxSmartResults");
+  if (msg) msg.prepend(el("div", "ux-empty", "الخدمة ضمن الكتالوج، افتح القسم المناسب لعرض تفاصيلها."));
+}
+
+async function recommendServices(query, results) {
+  const normalized = normalizeText(query);
+  if (!normalized) {
+    results.replaceChildren(el("div", "ux-empty", "اكتب وصفًا بسيطًا لاحتياجك أولًا."));
+    return;
+  }
+  results.replaceChildren(el("div", "ux-empty", "بنراجع الخدمات المتاحة في الكتالوج..."));
+  try {
+    if (!servicesCache.length) await loadSmartServices();
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    const matches = servicesCache
+      .map(service => ({ service, score: scoreService(service, tokens, query) }))
+      .filter(item => item.score > 0)
+      .sort((a,b) => b.score - a.score || (a.service.price ?? Number.MAX_SAFE_INTEGER) - (b.service.price ?? Number.MAX_SAFE_INTEGER))
+      .slice(0, 6);
+    results.replaceChildren();
+    if (!matches.length) {
+      results.append(el("div", "ux-empty", "ملقيناش تطابق واضح. جرّب تكتب اسم الجهاز أو كلمة من اسم الخدمة، أو افتح الدعم الفني لمساعدتك في الاختيار."));
+      return;
+    }
+    for (const { service } of matches) {
+      const card = el("article", "ux-smart-card");
+      card.append(el("h4", "", service.name_ar));
+      if (service.category?.name_ar) card.append(el("div", "ux-muted", service.category.name_ar));
+      const meta = el("div", "ux-smart-meta");
+      meta.append(el("span", "ux-chip", service.price == null ? "السعر بعد مراجعة الطلب" : new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(Number(service.price))+" "+(service.currency || "EGP")));
+      meta.append(el("span", "ux-chip", service.estimated_hours ? "تقدير: "+service.estimated_hours+" ساعة" : "المدة بعد المراجعة"));
+      meta.append(el("span", "ux-chip", service.provider_id ? "مزود مرتبط — يلزم التحقق من جاهزيته" : "مراجعة فريق Unlocly"));
+      card.append(meta);
+      const req = serviceRequirements(service);
+      if (req) card.append(el("p", "ux-muted", "المتطلبات: "+req));
+      if (service.description_ar) card.append(el("p", "ux-muted", service.description_ar));
+      const action = el("button", "btn", "افتح الخدمة");
+      action.type = "button";
+      action.addEventListener("click", () => focusService(service));
+      card.append(action);
+      results.append(card);
+    }
+    results.prepend(el("div", "ux-muted", "ترشيحات مبنية على الخدمات النشطة المسجلة في قاعدة البيانات. راجع السعر والمتطلبات قبل إرسال الطلب."));
+  } catch (error) {
+    results.replaceChildren(el("div", "ux-empty", "تعذر تحميل الترشيحات الآن. افتح الكتالوج مباشرة أو حاول مرة أخرى."));
+    console.error("Unlocly Smart Desk:", error);
+  }
+}
+
+function ensureDevicePassport() {
+  const panel = $("accountPanel");
+  const tabs = panel?.querySelector(".customer-account-tabs");
+  if (!panel || !tabs || $("customerDevicePassportPanel")) return;
+  const tab = el("button", "customer-tab", "مركز أجهزتي");
+  tab.type = "button";
+  tab.dataset.customerTab = "devices";
+  tabs.append(tab);
+  const section = el("section", "customer-settings-panel ux-device-panel");
+  section.id = "customerDevicePassportPanel";
+  section.hidden = true;
+  section.append(el("span", "ux-eyebrow", "UNLOCLY DEVICE PASSPORT"));
+  section.append(el("h3", "", "سجل أجهزتك في مكان واحد"));
+  section.append(el("p", "", "احفظ اسم الجهاز وموديله وآخر 4 خانات فقط من الرقم التعريفي. لا تدخل IMEI أو Serial كاملًا هنا."));
+  const form = el("form", "ux-device-form");
+  form.id = "uxDeviceForm";
+  const fields = [
+    ["uxDeviceNickname","اسم مميز للجهاز","text","مثال: iPhone الشخصي"],
+    ["uxDeviceBrand","الشركة","text","Apple / Samsung / Xiaomi"],
+    ["uxDeviceModel","الموديل","text","iPhone 15 Pro"],
+    ["uxDeviceIdentifierType","نوع الرقم","select",""],
+    ["uxDeviceLast4","آخر 4 خانات فقط","text","1234"]
+  ];
+  for (const [id,label,type,placeholder] of fields) {
+    const wrap = el("label");
+    wrap.append(el("span","",label));
+    let input;
+    if (type === "select") {
+      input = el("select"); input.innerHTML = '<option value="serial_last4">Serial — آخر 4 خانات</option><option value="imei_last4">IMEI — آخر 4 خانات</option><option value="none">بدون رقم تعريفي</option>';
+    } else {
+      input = el("input"); input.type = type; input.placeholder = placeholder; input.maxLength = id === "uxDeviceModel" ? 100 : 60;
+      if (id === "uxDeviceLast4") { input.maxLength = 4; input.inputMode = "text"; }
+    }
+    input.id = id;
+    if (id !== "uxDeviceLast4") input.required = true;
+    wrap.append(input);
+    if (id === "uxDeviceLast4") wrap.classList.add("wide");
+    form.append(wrap);
+  }
+  const noteWrap = el("label","wide");
+  noteWrap.append(el("span","","ملاحظات اختيارية"));
+  const note = el("textarea"); note.id = "uxDeviceNotes"; note.rows = 2; note.maxLength = 1000; note.placeholder = "لون الجهاز أو ملحوظة تساعدك تميّزه...";
+  noteWrap.append(note); form.append(noteWrap);
+  const submit = el("button","btn","حفظ الجهاز في جواز أجهزتي"); submit.type = "submit"; form.append(submit);
+  const feedback = el("div","ux-muted"); feedback.id = "uxDeviceFeedback"; feedback.setAttribute("role","status");
+  const list = el("div","ux-device-list"); list.id = "uxDeviceList";
+  section.append(form,feedback,el("h3","","أجهزتي المحفوظة"),list);
+  const quickChecks = $("customerQuickChecksPanel");
+  if (quickChecks) quickChecks.insertAdjacentElement("afterend",section);
+  else panel.append(section);
+  tab.addEventListener("click", () => {
+    panel.querySelectorAll("[data-customer-tab]").forEach(button => button.classList.toggle("active", button === tab));
+    panel.querySelectorAll(".customer-settings-panel").forEach(item => item.hidden = item !== section);
+    $("myOrders").hidden = true; $("myNotifications").hidden = true;
+    $("myOrders").previousElementSibling.hidden = true; $("myNotifications").previousElementSibling.hidden = true;
+    $("myWallet").closest(".account-wallet").hidden = true;
+    void loadDevices();
+  });
+  form.addEventListener("submit", saveDevice);
+  $("uxDeviceIdentifierType").addEventListener("change", () => {
+    const none = $("uxDeviceIdentifierType").value === "none";
+    $("uxDeviceLast4").disabled = none;
+    $("uxDeviceLast4").required = !none;
+    $("uxDeviceLast4").placeholder = none ? "غير مطلوب" : "1234";
+  });
+}
+
+async function saveDevice(event) {
+  event.preventDefault();
+  if (!activeUser) return;
+  const feedback = $("uxDeviceFeedback"), button = $("uxDeviceForm")?.querySelector('button[type="submit"]');
+  const type = $("uxDeviceIdentifierType").value;
+  const last4 = $("uxDeviceLast4").value.trim();
+  if (type !== "none" && !/^[0-9A-Za-z]{4}$/.test(last4)) {
+    feedback.textContent = "اكتب آخر 4 خانات فقط من الرقم التعريفي.";
+    return;
+  }
+  button.disabled = true; feedback.textContent = "جاري حفظ الجهاز...";
+  try {
+    const payload = {
+      user_id: activeUser.id,
+      nickname: $("uxDeviceNickname").value.trim(),
+      brand: $("uxDeviceBrand").value.trim(),
+      model: $("uxDeviceModel").value.trim(),
+      identifier_type: type,
+      identifier_last4: type === "none" ? null : last4,
+      notes: $("uxDeviceNotes").value.trim() || null
+    };
+    const { error } = await supabase.from("customer_devices").insert(payload);
+    if (error) throw error;
+    $("uxDeviceForm").reset();
+    feedback.textContent = "تم حفظ الجهاز. تقدر ترجع لسجله في أي وقت.";
+    await loadDevices();
+  } catch (error) {
+    feedback.textContent = "تعذر حفظ الجهاز: " + (error.message || "خطأ غير معروف");
+  } finally { button.disabled = false; }
+}
+
+async function loadDevices() {
+  if (!activeUser || deviceLoadInFlight) return;
+  deviceLoadInFlight = true;
+  const list = $("uxDeviceList");
+  if (!list) { deviceLoadInFlight = false; return; }
+  list.replaceChildren(el("div","ux-empty","جاري تحميل أجهزتك..."));
+  try {
+    const { data, error } = await supabase.from("customer_devices")
+      .select("id,nickname,brand,model,identifier_type,identifier_last4,notes,created_at,updated_at")
+      .eq("user_id",activeUser.id).order("updated_at",{ascending:false}).limit(50);
+    if (error) throw error;
+    list.replaceChildren();
+    if (!data?.length) { list.append(el("div","ux-empty","لسه مفيش أجهزة محفوظة. أضف أول جهاز علشان تبدأ سجل أجهزتك.")); return; }
+    for (const device of data) {
+      const card = el("article","ux-device-card");
+      card.append(el("h4","",device.nickname));
+      card.append(el("div","",device.brand+" · "+device.model));
+      card.append(el("small","",device.identifier_type === "none" ? "بدون رقم تعريفي" : (device.identifier_type === "imei_last4" ? "IMEI" : "Serial")+" · ••••"+device.identifier_last4));
+      if (device.notes) card.append(el("p","ux-muted",device.notes));
+      const history = el("div","ux-muted","جاري ربط سجل الطلبات...");
+      card.append(history);
+      const actions = el("div","ux-device-actions");
+      const refresh = el("button","btn btn-ghost","عرض سجل الطلبات"); refresh.type = "button";
+      refresh.addEventListener("click", async () => {
+        history.textContent = "جاري تحميل السجل...";
+        await loadDeviceHistory(device, history);
+      });
+      actions.append(refresh);
+      card.append(actions);
+      list.append(card);
+      void loadDeviceHistory(device, history);
+    }
+  } catch (error) {
+    list.replaceChildren(el("div","ux-empty","تعذر تحميل الأجهزة: "+(error.message || "خطأ غير معروف")));
+  } finally { deviceLoadInFlight = false; }
+}
+
+async function loadDeviceHistory(device, root) {
+  if (!activeUser) return;
+  let query = supabase.from("orders")
+    .select("id,order_number,service_name_snapshot,status,created_at,device_brand,device_model,device_identifier_last4")
+    .eq("customer_id",activeUser.id)
+    .eq("device_brand",device.brand).eq("device_model",device.model)
+    .order("created_at",{ascending:false}).limit(12);
+  if (device.identifier_last4) query = query.eq("device_identifier_last4",device.identifier_last4);
+  const { data, error } = await query;
+  root.replaceChildren();
+  if (error) { root.textContent = "تعذر تحميل سجل الطلبات."; return; }
+  if (!data?.length) { root.textContent = "لا توجد طلبات مرتبطة بهذا الجهاز حتى الآن."; return; }
+  root.append(el("strong","","سجل الطلبات"));
+  for (const order of data) {
+    const line = el("small","", "#"+order.order_number+" · "+order.service_name_snapshot+" · "+(statusLabels[order.status] || order.status)+" · "+new Date(order.created_at).toLocaleDateString("ar-EG"));
+    root.append(line);
+  }
+}
+
+async function loadRescuePanel() {
+  const panel = $("accountPanel");
+  if (!panel || !activeUser) return;
+  let root = $("uxRescuePanel");
+  if (!root) { root = el("div","ux-rescue-wrap"); root.id = "uxRescuePanel"; panel.insertBefore(root,panel.querySelector(".customer-account-tabs")); }
+  root.replaceChildren();
+  try {
+    const { data, error } = await supabase.from("orders")
+      .select("id,order_number,service_name_snapshot,status,created_at,services(estimated_hours)")
+      .eq("customer_id",activeUser.id)
+      .in("status",["confirmed","in_progress"])
+      .order("created_at",{ascending:true}).limit(30);
+    if (error) throw error;
+    const now = Date.now();
+    const delayed = (data || []).filter(order => {
+      const hours = Number(order.services?.estimated_hours || 0);
+      return hours > 0 && now > new Date(order.created_at).getTime() + hours * 3600000;
+    });
+    if (!delayed.length) { root.hidden = true; return; }
+    root.hidden = false;
+    root.append(el("div","ux-muted","UNLOCLY RESCUE · متابعة استباقية"));
+    for (const order of delayed.slice(0,5)) {
+      const card = el("article","ux-rescue-card");
+      card.append(el("strong","","طلب #"+order.order_number+" يحتاج متابعة"));
+      card.append(el("div","","الخدمة: "+order.service_name_snapshot));
+      card.append(el("p","ux-muted","تجاوز الطلب المدة التقديرية المسجلة. المدة تقديرية وليست ضمانًا؛ فريق الدعم يمكنه مراجعة الحالة."));
+      const action = el("button","btn","اطلب متابعة من الدعم"); action.type = "button";
+      action.addEventListener("click", () => {
+        const tab = panel.querySelector('[data-customer-tab="support"]');
+        tab?.click();
+        if ($("supportSubject")) $("supportSubject").value = "متابعة الطلب #"+order.order_number;
+        if ($("supportMessage")) $("supportMessage").value = "أرجو مراجعة حالة الطلب #"+order.order_number+" الخاص بخدمة "+order.service_name_snapshot+".";
+        $("customerSupportPanel")?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      card.append(action); root.append(card);
+    }
+  } catch (error) {
+    console.warn("Unlocly Rescue:",error);
+    root.hidden = true;
+  }
+}
+
+function onSession(user) {
+  activeUser = user || null;
+  if (!activeUser) {
+    $("uxRescuePanel")?.remove();
+    return;
+  }
+  ensureDevicePassport();
+  void loadRescuePanel();
+}
+
+async function init() {
+  addStyles();
+  renderSmartDesk();
+  try {
+    const { data } = await supabase.auth.getSession();
+    onSession(data?.session?.user || null);
+  } catch (_) {}
+  supabase.auth.onAuthStateChange((_event, session) => {
+    queueMicrotask(() => onSession(session?.user || null));
+  });
+  window.addEventListener("unlocly:catalog-ready", () => {
+    servicesCache = [];
+  });
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",init,{once:true});
+else init();

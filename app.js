@@ -251,6 +251,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
    if(error)throw error;orderId=data;
    const lookup=await supabase.from("orders").select("order_number").eq("id",orderId).maybeSingle();orderNumber=lookup.data?.order_number||String(orderId).slice(0,8).toUpperCase();
   }else{
+   if(document.getElementById("unloclyCouponCode")?.value.trim())throw new Error("استخدام الكوبونات يتطلب تسجيل الدخول إلى حساب العميل.");
    const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
    if(error)throw error;orderId=data.order_id;orderNumber=data.order_number;guest=true;guestToken=data.tracking_token;
   }

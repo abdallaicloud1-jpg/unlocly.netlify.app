@@ -60,6 +60,7 @@ function message(text, type = "") {
   authMessage.className = "auth-message" + (type ? " " + type : "");
 }
 function showAuthScreen(mode = "login") {
+  document.querySelector(".auth-dialog")?.classList.remove("customer-workspace-open");
   authMode = mode;
   $("loginScreen").hidden = mode !== "login";
   $("signupScreen").hidden = mode !== "signup";
@@ -980,6 +981,7 @@ async function repeatOrderFromHistory(order,button){
 
 async function showAccount(target="orders") {
   openAuth("login");
+  document.querySelector(".auth-dialog")?.classList.add("customer-workspace-open");
   $("authForm").hidden = true;
   $("accountPanel").hidden = false;
   showCustomerTab(target);

@@ -1478,7 +1478,7 @@ function showAdminPanel(name) {
   $("adminPanelTitle").textContent=adminTitles[name]||"لوحة الإدارة";
   saveAdminWorkspaceState({panel:name});
 }
-document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();if(b.dataset.panel==="loyalty")void loadAdminLoyaltySettings();if(b.dataset.panel==="passports")void loadAdminPassports();if(b.dataset.panel==="technicians")void loadTechnicianWorkspace();}));
+document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="finance"){void loadAdminDeposits();void loadAdminManualPayments();void loadAdminProfitSummary();}if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();if(b.dataset.panel==="loyalty")void loadAdminLoyaltySettings();if(b.dataset.panel==="passports")void loadAdminPassports();if(b.dataset.panel==="technicians")void loadTechnicianWorkspace();}));
 async function adminCall(fn,args={}) {
   const {data,error}=await supabase.rpc(fn,args);
   if(error) throw error;

@@ -240,12 +240,13 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
  if(last4&&!/^\d{4}$/.test(last4)){$("orderError").textContent="اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";return;}
  if(requestMode==="diagnostics"&&!$("orderOwnerConfirm").checked){$("orderError").textContent="يرجى تأكيد ملكية الجهاز أو التفويض.";return;}
  if(!Number(selectedOrderService.price)||Number(selectedOrderService.price)<=0){$("orderError").textContent="سعر الخدمة غير محدد. تواصل مع الدعم قبل التحويل.";return;}
- const button=$("orderContinueBtn");button.disabled=true;button.textContent="جاري إرسال الطلب وإثبات الدفع...";$("orderError").textContent="";
+ const button=$("orderContinueBtn");button.disabled=true;let orderStage="رفع إثبات الدفع";button.textContent="جاري رفع إثبات الدفع...";$("orderError").textContent="";
  try{
   const ext=(proof.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg",folder=currentUser?.id||"guest";
   const proofPath="manual-payments/"+folder+"/"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});
   if(uploadError)throw uploadError;
+  orderStage="إنشاء الطلب";button.textContent="جاري إنشاء الطلب...";
   const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
   let orderId,orderNumber,guest=false,guestToken=null;
   if(currentUser){
@@ -259,6 +260,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
    const {data,error}=await supabase.rpc("create_guest_order",{p_service_id:selectedOrderService.id,p_device_brand:brand||null,p_device_model:requestMode==="serial_code"?(requestFields.device_model||model||"طلب رقم تسلسلي"):(model||"طلب خدمة"),p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_identifier_last4:last4||null,p_customer_notes:notes.slice(0,1900)});
    if(error)throw error;orderId=data.order_id;orderNumber=data.order_number;guest=true;guestToken=data.tracking_token;
   }
+  orderStage="تسجيل إثبات الدفع";button.textContent="جاري تسجيل إثبات الدفع...";
   const {error:paymentError}=await supabase.rpc("create_manual_payment_request",{p_order_id:guest?null:orderId,p_guest_order_id:guest?orderId:null,p_payer_phone:payerPhone,p_payment_method:selectedOrderPayment.id,p_claimed_amount:claimedAmount,p_proof_path:proofPath,p_guest_tracking_token:guestToken});
   if(paymentError)throw paymentError;
   closeServiceOrder();$("orderResult").hidden=false;$("orderResult").style.display="block";
@@ -274,7 +276,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
    else $("quickCheckMessage").textContent="تم إنشاء "+quickRows+" سجل فحص مستقل. ستظهر نتيجة كل رقم منفصلة بعد المراجعة اليدوية.";
    quickCheckPending=null;if(currentUser)await loadQuickCheckHistory();
   }
- }catch(error){$("orderError").textContent="تعذر إكمال الطلب: "+(error.message||"حاول مرة أخرى.");}
+ }catch(error){$("orderError").textContent="تعذر إكمال الطلب أثناء "+orderStage+": "+(error.message||"حاول مرة أخرى.");}
  finally{button.disabled=false;button.textContent="إرسال الطلب وإثبات الدفع";}
 });
 let catalogCategories=[];
@@ -1559,10 +1561,20 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("adminOr
 async function loadAdminOrders() {
   const root=$("adminOrders");root.replaceChildren();
   try {
-    const data=await adminCall("admin_list_orders");
-    const {data:guestOrders,error:guestError}=await supabase.rpc("admin_list_guest_orders");
-    if(guestError) throw guestError;
-    if(!data.length && !(guestOrders||[]).length){root.textContent="لا توجد طلبات حتى الآن.";return;}
+    const [registeredResult,guestResult]=await Promise.allSettled([
+      adminCall("admin_list_orders"),
+      supabase.rpc("admin_list_guest_orders")
+    ]);
+    const data=registeredResult.status==="fulfilled"?(registeredResult.value||[]):[];
+    const guestOrders=guestResult.status==="fulfilled"?(guestResult.value.data||[]):[];
+    if(registeredResult.status==="rejected")adminNotice("تعذر تحميل طلبات الحسابات: "+(registeredResult.reason?.message||registeredResult.reason),true);
+    if(guestResult.status==="rejected"||(guestResult.status==="fulfilled"&&guestResult.value.error))adminNotice("تعذر تحميل طلبات الزوار: "+(guestResult.reason?.message||guestResult.value?.error?.message||"خطأ غير معروف"),true);
+    if(!data.length && !guestOrders.length){
+      root.textContent=(registeredResult.status==="rejected"||guestResult.status==="rejected"||(guestResult.status==="fulfilled"&&guestResult.value.error))
+        ?"تعذر تحميل الطلبات. راجع رسالة الخطأ أعلى اللوحة."
+        :"لا توجد طلبات حتى الآن.";
+      return;
+    }
     const rows=data.map(o=>{
       const status=document.createElement("select");
       ["pending","confirmed","in_progress","waiting_customer","completed","rejected","cancelled"].forEach(v=>status.add(new Option(statusLabel(v),v)));

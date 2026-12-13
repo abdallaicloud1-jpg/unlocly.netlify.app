@@ -117,13 +117,13 @@ function statusLabel(status) {
 async function loadOrderPaymentOptions(){
  const root=$("orderPaymentOptions"),detail=$("orderPaymentDetail");if(!root)return;
  root.replaceChildren();detail.hidden=true;selectedOrderPayment=null;
- const {data:methods,error}=await supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled",true).eq("currency","EGP").order("sort_order");
+ const {data:methods,error}=await supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled",true).order("sort_order");
  if(error){root.textContent="تعذر تحميل وسائل الدفع.";return;}
  (methods||[]).forEach((method,index)=>{
   const label=document.createElement("label");label.className="order-payment-option";
   const radio=document.createElement("input");radio.type="radio";radio.name="orderPaymentChoice";radio.value=method.name;
   const copy=document.createElement("span"),title=document.createElement("b"),sub=document.createElement("small");
-  title.textContent=method.name;sub.textContent="الدفع اليدوي · EGP";copy.append(title,sub);label.append(radio,copy);root.append(label);
+  title.textContent=method.name;sub.textContent="الدفع اليدوي · "+(method.currency||"");copy.append(title,sub);label.append(radio,copy);root.append(label);
   const option={type:"method",id:(method.name.toLowerCase().includes("insta")||method.name.includes("إنستا"))?"instapay":"vodafone_cash",name:method.name,currency:method.currency,instructions:method.instructions||""};
   radio.addEventListener("change",()=>{selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;});
   if(index===0){radio.checked=true;selectedOrderPayment=option;detail.textContent=option.instructions;detail.hidden=false;}
@@ -149,7 +149,7 @@ function renderServiceRequestFields(service){
  if(identifierField)identifierField.hidden=!diagnostics;
  if(ownerConfirm)ownerConfirm.hidden=!diagnostics;
  if(extraNotesField)extraNotesField.hidden=mode==="serial_code";
- const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":mode==="serial_code"?"بيانات الرقم التسلسلي واستلام الكود":"بيانات الفحص";
+ const heading=document.createElement("div");heading.className="order-step-title";heading.textContent=mode==="rental"?"بيانات التأجير":mode==="manual"?"تفاصيل التنفيذ":mode==="account"?"بيانات استعادة الحساب":mode==="serial_code"?"بيانات الرقم التسلسلي واستلام الكود":mode==="mobile_number"?"بيانات رقم الموبايل":"بيانات الفحص";
  root.append(heading);
  if(mode==="serial_code"){const hint=document.createElement("p");hint.className="order-form-help";hint.textContent="أدخل الرقم التسلسلي بدقة. سيصل طلبك لفريق Unlocly، ويمكنك استلام الكود أو نتيجة الخدمة من تفاصيل طلبك بعد المراجعة.";root.append(hint);}
  (Array.isArray(config.fields)?config.fields:[]).forEach(field=>{
@@ -163,9 +163,9 @@ function renderServiceRequestFields(service){
    const defaults=field.key==="rental_duration"?["ساعة","6 ساعات","12 ساعة","24 ساعة","أسبوع"]:field.key==="account_type"?["Apple ID","حساب آخر"]:["iPhone","iPad","Mac","أخرى"];
    defaults.forEach(v=>input.add(new Option(v,v)));
   }else{
-   input=document.createElement("input");input.type=field.type==="number"?"number":field.type==="phone"?"tel":"text";
+   input=document.createElement("input");input.type=field.type==="number"?"number":field.type==="phone"?"tel":field.type==="url"?"url":"text";
   }
-  if(field.key==="serial_number"){input.placeholder="اكتب الرقم التسلسلي (SN) كما يظهر على الجهاز";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;}
+  if(field.key==="serial_number"){input.placeholder="اكتب الرقم التسلسلي (SN) كما يظهر على الجهاز";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;}\n  if(field.key==="phone_number"){input.placeholder="+20 10XXXXXXXX";input.autocomplete="tel";input.inputMode="tel";input.dir="ltr";}\n  if(field.key==="image_url"){input.placeholder="https://example.com/image.jpg";input.dir="ltr";input.inputMode="url";}
   input.dataset.requestKey=field.key;input.dataset.requestLabel=field.label;
   input.required=!!field.required;input.maxLength=field.type==="textarea"?1200:180;
   label.htmlFor="request_"+field.key;input.id="request_"+field.key;
@@ -178,7 +178,7 @@ function collectServiceRequestFields(){
  root.querySelectorAll("[data-request-key]").forEach(input=>{
   const value=String(input.value||"").trim();
   if(input.required&&!value)throw new Error("أكمل الحقل: "+input.dataset.requestLabel);
-  if(value)values[input.dataset.requestKey]=value;
+  if(value&&input.dataset.requestKey==="phone_number"&&!/^\\+?[0-9][0-9\\s().-]{6,19}$/.test(value))throw new Error("اكتب رقم الموبايل مع مفتاح البلد بصيغة صحيحة.");\n  if(value&&input.dataset.requestKey==="image_url"){let parsed;try{parsed=new URL(value);}catch(_){throw new Error("رابط الصورة غير صحيح.");}if(parsed.protocol!=="https:")throw new Error("رابط الصورة يجب أن يبدأ بـ https://");}\n  if(value)values[input.dataset.requestKey]=value;
  });
  return values;
 }
@@ -1789,7 +1789,7 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    rental:{mode:"rental",fields:[{key:"rental_duration",label:"مدة الإيجار المطلوبة",type:"select",required:true},{key:"account_email",label:"البريد المرتبط بالحساب إن لزم",type:"text",required:false},{key:"notes",label:"ملاحظات",type:"textarea",required:false}]},
    manual:{mode:"manual",fields:[{key:"device_model",label:"نوع الجهاز أو الخدمة",type:"text",required:true},{key:"contact_phone",label:"رقم التواصل",type:"phone",required:true},{key:"details",label:"اشرح المطلوب",type:"textarea",required:true}]},
    account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof_note",label:"وصف إثبات الملكية أو التفويض (لا تكتب كلمة مرور)",type:"text",required:false},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]},
-   serial_code:{mode:"serial_code",fields:[{key:"serial_number",label:"الرقم التسلسلي (SN)",type:"text",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:false},{key:"request_note",label:"ملاحظات إضافية",type:"textarea",required:false}]}
+   serial_code:{mode:"serial_code",fields:[{key:"serial_number",label:"الرقم التسلسلي (SN)",type:"text",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:false},{key:"request_note",label:"ملاحظات إضافية",type:"textarea",required:false}]},\n   mobile_number:{mode:"mobile_number",fields:[{key:"phone_number",label:"رقم الموبايل مع مفتاح البلد",type:"phone",required:true},{key:"image_url",label:"رابط الصورة هنا",type:"url",required:false}]}
   };
   await adminCall("admin_set_service_request_form",{p_service_id:serviceId,p_config:requestPresets[requestMode]});
   const file=$("adminServiceImage").files?.[0];

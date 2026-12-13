@@ -1288,79 +1288,146 @@ recoveryForm?.addEventListener("submit", async (event) => {
 });
 
 /* Customer wallet and deposits */
+function renderDepositMethods(methods, { autoSelectAvailableCurrency = false } = {}) {
+  const currencySelect = $("depositCurrency");
+  const methodSelect = $("depositMethod");
+  const instructions = $("depositInstructions");
+  if (!currencySelect || !methodSelect) return;
+
+  const enabledMethods = (Array.isArray(methods) ? methods : []).filter(method =>
+    method && method.is_enabled !== false && method.name && method.currency
+  );
+  const availableCurrencies = [...new Set(enabledMethods.map(method => String(method.currency).trim().toUpperCase()))];
+  const currentCurrency = String(currencySelect.value || "").trim().toUpperCase();
+
+  if (autoSelectAvailableCurrency && availableCurrencies.length && !availableCurrencies.includes(currentCurrency)) {
+    currencySelect.value = availableCurrencies[0];
+  }
+
+  methodSelect.replaceChildren(new Option("اختر وسيلة الدفع", ""));
+  const selectedCurrency = String(currencySelect.value || "").trim().toUpperCase();
+  const matchingMethods = enabledMethods.filter(method =>
+    String(method.currency).trim().toUpperCase() === selectedCurrency
+  );
+
+  matchingMethods.forEach(method => methodSelect.add(new Option(method.name, method.name)));
+  methodSelect.dataset.methods = JSON.stringify(enabledMethods);
+
+  if (instructions) {
+    instructions.textContent = matchingMethods.length
+      ? "اختر وسيلة الدفع لعرض تعليمات التحويل."
+      : availableCurrencies.length
+        ? "لا توجد وسيلة دفع مفعّلة للعملة المختارة. تم ضبط العملة المتاحة تلقائيًا عند تحميل الحساب؛ اختر عملة مدعومة."
+        : "لا توجد وسائل دفع مفعّلة حاليًا. يرجى التواصل مع الدعم قبل إرسال أي تحويل.";
+  }
+}
+
 async function loadCustomerWallet() {
   if (!currentUser) return;
   const wallet = $("myWallet");
   if (!wallet) return;
-  const [{ data: accounts, error }, { data: methods }, { data: deposits }] = await Promise.all([
+
+  const [accountsResult, methodsResult, depositsResult] = await Promise.all([
     supabase.from("wallet_accounts").select("currency,balance").eq("customer_id", currentUser.id),
-    supabase.from("payment_methods").select("id,name,instructions,currency").eq("is_enabled", true).order("sort_order"),
+    supabase.from("payment_methods").select("id,name,instructions,currency,is_enabled").eq("is_enabled", true).order("sort_order"),
     supabase.from("deposit_requests").select("id,amount,currency,payment_method,status,created_at").eq("customer_id", currentUser.id).order("created_at", {ascending:false}).limit(20)
   ]);
+
   wallet.replaceChildren();
-  if (error) {
+  if (accountsResult.error) {
     wallet.textContent = "تعذر تحميل رصيد المحفظة.";
-  } else if (!accounts?.length) {
+  } else if (!accountsResult.data?.length) {
     wallet.textContent = "لا يوجد رصيد مسجل حاليًا.";
   } else {
-    accounts.forEach((account) => {
+    accountsResult.data.forEach(account => {
       const row = document.createElement("div");
       row.className = "my-order";
       row.textContent = new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(account.balance) + " " + account.currency;
       wallet.append(row);
     });
   }
+
   const methodSelect = $("depositMethod");
   if (methodSelect) {
-    methodSelect.replaceChildren(new Option("اختر وسيلة الدفع",""));
-    (methods || []).forEach((method) => {
-      if (method.currency !== $("depositCurrency").value) return;
-      methodSelect.add(new Option(method.name, method.name));
-    });
-    methodSelect.dataset.methods = JSON.stringify(methods || []);
+    if (methodsResult.error) {
+      methodSelect.replaceChildren(new Option("تعذر تحميل وسائل الدفع", ""));
+      methodSelect.disabled = true;
+      $("depositInstructions").textContent = "تعذر تحميل وسائل الدفع. حدّث الصفحة أو تواصل مع الدعم.";
+    } else {
+      methodSelect.disabled = false;
+      renderDepositMethods(methodsResult.data || [], {autoSelectAvailableCurrency:true});
+    }
   }
+
   const depositList = $("myDeposits");
   if (depositList) {
     depositList.replaceChildren();
-    (deposits || []).forEach((deposit) => {
-      const row = document.createElement("div");
-      row.className = "my-order";
-      row.textContent = deposit.amount + " " + deposit.currency + " · " + deposit.payment_method + " · " + (deposit.status === "pending" ? "قيد المراجعة" : deposit.status === "approved" ? "مقبول" : "مرفوض");
-      depositList.append(row);
-    });
+    if (depositsResult.error) {
+      depositList.textContent = "تعذر تحميل سجل الإيداعات.";
+    } else if (!depositsResult.data?.length) {
+      depositList.textContent = "لا توجد طلبات إيداع حتى الآن.";
+    } else {
+      depositsResult.data.forEach(deposit => {
+        const row = document.createElement("div");
+        row.className = "my-order";
+        row.textContent = deposit.amount + " " + deposit.currency + " · " + deposit.payment_method + " · " + (deposit.status === "pending" ? "قيد المراجعة" : deposit.status === "approved" ? "مقبول" : "مرفوض");
+        depositList.append(row);
+      });
+    }
   }
 }
+
 $("depositCurrency")?.addEventListener("change", () => {
   const methods = JSON.parse($("depositMethod")?.dataset.methods || "[]");
-  $("depositMethod").replaceChildren(new Option("اختر وسيلة الدفع",""));
-  methods.filter(m => m.currency === $("depositCurrency").value).forEach(m => $("depositMethod").add(new Option(m.name,m.name)));
-  $("depositInstructions").textContent = "";
+  renderDepositMethods(methods);
 });
 $("depositMethod")?.addEventListener("change", () => {
   const methods = JSON.parse($("depositMethod").dataset.methods || "[]");
-  const method = methods.find(m => m.name === $("depositMethod").value);
-  $("depositInstructions").textContent = method?.instructions || "";
+  const method = methods.find(item => item.name === $("depositMethod").value);
+  $("depositInstructions").textContent = method?.instructions || "لا توجد تعليمات إضافية لهذه الوسيلة.";
 });
-$("depositForm")?.addEventListener("submit", async (event) => {
+$("depositForm")?.addEventListener("submit", async event => {
   event.preventDefault();
-  if (!currentUser) return;
+  if (!currentUser) { message("سجّل الدخول أولًا لإرسال طلب الإيداع.", "error"); return; }
+
+  const form = $("depositForm");
+  const submitButton = form.querySelector('button[type="submit"],button:not([type])');
   const amount = Number($("depositAmount").value);
-  const currency = $("depositCurrency").value;
+  const currency = String($("depositCurrency").value || "").trim().toUpperCase();
   const method = $("depositMethod").value;
   const file = $("depositProof").files?.[0];
-  if (!amount || amount <= 0 || !method || !file) { message("أكمل مبلغ الإيداع ووسيلة الدفع وإثبات الدفع.", "error"); return; }
+  const methods = JSON.parse($("depositMethod").dataset.methods || "[]");
+  const selectedMethod = methods.find(item => item.name === method && String(item.currency).trim().toUpperCase() === currency);
+
+  if (!Number.isFinite(amount) || amount <= 0 || !selectedMethod || !file) {
+    message("أكمل مبلغ الإيداع واختر وسيلة دفع متاحة لنفس العملة وارفع إثبات الدفع.", "error");
+    return;
+  }
   if (file.size > 10 * 1024 * 1024) { message("حجم الملف أكبر من 10 ميجابايت.", "error"); return; }
-  const extension = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"");
+  if (!["image/png","image/jpeg","image/webp","application/pdf"].includes(file.type)) {
+    message("نوع الملف غير مدعوم. ارفع PNG أو JPG أو WEBP أو PDF.", "error");
+    return;
+  }
+
+  const extension = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g,"");
+  if (!extension) { message("تعذر تحديد امتداد ملف الإثبات.", "error"); return; }
   const path = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
-  const { error: uploadError } = await supabase.storage.from("deposit-proofs").upload(path,file,{contentType:file.type,upsert:false});
-  if (uploadError) { message("تعذر رفع إثبات الدفع: " + uploadError.message,"error"); return; }
-  const { error } = await supabase.rpc("create_deposit_request",{
-    p_amount:amount,p_currency:currency,p_payment_method:method,p_proof_path:path
-  });
-  if (error) { message("تعذر إنشاء طلب الإيداع: " + error.message,"error"); return; }
-  message("تم إرسال طلب الإيداع للمراجعة. لن يُضاف الرصيد إلا بعد التحقق.","success");
-  $("depositForm").reset();
-  await loadCustomerWallet();
+  if (submitButton) { submitButton.disabled = true; submitButton.textContent = "جاري إرسال طلب الإيداع..."; }
+  try {
+    const { error: uploadError } = await supabase.storage.from("deposit-proofs").upload(path,file,{contentType:file.type,upsert:false});
+    if (uploadError) throw uploadError;
+    const { error } = await supabase.rpc("create_deposit_request", {
+      p_amount:amount,p_currency:currency,p_payment_method:method,p_proof_path:path
+    });
+    if (error) throw error;
+    message("تم إرسال طلب الإيداع للمراجعة. لن يُضاف الرصيد إلا بعد التحقق.", "success");
+    form.reset();
+    await loadCustomerWallet();
+  } catch (error) {
+    message("تعذر إرسال طلب الإيداع: " + (error.message || "خطأ غير معروف"), "error");
+  } finally {
+    if (submitButton) { submitButton.disabled = false; submitButton.textContent = "إرسال طلب الإيداع"; }
+  }
 });
 
 /* Owner workspace */

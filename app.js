@@ -1479,6 +1479,13 @@ function showAdminPanel(name) {
   saveAdminWorkspaceState({panel:name});
 }
 document.querySelectorAll(".admin-nav[data-panel]").forEach(b=>b.addEventListener("click",()=>{showAdminPanel(b.dataset.panel);if(b.dataset.panel==="finance"){void loadAdminDeposits();void loadAdminManualPayments();void loadAdminProfitSummary();}if(b.dataset.panel==="security")void loadOwnerSecurityCenter();if(b.dataset.panel==="quickchecks")void loadAdminQuickChecks();if(b.dataset.panel==="support")void loadAdminSupportTickets();if(b.dataset.panel==="loyalty")void loadAdminLoyaltySettings();if(b.dataset.panel==="passports")void loadAdminPassports();if(b.dataset.panel==="technicians")void loadTechnicianWorkspace();}));
+if (!window.__unloclyDepositRefreshTimer) {
+ window.__unloclyDepositRefreshTimer = window.setInterval(() => {
+  const ownerVisible = $("view-owner") && $("view-owner").style.display !== "none";
+  const financeVisible = $("admin-finance")?.classList.contains("active");
+  if (ownerVisible && financeVisible && document.visibilityState === "visible") void loadAdminDeposits();
+ }, 30000);
+}
 async function adminCall(fn,args={}) {
   const {data,error}=await supabase.rpc(fn,args);
   if(error) throw error;
@@ -2422,11 +2429,13 @@ async function loadAdminManualPayments(){
   root.replaceChildren(table(["رقم الطلب","الخدمة","رقم التحويل","الوسيلة","المطلوب","المعلن","الحالة","التاريخ","إجراء"],rows));
  }catch(e){root.textContent="تعذر تحميل التحويلات: "+(e.message||e);}
 }
+$("adminDepositsRefresh")?.addEventListener("click",()=>void loadAdminDeposits());
 async function loadAdminDeposits(){
- const root=$("adminDeposits");root.replaceChildren();
+ const root=$("adminDeposits");if(!root)return;root.replaceChildren();
+ const statusLabel=$("adminDepositsStatus");if(statusLabel)statusLabel.textContent="جاري تحديث طلبات الإيداع...";
  try{
   const data=await adminCall("admin_list_deposits");
-  if(!data.length){root.textContent="لا توجد طلبات إيداع.";return;}
+  if(!data.length){root.textContent="لا توجد طلبات إيداع.";if(statusLabel)statusLabel.textContent="لا توجد طلبات مسجلة.";return;}
   const rows=data.map(d=>{
    const action=document.createElement("div");action.className="admin-actions";
    const view=document.createElement("button");view.textContent="عرض الإثبات";
@@ -2437,8 +2446,8 @@ async function loadAdminDeposits(){
    }
    return [d.customer_name||d.customer_email,d.amount+" "+d.currency,d.payment_method,d.status,new Date(d.created_at).toLocaleString("ar-EG"),action];
   });
-  root.append(table(["العميل","المبلغ","الوسيلة","الحالة","التاريخ","إجراء"],rows));
- }catch(e){root.textContent=e.message;}
+  root.append(table(["العميل","المبلغ","الوسيلة","الحالة","التاريخ","إجراء"],rows));if(statusLabel)statusLabel.textContent="تم تحديث القائمة · "+data.length.toLocaleString("ar-EG")+" طلب";
+ }catch(e){root.textContent=e.message;if(statusLabel)statusLabel.textContent="تعذر تحديث الإيداعات: "+(e.message||e);}
 }
 $("adminStaffForm")?.addEventListener("submit",async(e)=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;

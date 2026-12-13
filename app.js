@@ -165,7 +165,9 @@ function renderServiceRequestFields(service){
   }else{
    input=document.createElement("input");input.type=field.type==="number"?"number":field.type==="phone"?"tel":field.type==="url"?"url":"text";
   }
-  if(field.key==="serial_number"){input.placeholder="اكتب الرقم التسلسلي (SN) كما يظهر على الجهاز";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;}\n  if(field.key==="phone_number"){input.placeholder="+20 10XXXXXXXX";input.autocomplete="tel";input.inputMode="tel";input.dir="ltr";}\n  if(field.key==="image_url"){input.placeholder="https://example.com/image.jpg";input.dir="ltr";input.inputMode="url";}
+  if(field.key==="serial_number"){input.placeholder="اكتب الرقم التسلسلي (SN) كما يظهر على الجهاز";input.autocomplete="off";input.spellcheck=false;input.maxLength=120;}
+  if(field.key==="phone_number"){input.placeholder="+20 10XXXXXXXX";input.autocomplete="tel";input.inputMode="tel";input.dir="ltr";}
+  if(field.key==="image_url"){input.placeholder="https://example.com/image.jpg";input.dir="ltr";input.inputMode="url";}
   input.dataset.requestKey=field.key;input.dataset.requestLabel=field.label;
   input.required=!!field.required;input.maxLength=field.type==="textarea"?1200:180;
   label.htmlFor="request_"+field.key;input.id="request_"+field.key;
@@ -178,7 +180,8 @@ function collectServiceRequestFields(){
  root.querySelectorAll("[data-request-key]").forEach(input=>{
   const value=String(input.value||"").trim();
   if(input.required&&!value)throw new Error("أكمل الحقل: "+input.dataset.requestLabel);
-  if(value&&input.dataset.requestKey==="phone_number"&&!/^\\+?[0-9][0-9\\s().-]{6,19}$/.test(value))throw new Error("اكتب رقم الموبايل مع مفتاح البلد بصيغة صحيحة.");\n  if(value&&input.dataset.requestKey==="image_url"){let parsed;try{parsed=new URL(value);}catch(_){throw new Error("رابط الصورة غير صحيح.");}if(parsed.protocol!=="https:")throw new Error("رابط الصورة يجب أن يبدأ بـ https://");}\n  if(value)values[input.dataset.requestKey]=value;
+  if(value&&input.dataset.requestKey==="phone_number"&&!/^\+?[0-9][0-9\s().-]{6,19}$/.test(value))throw new Error("اكتب رقم الموبايل مع مفتاح البلد بصيغة صحيحة.");
+  if(value&&input.dataset.requestKey==="image_url"){let parsed;try{parsed=new URL(value);}catch(_){throw new Error("رابط الصورة غير صحيح.");}if(parsed.protocol!=="https:")throw new Error("رابط الصورة يجب أن يبدأ بـ https://");}\n  if(value)values[input.dataset.requestKey]=value;
  });
  return values;
 }
@@ -1789,7 +1792,8 @@ $("adminServiceForm")?.addEventListener("submit",async event=>{
    rental:{mode:"rental",fields:[{key:"rental_duration",label:"مدة الإيجار المطلوبة",type:"select",required:true},{key:"account_email",label:"البريد المرتبط بالحساب إن لزم",type:"text",required:false},{key:"notes",label:"ملاحظات",type:"textarea",required:false}]},
    manual:{mode:"manual",fields:[{key:"device_model",label:"نوع الجهاز أو الخدمة",type:"text",required:true},{key:"contact_phone",label:"رقم التواصل",type:"phone",required:true},{key:"details",label:"اشرح المطلوب",type:"textarea",required:true}]},
    account:{mode:"account",fields:[{key:"account_type",label:"نوع الحساب",type:"select",required:true},{key:"proof_note",label:"وصف إثبات الملكية أو التفويض (لا تكتب كلمة مرور)",type:"text",required:false},{key:"details",label:"تفاصيل الطلب",type:"textarea",required:true}]},
-   serial_code:{mode:"serial_code",fields:[{key:"serial_number",label:"الرقم التسلسلي (SN)",type:"text",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:false},{key:"request_note",label:"ملاحظات إضافية",type:"textarea",required:false}]},\n   mobile_number:{mode:"mobile_number",fields:[{key:"phone_number",label:"رقم الموبايل مع مفتاح البلد",type:"phone",required:true},{key:"image_url",label:"رابط الصورة هنا",type:"url",required:false}]}
+   serial_code:{mode:"serial_code",fields:[{key:"serial_number",label:"الرقم التسلسلي (SN)",type:"text",required:true},{key:"device_model",label:"موديل الجهاز",type:"text",required:false},{key:"request_note",label:"ملاحظات إضافية",type:"textarea",required:false}]},
+   mobile_number:{mode:"mobile_number",fields:[{key:"phone_number",label:"رقم الموبايل مع مفتاح البلد",type:"phone",required:true},{key:"image_url",label:"رابط الصورة هنا",type:"url",required:false}]}
   };
   await adminCall("admin_set_service_request_form",{p_service_id:serviceId,p_config:requestPresets[requestMode]});
   const file=$("adminServiceImage").files?.[0];

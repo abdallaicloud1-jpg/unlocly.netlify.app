@@ -1578,7 +1578,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary(),loadAdminQuickChecks(),loadAdminSupportTickets(),loadAdminLoyaltySettings(),loadAdminPassports(),loadTechnicianWorkspace()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminOverviewDeposits(),loadAdminManualPayments(),loadAdminStaff(),loadAdminCustomers(),loadAdminProfitSummary(),loadAdminQuickChecks(),loadAdminSupportTickets(),loadAdminLoyaltySettings(),loadAdminPassports(),loadTechnicianWorkspace()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -2430,6 +2430,23 @@ async function loadAdminManualPayments(){
  }catch(e){root.textContent="تعذر تحميل التحويلات: "+(e.message||e);}
 }
 $("adminDepositsRefresh")?.addEventListener("click",()=>void loadAdminDeposits());
+async function loadAdminOverviewDeposits(){
+ const root=$("adminOverviewDeposits");if(!root)return;
+ root.textContent="جاري تحميل طلبات الإيداع...";
+ try{
+  const data=await adminCall("admin_list_deposits");
+  const pending=data.filter(d=>d.status==="pending");
+  if(!pending.length){root.textContent="لا توجد إيداعات معلّقة حاليًا.";return;}
+  const rows=pending.map(d=>{
+   const row=document.createElement("div");row.className="admin-stat";
+   const name=document.createElement("b");name.textContent=d.customer_name||d.customer_email||"عميل";
+   const detail=document.createElement("span");detail.textContent=Number(d.amount).toLocaleString("ar-EG")+" "+d.currency+" · "+d.payment_method+" · "+new Date(d.created_at).toLocaleString("ar-EG");
+   row.append(name,detail);return row;
+  });
+  root.replaceChildren(...rows);
+ }catch(e){root.textContent="تعذر تحميل الإيداعات: "+(e.message||e);}
+}
+$("adminOverviewFinanceBtn")?.addEventListener("click",()=>{showAdminPanel("finance");void loadAdminDeposits();});
 async function loadAdminDeposits(){
  const root=$("adminDeposits");if(!root)return;root.replaceChildren();
  const statusLabel=$("adminDepositsStatus");if(statusLabel)statusLabel.textContent="جاري تحديث طلبات الإيداع...";

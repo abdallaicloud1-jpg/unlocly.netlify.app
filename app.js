@@ -841,6 +841,7 @@ function showCustomerTab(name){
  $("customerFavoritesPanel").hidden=name!=="favorites";
  $("customerQuickChecksPanel").hidden=name!=="checks";
  $("customerSupportPanel").hidden=name!=="support";
+ if(name==="wallet")void loadCustomerWallet();
  if(name==="settings")void loadCustomerPreferences();
  if(name==="security")void loadCustomerMfa();
  if(name==="favorites")void loadCustomerFavorites();

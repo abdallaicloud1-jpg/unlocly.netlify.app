@@ -181,7 +181,8 @@ function collectServiceRequestFields(){
   const value=String(input.value||"").trim();
   if(input.required&&!value)throw new Error("أكمل الحقل: "+input.dataset.requestLabel);
   if(value&&input.dataset.requestKey==="phone_number"&&!/^\+?[0-9][0-9\s().-]{6,19}$/.test(value))throw new Error("اكتب رقم الموبايل مع مفتاح البلد بصيغة صحيحة.");
-  if(value&&input.dataset.requestKey==="image_url"){let parsed;try{parsed=new URL(value);}catch(_){throw new Error("رابط الصورة غير صحيح.");}if(parsed.protocol!=="https:")throw new Error("رابط الصورة يجب أن يبدأ بـ https://");}\n  if(value)values[input.dataset.requestKey]=value;
+  if(value&&input.dataset.requestKey==="image_url"){let parsed;try{parsed=new URL(value);}catch(_){throw new Error("رابط الصورة غير صحيح.");}if(parsed.protocol!=="https:")throw new Error("رابط الصورة يجب أن يبدأ بـ https://");}
+  if(value)values[input.dataset.requestKey]=value;
  });
  return values;
 }

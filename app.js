@@ -825,18 +825,26 @@ $("customerSupportForm")?.addEventListener("submit",async event=>{
  catch(e){msg.textContent="تعذر إنشاء التذكرة: "+e.message;}finally{button.disabled=false;}
 });
 function showCustomerTab(name){
- document.querySelectorAll("[data-customer-tab]").forEach(b=>b.classList.toggle("active",b.dataset.customerTab===name));
+ const valid=["orders","wallet","settings","security","favorites","checks","support"];
+ if(!valid.includes(name))name="orders";
+ document.querySelectorAll("[data-customer-tab]").forEach(b=>{
+  const active=b.dataset.customerTab===name;
+  b.classList.toggle("active",active);
+  b.setAttribute("aria-selected",active?"true":"false");
+ });
  $("myOrders").previousElementSibling.hidden=name!=="orders";$("myOrders").hidden=name!=="orders";
  $("myNotifications").previousElementSibling.hidden=name!=="orders";$("myNotifications").hidden=name!=="orders";
- $("myWallet").closest(".account-wallet").hidden=name!=="orders";
+ $("myWallet").closest(".account-wallet").hidden=name!=="wallet";
  $("customerSettingsPanel").hidden=name!=="settings";
  $("customerSecurityPanel").hidden=name!=="security";
  $("customerFavoritesPanel").hidden=name!=="favorites";
- $("customerQuickChecksPanel").hidden=name!=="checks";$("customerSupportPanel").hidden=name!=="support";
+ $("customerQuickChecksPanel").hidden=name!=="checks";
+ $("customerSupportPanel").hidden=name!=="support";
  if(name==="settings")void loadCustomerPreferences();
  if(name==="security")void loadCustomerMfa();
  if(name==="favorites")void loadCustomerFavorites();
- if(name==="checks")void loadCustomerQuickChecks();if(name==="support")void loadCustomerSupportTickets();
+ if(name==="checks")void loadCustomerQuickChecks();
+ if(name==="support")void loadCustomerSupportTickets();
 }
 document.querySelectorAll("[data-customer-tab]").forEach(b=>b.addEventListener("click",()=>showCustomerTab(b.dataset.customerTab)));
 async function loadCustomerMfa(){
@@ -974,7 +982,7 @@ async function showAccount(target="orders") {
   openAuth("login");
   $("authForm").hidden = true;
   $("accountPanel").hidden = false;
-  showCustomerTab("orders");
+  showCustomerTab(target);
   $("authTitle").textContent = "حسابي";
   $("accountName").textContent = currentUser.user_metadata?.display_name || "حساب العميل";
   $("accountEmail").textContent = currentUser.email || "";

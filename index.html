@@ -1763,6 +1763,42 @@ footer{background:linear-gradient(110deg,#001b17,#034a32);border-top:2px solid #
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--header) 48%,transparent);outline-offset:2px}
 @media(max-width:680px){.visitor-portal{align-items:stretch;flex-direction:column}.guest-tracking-fields{grid-template-columns:1fr}.visitor-portal-actions>*{flex:1;text-align:center}.quick-check-admin-card{padding:14px}}
 </style>
+
+<style id="unlocly-customer-dashboard-v3">
+/* Customer workspace: structured RTL dashboard parallel to the owner workspace. */
+#accountPanel{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start;text-align:right}
+#accountPanel>.account-head{grid-column:1/-1;margin:0;padding:20px 22px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(125deg,var(--panel),var(--panel-2));box-shadow:0 8px 28px #183b2b0c}
+#accountPanel>.account-head b{font-size:1.15rem}
+#accountPanel>.customer-account-tabs{grid-column:1;grid-row:2/span 20;position:sticky;top:94px;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 8px 26px #183b2b0a}
+#accountPanel>.customer-account-tabs .customer-tab{width:100%;text-align:right;border:1px solid transparent;border-radius:10px;padding:11px 13px;font-size:.86rem;font-weight:700;background:transparent}
+#accountPanel>.customer-account-tabs .customer-tab:hover{background:var(--panel-2);border-color:var(--border)}
+#accountPanel>.customer-account-tabs .customer-tab.active{background:var(--header);color:#fff;border-color:var(--header)}
+#accountPanel>.customer-settings-panel,#accountPanel>h3,#accountPanel>.my-orders,#accountPanel>.account-wallet{grid-column:2;min-width:0}
+#accountPanel>h3{margin:4px 0 -8px;padding:0 3px;font-size:1rem;font-weight:800}
+#accountPanel>.my-orders,#accountPanel>.account-wallet,#accountPanel>.customer-settings-panel{padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 8px 26px #183b2b08}
+#accountPanel .my-order{padding:14px 4px;border-bottom:1px solid var(--border);line-height:1.8}
+#accountPanel .my-order:last-child{border-bottom:0}
+#accountPanel .account-wallet h3{margin:8px 0 12px}
+#accountPanel .admin-form{gap:14px}
+#accountPanel .admin-form label{gap:7px;font-weight:700}
+#accountPanel .admin-form input:not([type=checkbox]),#accountPanel .admin-form select,#accountPanel .admin-form textarea{min-height:44px;border-radius:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);color:var(--text);font:inherit}
+#accountPanel .admin-form button{justify-self:start}
+#accountPanel #depositInstructions{padding:12px 14px;border-radius:12px;background:var(--panel-2);color:var(--text-dim);line-height:1.8;font-size:.85rem}
+#accountPanel #depositProof{padding:10px;border:1px dashed var(--border);border-radius:10px;background:var(--bg)}
+#accountPanel .customer-settings-panel h3{margin:0 0 14px}
+#accountPanel .customer-settings-panel+ .customer-settings-panel{margin-top:0}
+#accountPanel #signOutBtn{grid-column:1/-1;justify-self:end;width:auto!important;min-width:170px}
+#accountPanel [hidden]{display:none!important}
+@media(max-width:760px){
+ #accountPanel{grid-template-columns:minmax(0,1fr);gap:12px}
+ #accountPanel>.account-head,#accountPanel>.customer-account-tabs,#accountPanel>.customer-settings-panel,#accountPanel>h3,#accountPanel>.my-orders,#accountPanel>.account-wallet,#accountPanel>#signOutBtn{grid-column:1;grid-row:auto}
+ #accountPanel>.customer-account-tabs{position:sticky;top:8px;z-index:12;flex-direction:row;overflow-x:auto;white-space:nowrap;padding:8px;scrollbar-width:thin}
+ #accountPanel>.customer-account-tabs .customer-tab{width:auto;flex:0 0 auto;text-align:center;padding:9px 12px}
+ #accountPanel>.account-head{padding:16px}
+ #accountPanel>.my-orders,#accountPanel>.account-wallet,#accountPanel>.customer-settings-panel{padding:14px}
+}
+</style>
+
 </head>
 <body>
 
@@ -2287,6 +2323,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="account-head"><b id="accountName"></b><span id="accountEmail"></span></div>
       <div class="customer-account-tabs" role="tablist" aria-label="إعدادات الحساب">
        <button type="button" class="customer-tab active" data-customer-tab="orders">طلباتي</button>
+       <button type="button" class="customer-tab" data-customer-tab="wallet">المحفظة والمدفوعات</button>
        <button type="button" class="customer-tab" data-customer-tab="settings">الإعدادات</button>
        <button type="button" class="customer-tab" data-customer-tab="security">الأمان</button>
        <button type="button" class="customer-tab" data-customer-tab="favorites">المفضلة</button><button type="button" class="customer-tab" data-customer-tab="checks">فحوصاتي</button><button type="button" class="customer-tab" data-customer-tab="support">الدعم الفني</button>

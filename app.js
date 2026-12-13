@@ -1300,21 +1300,6 @@ recoveryForm?.addEventListener("submit", async (event) => {
 /* Customer wallet and deposits */
 function renderDepositMethods(methods, { autoSelectAvailableCurrency = false } = {}) {
   const currencySelect = $("depositCurrency");
-  const transactionList=$("myWalletTransactions");
-  if(transactionList){
-    transactionList.replaceChildren();
-    if(transactionsResult.error){transactionList.textContent="تعذر تحميل سجل حركات المحفظة.";} 
-    else if(!transactionsResult.data?.length){transactionList.textContent="لا توجد حركات مالية مسجلة حتى الآن.";} 
-    else transactionsResult.data.forEach(tx=>{
-      const row=document.createElement("div");row.className="my-order";
-      const title=document.createElement("b");
-      title.textContent=({deposit:"إيداع",withdrawal:"سحب",order_debit:"خصم مقابل طلب",refund:"استرداد",adjustment:"تسوية"})[tx.transaction_type]||"حركة محفظة";
-      const detail=document.createElement("small");
-      detail.textContent=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(tx.amount)+" "+tx.currency+" · "+new Date(tx.created_at).toLocaleString("ar-EG")+(tx.description?" · "+tx.description:"");
-      row.append(title,detail);transactionList.append(row);
-    });
-  }
-
   const methodSelect = $("depositMethod");
   const instructions = $("depositInstructions");
   if (!currencySelect || !methodSelect) return;
@@ -1371,6 +1356,27 @@ async function loadCustomerWallet() {
       row.textContent = new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(account.balance) + " " + account.currency;
       wallet.append(row);
     });
+  }
+
+  const transactionList = $("myWalletTransactions");
+  if (transactionList) {
+    transactionList.replaceChildren();
+    if (transactionsResult.error) {
+      transactionList.textContent = "تعذر تحميل سجل حركات المحفظة.";
+    } else if (!transactionsResult.data?.length) {
+      transactionList.textContent = "لا توجد حركات مالية مسجلة حتى الآن.";
+    } else {
+      transactionsResult.data.forEach(tx => {
+        const row = document.createElement("div");
+        row.className = "my-order";
+        const title = document.createElement("b");
+        title.textContent = ({deposit:"إيداع",withdrawal:"سحب",order_debit:"خصم مقابل طلب",refund:"استرداد",adjustment:"تسوية"})[tx.transaction_type] || "حركة محفظة";
+        const detail = document.createElement("small");
+        detail.textContent = new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(tx.amount) + " " + tx.currency + " · " + new Date(tx.created_at).toLocaleString("ar-EG") + (tx.description ? " · " + tx.description : "");
+        row.append(title, detail);
+        transactionList.append(row);
+      });
+    }
   }
 
   const methodSelect = $("depositMethod");

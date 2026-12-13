@@ -1298,6 +1298,21 @@ recoveryForm?.addEventListener("submit", async (event) => {
 /* Customer wallet and deposits */
 function renderDepositMethods(methods, { autoSelectAvailableCurrency = false } = {}) {
   const currencySelect = $("depositCurrency");
+  const transactionList=$("myWalletTransactions");
+  if(transactionList){
+    transactionList.replaceChildren();
+    if(transactionsResult.error){transactionList.textContent="تعذر تحميل سجل حركات المحفظة.";} 
+    else if(!transactionsResult.data?.length){transactionList.textContent="لا توجد حركات مالية مسجلة حتى الآن.";} 
+    else transactionsResult.data.forEach(tx=>{
+      const row=document.createElement("div");row.className="my-order";
+      const title=document.createElement("b");
+      title.textContent=({deposit:"إيداع",withdrawal:"سحب",order_debit:"خصم مقابل طلب",refund:"استرداد",adjustment:"تسوية"})[tx.transaction_type]||"حركة محفظة";
+      const detail=document.createElement("small");
+      detail.textContent=new Intl.NumberFormat("ar-EG",{maximumFractionDigits:2}).format(tx.amount)+" "+tx.currency+" · "+new Date(tx.created_at).toLocaleString("ar-EG")+(tx.description?" · "+tx.description:"");
+      row.append(title,detail);transactionList.append(row);
+    });
+  }
+
   const methodSelect = $("depositMethod");
   const instructions = $("depositInstructions");
   if (!currencySelect || !methodSelect) return;
@@ -1335,10 +1350,11 @@ async function loadCustomerWallet() {
   const wallet = $("myWallet");
   if (!wallet) return;
 
-  const [accountsResult, methodsResult, depositsResult] = await Promise.all([
+  const [accountsResult, methodsResult, depositsResult, transactionsResult] = await Promise.all([
     supabase.from("wallet_accounts").select("currency,balance").eq("customer_id", currentUser.id),
     supabase.from("payment_methods").select("id,name,instructions,currency,is_enabled").eq("is_enabled", true).order("sort_order"),
-    supabase.from("deposit_requests").select("id,amount,currency,payment_method,status,created_at").eq("customer_id", currentUser.id).order("created_at", {ascending:false}).limit(20)
+    supabase.from("deposit_requests").select("id,amount,currency,payment_method,status,created_at").eq("customer_id", currentUser.id).order("created_at", {ascending:false}).limit(20),
+    supabase.from("wallet_transactions").select("transaction_type,amount,currency,description,created_at").eq("customer_id", currentUser.id).order("created_at", {ascending:false}).limit(30)
   ]);
 
   wallet.replaceChildren();

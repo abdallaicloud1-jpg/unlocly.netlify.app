@@ -1767,6 +1767,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <style id="unlocly-customer-dashboard-v3">
 /* Customer workspace: structured RTL dashboard parallel to the owner workspace. */
 #accountPanel{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start;text-align:right}
+#accountPanel[hidden]{display:none!important}
 #accountPanel>.account-head{grid-column:1/-1;margin:0;padding:20px 22px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(125deg,var(--panel),var(--panel-2));box-shadow:0 8px 28px #183b2b0c}
 #accountPanel>.account-head b{font-size:1.15rem}
 #accountPanel>.customer-account-tabs{grid-column:1;grid-row:2/span 20;position:sticky;top:94px;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--panel);box-shadow:0 8px 26px #183b2b0a}

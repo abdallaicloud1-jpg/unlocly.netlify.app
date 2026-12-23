@@ -919,7 +919,7 @@ async function refreshAdmin() {
       const t=document.createElement("span");t.textContent=label;card.append(n,t);stats.append(card);
     });
     adminNotice("تم التحقق من صلاحية لوحة الإدارة.");
-    await Promise.allSettled([loadAdminOrders(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
+    await Promise.allSettled([loadAdminOrders(),loadAdminQuickChecks(),loadAdminServices(),loadAdminCategories(),loadAdminProviders(),loadAdminDeposits(),loadAdminStaff(),loadAdminCustomers()]);
   } catch(error) {
     adminNotice(error.message==="permission_denied"?"هذا الحساب ليس لديه صلاحية دخول لوحة الإدارة.":"تعذر تحميل لوحة الإدارة: "+error.message,true);
   }
@@ -933,6 +933,46 @@ function table(headers,rows) {
   rows.forEach(cells=>{const row=document.createElement("tr");cells.forEach(cell=>{const td=document.createElement("td");if(cell instanceof Node)td.append(cell);else td.textContent=String(cell??"");row.append(td);});body.append(row);});
   t.append(body);wrap.append(t);return wrap;
 }
+async function loadAdminQuickChecks(){
+ const root=$("adminQuickChecks");if(!root)return;
+ root.replaceChildren();
+ try{
+  const data=await adminCall("admin_list_quick_check_items");
+  if(!data?.length){root.textContent="لا توجد طلبات Check Sold Case مسجلة حاليًا.";return;}
+  data.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-quick-check-card";
+   const head=document.createElement("div");head.className="admin-quick-check-head";
+   const title=document.createElement("strong");title.textContent="طلب #"+(item.order_number??"—")+" · "+(item.service_name||"Check Sold Case");
+   const current=document.createElement("span");current.className="status "+(item.status==="completed"?"done":item.status==="rejected"?"cancelled":"doing");current.textContent=({pending_manual:"طلب جديد",processing:"جاري الفحص",needs_info:"مطلوب معلومات",completed:"تم إرسال النتيجة",rejected:"مرفوض"})[item.status]||item.status;
+   head.append(title,current);
+   const meta=document.createElement("div");meta.className="admin-quick-check-meta";
+   const customer=document.createElement("span");customer.textContent="العميل/التواصل: "+(item.customer_name||"غير مسجل");
+   const date=document.createElement("span");date.textContent="تاريخ الطلب: "+new Date(item.created_at).toLocaleString("ar-EG");
+   const imei=document.createElement("b");imei.className="admin-quick-check-imei";imei.textContent="IMEI: "+item.identifier_value;
+   meta.append(customer,date,imei);
+   const fields=document.createElement("div");fields.className="admin-quick-check-fields";
+   const statusLabel=document.createElement("label");statusLabel.textContent="حالة الفحص";
+   const status=document.createElement("select");
+   [["pending_manual","طلب جديد"],["processing","جاري الفحص"],["needs_info","مطلوب معلومات"],["completed","تم إرسال النتيجة"],["rejected","مرفوض"]].forEach(([v,l])=>status.add(new Option(l,v)));
+   status.value=item.status;statusLabel.append(status);
+   const resultLabel=document.createElement("label");resultLabel.textContent="نتيجة الفحص التي ستظهر للعميل";
+   const result=document.createElement("textarea");result.rows=3;result.maxLength=10000;result.placeholder="اكتب نتيجة Check Sold Case هنا...";result.value=item.result_text||"";resultLabel.append(result);
+   const noteLabel=document.createElement("label");noteLabel.textContent="ملاحظات داخلية للمالك فقط";
+   const note=document.createElement("textarea");note.rows=2;note.maxLength=2000;note.placeholder="ملاحظات لا تظهر للعميل";note.value=item.owner_note||"";noteLabel.append(note);
+   fields.append(statusLabel,resultLabel,noteLabel);
+   const actions=document.createElement("div");actions.className="admin-quick-check-actions";
+   const save=document.createElement("button");save.type="button";save.className="btn";save.textContent="حفظ وإرسال التحديث";
+   save.addEventListener("click",async()=>{
+    save.disabled=true;save.textContent="جاري الحفظ...";
+    try{await adminCall("admin_update_quick_check_item",{p_item_id:item.id,p_status:status.value,p_result_text:result.value,p_owner_note:note.value});adminNotice("تم حفظ نتيجة Check Sold Case وتحديث حالة الطلب.");await loadAdminQuickChecks();}
+    catch(error){adminNotice(error.message||"تعذر تحديث الفحص.",true);save.disabled=false;save.textContent="حفظ وإرسال التحديث";}
+   });
+   actions.append(save);card.append(head,meta,fields,actions);root.append(card);
+  });
+ }catch(error){root.textContent="تعذر تحميل الفحوصات اليدوية: "+(error.message||"خطأ غير معروف");}
+}
+$("adminQuickChecksRefresh")?.addEventListener("click",loadAdminQuickChecks);
+
 async function loadAdminOrders() {
   const root=$("adminOrders");root.replaceChildren();
   try {

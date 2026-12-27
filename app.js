@@ -249,6 +249,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
  if(requestMode==="diagnostics"&&(!brand||!model)){$("orderError").textContent="أكمل نوع الجهاز والموديل.";return;}
  if(fullImei&&!/^\d{15}$/.test(fullImei)){$("orderError").textContent="رقم IMEI يجب أن يتكون من 15 رقمًا.";return;}
  if(isCheckSoldCase&&!/^\d{15}$/.test(fullImei)){$("orderError").textContent="أدخل رقم IMEI صحيحًا مكوّنًا من 15 رقمًا.";return;}
+ if(isCheckSoldCase&&!$("orderNotes").value.trim()){$("orderError").textContent="أدخل بيانات Check Sold Case المطلوبة.";return;}
  if(isCheckSoldCase&&(!reportPhoto||!devicePhoto)){$("orderError").textContent="ارفع تقرير 3uTools وصورة الجهاز لإكمال طلب Check Sold Case.";return;}
  for(const file of [reportPhoto,devicePhoto]){if(file&&(file.size>5*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))){$("orderError").textContent="صور الجهاز يجب أن تكون JPG أو PNG أو WEBP وبحد أقصى 5 ميجابايت للصورة.";return;}}
  if(last4&&!/^\d{4}$/.test(last4)){$("orderError").textContent="اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";return;}

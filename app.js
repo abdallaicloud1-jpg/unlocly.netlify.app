@@ -195,6 +195,8 @@ function openServiceOrder(service) {
   const couponInput=document.getElementById("unloclyCouponCode");if(couponInput)couponInput.value="";
   const couponResult=document.getElementById("unloclyCouponResult");if(couponResult)couponResult.textContent="الكوبون متاح لحسابات العملاء المسجلة فقط.";
   $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
+  if($("orderSelectedDeviceName"))$("orderSelectedDeviceName").textContent=service.name_ar||"الخدمة المحددة";
+  if($("orderSelectedDevicePrice"))$("orderSelectedDevicePrice").textContent=service.price==null?"السعر بعد المراجعة":new Intl.NumberFormat("ar-EG").format(service.price)+" "+(service.currency||"EGP");
   $("orderServiceIcon").textContent = service.service_type === "diagnostics" ? "🔎" : service.service_type === "repair" ? "🛠️" : "📱";
   $("orderServicePrice").textContent = service.price == null ? "يحدد بعد مراجعة الطلب" : new Intl.NumberFormat("ar-EG").format(service.price) + " " + (service.currency || "EGP");
   const hours = service.estimated_hours ? "المدة التقديرية: " + service.estimated_hours + " ساعة" : "المدة تحدد بعد المراجعة";

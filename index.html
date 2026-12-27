@@ -2248,8 +2248,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             <div class="order-step-title"><span class="order-step-number">1</span> أدخل بيانات الجهاز</div>
             <div class="order-field"><label for="orderBrand">نوع الجهاز</label><select id="orderBrand" required><option value="">اختر نوع الجهاز</option><option value="iPhone">iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Samsung</option><option>Xiaomi</option><option>HONOR</option></select></div>
             <div class="order-field"><label for="orderModel">الموديل</label><input id="orderModel" placeholder="مثال: iPhone 13 Pro" maxlength="100"></div>
-            <div class="order-field"><label for="orderIdentifier">آخر 4 أرقام من IMEI / Serial (اختياري)</label><input id="orderIdentifier" inputmode="numeric" maxlength="4" placeholder="آخر أربعة أرقام فقط"></div>
-            <div id="orderDynamicFields" class="order-dynamic-fields"></div><div class="order-field"><label for="orderNotes">ملاحظات إضافية</label><textarea id="orderNotes" rows="2" maxlength="1200" placeholder="اكتب تفاصيل تساعد فريق الدعم في مراجعة طلبك"></textarea></div>
+            <div class="order-field"><label for="orderFullImei">IMEI / الرقم التعريفي المكوّن من 15 رقمًا</label><input id="orderFullImei" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="15" placeholder="أدخل IMEI المكوّن من 15 رقمًا" aria-describedby="orderImeiHelp"><small id="orderImeiHelp">اكتب الرقم كما يظهر في الجهاز. لا تشارك أي بيانات دخول أو كلمات مرور.</small></div>
+            <div id="orderDynamicFields" class="order-dynamic-fields"></div>
+            <div class="order-field"><label for="orderNotes">بيانات إضافية مطلوبة للخدمة</label><textarea id="orderNotes" rows="2" maxlength="1200" placeholder="أدخل بيانات Check Sold Case المطلوبة إن وجدت"></textarea></div>
+            <div class="order-field order-upload-field"><label for="order3uToolsPhoto">تقرير 3uTools (صورة)</label><input id="order3uToolsPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG أو PNG أو WEBP — بحد أقصى 5 ميجابايت.</small></div>
+            <div class="order-field order-upload-field"><label for="orderDevicePhoto">صورة الجهاز الفعلية</label><input id="orderDevicePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>ارفع صورة واضحة للجهاز — بحد أقصى 5 ميجابايت.</small></div>
           </div>
           <div class="order-step" style="margin-top:12px">
             <div class="order-step-title"><span class="order-step-number">2</span> بيانات التواصل</div>
@@ -2824,3 +2827,60 @@ body.admin-order-reply-open{overflow:hidden!important}
 </style>\n<script type="module" src="unlocly-business-suite.js"></script>
 </body>
 </html>
+
+/* Customer order form — orange/ivory reference implementation */
+#serviceOrderBackdrop.order-backdrop{z-index:1200;overflow-y:auto;overscroll-behavior:contain;padding:16px 12px calc(28px + env(safe-area-inset-bottom,0px));background:rgba(18,20,18,.58);backdrop-filter:blur(8px)}
+#serviceOrderBackdrop .order-layout{width:min(620px,100%);display:block;margin:auto;direction:rtl}
+#serviceOrderBackdrop .order-main{display:flex;flex-direction:column;gap:10px}
+#serviceOrderBackdrop .order-side{display:none!important}
+#serviceOrderBackdrop .order-card{background:var(--panel,#fff);border:1px solid var(--border,#e3e3e3);border-radius:15px;box-shadow:0 3px 12px rgba(20,30,25,.055);color:var(--text,#222);overflow:hidden}
+#serviceOrderBackdrop .order-service-head{position:relative;text-align:center;padding:18px 17px 16px;border:1px solid #f0d7bd;border-radius:15px;background:linear-gradient(135deg,#fff8f0,#fffdf9)}
+#serviceOrderBackdrop .order-service-icon{display:none}
+#serviceOrderBackdrop .order-service-head:before{content:"CUSTOMER REQUEST CENTER";display:block;margin:0 0 5px;color:#b66a36;font-size:10px;font-weight:900;letter-spacing:.7px}
+#serviceOrderBackdrop .order-service-head h2{font-size:clamp(21px,5vw,27px);font-weight:900;color:#1d1d1d;margin:0 0 5px}
+#serviceOrderBackdrop .order-service-head:after{content:"اختر المنتج والموديل، أدخل بيانات الجهاز، وارفع صور الفحص وحدد وسيلة الدفع المناسبة. كل إرسال ينشئ طلبًا مستقلًا.";display:block;color:#6b625b;font-size:12px;line-height:1.8;max-width:48ch;margin:auto}
+#serviceOrderBackdrop .order-time{margin-top:8px;background:#fff0e4;color:#a95a27;border:1px solid #f2d2b8}
+#serviceOrderBackdrop .order-total{margin-top:9px;background:#fff;border:1px solid #f0dfd0;color:#5f5148;padding:8px 12px}
+#serviceOrderBackdrop .order-total strong{color:#c85b13;font-size:1.05rem}
+#serviceOrderBackdrop .order-card-body{padding:12px}
+#serviceOrderBackdrop .order-step{background:var(--panel,#fff);border:1px solid var(--border,#e1e1e1);border-radius:13px;padding:13px;margin:0!important;color:var(--text,#222)}
+#serviceOrderBackdrop .order-step+.order-step{margin-top:10px!important}
+#serviceOrderBackdrop .order-step-title{display:flex;align-items:center;gap:8px;color:var(--text,#222);font-size:15px;font-weight:900;margin-bottom:10px}
+#serviceOrderBackdrop .order-step-number{width:22px;height:22px;flex:none;border-radius:6px;background:#e96a17;color:#fff;font-size:12px}
+#serviceOrderBackdrop .order-field{gap:5px;margin:9px 0}
+#serviceOrderBackdrop .order-field label{font-size:12px;font-weight:800;color:var(--text,#333)}
+#serviceOrderBackdrop .order-field input:not([type=file]),#serviceOrderBackdrop .order-field select,#serviceOrderBackdrop .order-field textarea{min-height:42px;width:100%;border:1px solid #d9d9d9;border-radius:9px;background:var(--panel,#fff);color:var(--text,#222);padding:10px 12px;font:inherit;font-size:13px;min-width:0}
+#serviceOrderBackdrop .order-field input:focus,#serviceOrderBackdrop .order-field select:focus,#serviceOrderBackdrop .order-field textarea:focus{outline:none;border-color:#dc873e;box-shadow:0 0 0 3px #e77a2020}
+#serviceOrderBackdrop .order-field input[type=file]{width:100%;max-width:100%;font:inherit;font-size:12px}
+#serviceOrderBackdrop .order-field small{font-size:11px;color:var(--text-dim,#777);line-height:1.6}
+#serviceOrderBackdrop .order-upload-field{border:1px dashed #d8b18b;border-radius:10px;background:#fff8f0;padding:11px}
+#serviceOrderBackdrop .order-upload-field:nth-of-type(even){background:#f7faf8;border-color:#cbd8d0}
+#serviceOrderBackdrop .order-payment-list{grid-template-columns:1fr;gap:7px}
+#serviceOrderBackdrop .order-payment-option{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #dedede;border-radius:9px;background:var(--panel,#fff);color:var(--text,#222);min-width:0}
+#serviceOrderBackdrop .order-payment-option b{color:var(--text,#222);font-size:12px}
+#serviceOrderBackdrop .order-payment-option small{display:none}
+#serviceOrderBackdrop .order-payment-option input{accent-color:#e96a17;flex:none;margin:0}
+#serviceOrderBackdrop .order-payment-option:has(input:checked){border-color:#d88a4a;background:#fff5eb;box-shadow:0 0 0 1px #d88a4a22}
+#serviceOrderBackdrop .order-payment-detail{background:#fff8f0;border-color:#edcfb4;color:#81502b}
+#serviceOrderBackdrop .order-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+#serviceOrderBackdrop #orderContinueBtn{min-height:46px;width:100%;border:1px solid #d65a0c;border-radius:9px;background:linear-gradient(100deg,#e85d0b,#f07812);color:#fff;font-weight:900;box-shadow:none}
+#serviceOrderBackdrop #orderCancelBtn{min-height:40px;width:100%;background:transparent;border:1px solid var(--border);color:var(--text)}
+#serviceOrderBackdrop .order-error{padding:0 3px;color:#b42318}
+#serviceOrderBackdrop .order-close{position:sticky;top:8px;float:left;margin:0 0 -42px 0;background:#fff;color:#333;z-index:5;width:34px;height:34px}
+#serviceOrderBackdrop .check-row{font-size:12px;line-height:1.7;align-items:flex-start}
+#serviceOrderBackdrop .order-notes{font-size:12px}
+@media(max-width:560px){#serviceOrderBackdrop.order-backdrop{padding:10px 9px calc(22px + env(safe-area-inset-bottom,0px));align-items:start}#serviceOrderBackdrop .order-card-body{padding:10px}#serviceOrderBackdrop .order-step{padding:11px}#serviceOrderBackdrop .order-close{top:5px}}
+@media(prefers-reduced-motion:reduce){#serviceOrderBackdrop *{scroll-behavior:auto!important;transition:none!important}}
+/* Cross-interface mobile overflow and safe-area fixes */
+html,body{max-width:100%;overflow-x:hidden}
+main,.wrap,.admin-main,.owner-main,.dashboard,.services-grid,.category-services{min-width:0}
+.main-nav{min-width:0;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.main-nav::-webkit-scrollbar{display:none}
+.topbar-inner{min-width:0;flex-wrap:wrap}
+.brand{min-width:0;flex:0 1 auto}.brand-text{min-width:0}
+.svc-card,.catalog-service-card,.category-tile{min-width:0;overflow-wrap:anywhere}
+.svc-card .btn,.catalog-service-card .btn{flex:none;max-width:100%;white-space:normal}
+.svc-card h3,.catalog-service-card h3,.category-tile h3{min-width:0;overflow-wrap:anywhere}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.mobile-bottom-nav{bottom:env(safe-area-inset-bottom,0px)}
+@media(max-width:620px){.topbar-inner{display:flex;justify-content:space-between;gap:8px}.main-nav{order:3;flex:1 0 100%;padding:5px 0 2px}.top-actions{flex:none}.category-services .services-grid{grid-template-columns:minmax(0,1fr)}.svc-card{grid-template-columns:minmax(0,1fr)}.svc-card .btn{grid-column:1;width:100%;justify-self:stretch}.svc-card .emoji{grid-row:auto}.category-heading{align-items:flex-start;min-width:0}.category-heading h3,.category-heading p{overflow-wrap:anywhere}}

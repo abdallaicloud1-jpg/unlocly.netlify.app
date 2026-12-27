@@ -2244,34 +2244,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </section>
       <section class="order-card">
         <div class="order-card-body">
-          <div class="order-step highlight">
-            <div class="order-step-title"><span class="order-step-number">1</span> أدخل بيانات الجهاز</div>
+          <div class="order-step">
+            <div class="order-step-title"><span class="order-step-number">1</span> الجهاز المحدد</div>
+            <div class="order-selected-summary"><strong id="orderSelectedDeviceName">الخدمة المحددة</strong><span id="orderSelectedDevicePrice">السعر يظهر حسب الخدمة</span></div>
+          </div>
+          <div class="order-step">
+            <div class="order-step-title"><span class="order-step-number">2</span> بيانات الجهاز</div>
             <div class="order-field"><label for="orderBrand">نوع الجهاز</label><select id="orderBrand" required><option value="">اختر نوع الجهاز</option><option value="iPhone">iPhone</option><option>iPad</option><option>Mac</option><option>Apple Watch</option><option>Samsung</option><option>Xiaomi</option><option>HONOR</option></select></div>
             <div class="order-field"><label for="orderModel">الموديل</label><input id="orderModel" placeholder="مثال: iPhone 13 Pro" maxlength="100"></div>
-            <div class="order-field"><label for="orderFullImei">IMEI / الرقم التعريفي المكوّن من 15 رقمًا</label><input id="orderFullImei" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="15" placeholder="أدخل IMEI المكوّن من 15 رقمًا" aria-describedby="orderImeiHelp"><small id="orderImeiHelp">اكتب الرقم كما يظهر في الجهاز. لا تشارك أي بيانات دخول أو كلمات مرور.</small></div>
+            <div class="order-field"><label for="orderFullImei">IMEI / الرقم التعريفي المكوّن من 15 رقمًا</label><input id="orderFullImei" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="15" placeholder="أدخل IMEI المكوّن من 15 رقمًا"><small>اكتب الرقم كما يظهر في الجهاز.</small></div>
+            <input id="orderIdentifier" type="hidden" value="">
             <div id="orderDynamicFields" class="order-dynamic-fields"></div>
             <div class="order-field"><label for="orderNotes">بيانات إضافية مطلوبة للخدمة</label><textarea id="orderNotes" rows="2" maxlength="1200" placeholder="أدخل بيانات Check Sold Case المطلوبة إن وجدت"></textarea></div>
-            <div class="order-field order-upload-field"><label for="order3uToolsPhoto">تقرير 3uTools (صورة)</label><input id="order3uToolsPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG أو PNG أو WEBP — بحد أقصى 5 ميجابايت.</small></div>
-            <div class="order-field order-upload-field"><label for="orderDevicePhoto">صورة الجهاز الفعلية</label><input id="orderDevicePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>ارفع صورة واضحة للجهاز — بحد أقصى 5 ميجابايت.</small></div>
-          </div>
-          <div class="order-step" style="margin-top:12px">
-            <div class="order-step-title"><span class="order-step-number">2</span> بيانات التواصل</div>
             <div class="order-field"><label for="orderCustomerName">الاسم</label><input id="orderCustomerName" maxlength="80" placeholder="الاسم بالكامل"></div>
             <div class="order-field"><label for="orderCustomerPhone">رقم التواصل</label><input id="orderCustomerPhone" type="tel" maxlength="24" placeholder="رقم الهاتف أو واتساب"></div>
             <label class="check-row"><input type="checkbox" id="orderOwnerConfirm"> أؤكد أنني مالك الجهاز أو مفوض من مالكه، وأوافق على التحقق من الملكية عند الحاجة.</label>
           </div>
-
-          <div class="order-step" style="margin-top:12px">
-            <div class="order-step-title"><span class="order-step-number">3</span> اختر وسيلة الدفع</div>
-            <p style="font-size:.78rem;color:#71809a;margin:0 0 10px">اختر فودافون كاش أو إنستا باي، ثم ارفع إيصال التحويل وأدخل رقم الموبايل الذي حوّلت منه.</p>
+          <div class="order-step">
+            <div class="order-step-title"><span class="order-step-number">3</span> صور إثبات الجهاز</div>
+            <p class="order-form-help">صورتان مطلوبتان لخدمة Check Sold Case: تقرير 3uTools وصورة الجهاز الفعلية. الصيغ المقبولة JPG وPNG وWEBP، بحد أقصى 5 ميجابايت لكل صورة.</p>
+            <div class="order-field order-upload-field"><label for="order3uToolsPhoto">تقرير 3uTools</label><input id="order3uToolsPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>اضغط أو اسحب صورة تقرير 3uTools هنا.</small></div>
+            <div class="order-field order-upload-field"><label for="orderDevicePhoto">صورة الجهاز الفعلية</label><input id="orderDevicePhoto" type="file" accept="image/jpeg,image/png,image/webp"><small>اضغط أو اسحب صورة واضحة للجهاز هنا.</small></div>
+          </div>
+          <div class="order-step">
+            <div class="order-step-title"><span class="order-step-number">4</span> اختر وسيلة الدفع</div>
+            <p style="font-size:.78rem;color:var(--text-dim);margin:0 0 10px">اختر وسيلة الدفع المناسبة ثم أكمل بيانات التحويل وإثبات الدفع.</p>
             <div id="orderPaymentOptions" class="order-payment-list"><div class="order-payment-empty">جاري تحميل وسائل الدفع...</div></div>
             <div id="orderPaymentDetail" class="order-payment-detail" hidden></div>
             <div class="order-field"><label for="orderPayerPhone">رقم الموبايل الذي حوّلت منه *</label><input id="orderPayerPhone" type="tel" inputmode="tel" maxlength="24" placeholder="01xxxxxxxxx" required></div>
             <div class="order-field"><label for="orderPaymentAmount">المبلغ الذي حوّلته (جنيه) *</label><input id="orderPaymentAmount" type="number" min="0.01" step="0.01" required></div>
             <div class="order-field"><label for="orderPaymentProof">صورة إيصال التحويل أو PDF *</label><input id="orderPaymentProof" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" required><small>بحد أقصى 10 ميجابايت. ستراجع الإدارة التحويل يدويًا.</small></div>
-            <div class="order-payment-empty" style="margin-top:9px">المبلغ الذي تؤكده الإدارة سيُضاف إلى رصيد رقم الهاتف الذي حوّلت منه.</div>
           </div>
-
           <div class="order-error" id="orderError" role="alert"></div>
           <div class="order-actions"><button class="btn" id="orderContinueBtn" type="button">متابعة وإرسال الطلب</button><button class="btn btn-ghost" id="orderCancelBtn" type="button">رجوع</button></div>
         </div>
@@ -2884,3 +2887,5 @@ main,.wrap,.admin-main,.owner-main,.dashboard,.services-grid,.category-services{
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .mobile-bottom-nav{bottom:env(safe-area-inset-bottom,0px)}
 @media(max-width:620px){.topbar-inner{display:flex;justify-content:space-between;gap:8px}.main-nav{order:3;flex:1 0 100%;padding:5px 0 2px}.top-actions{flex:none}.category-services .services-grid{grid-template-columns:minmax(0,1fr)}.svc-card{grid-template-columns:minmax(0,1fr)}.svc-card .btn{grid-column:1;width:100%;justify-self:stretch}.svc-card .emoji{grid-row:auto}.category-heading{align-items:flex-start;min-width:0}.category-heading h3,.category-heading p{overflow-wrap:anywhere}}
+
+#serviceOrderBackdrop .order-selected-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--panel-2);min-width:0}#serviceOrderBackdrop .order-selected-summary strong{min-width:0;overflow-wrap:anywhere;font-size:13px}#serviceOrderBackdrop .order-selected-summary span{flex:none;color:#d76519;font-weight:900;font-size:13px}#serviceOrderBackdrop .order-step+.order-step{margin-top:10px!important}#serviceOrderBackdrop .order-form-help{margin:0 0 10px;padding:10px 12px;border:1px solid #efd7c1;border-radius:9px;background:#fff8f0;color:#8a542c;font-size:12px;line-height:1.8}

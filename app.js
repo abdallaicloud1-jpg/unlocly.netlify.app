@@ -195,8 +195,6 @@ function openServiceOrder(service) {
   const couponInput=document.getElementById("unloclyCouponCode");if(couponInput)couponInput.value="";
   const couponResult=document.getElementById("unloclyCouponResult");if(couponResult)couponResult.textContent="الكوبون متاح لحسابات العملاء المسجلة فقط.";
   $("serviceOrderTitle").textContent = service.name_ar || "تفاصيل الخدمة";
-  if($("orderSelectedDeviceName"))$("orderSelectedDeviceName").textContent=service.name_ar||"الخدمة المحددة";
-  if($("orderSelectedDevicePrice"))$("orderSelectedDevicePrice").textContent=service.price==null?"السعر بعد المراجعة":new Intl.NumberFormat("ar-EG").format(service.price)+" "+(service.currency||"EGP");
   $("orderServiceIcon").textContent = service.service_type === "diagnostics" ? "🔎" : service.service_type === "repair" ? "🛠️" : "📱";
   $("orderServicePrice").textContent = service.price == null ? "يحدد بعد مراجعة الطلب" : new Intl.NumberFormat("ar-EG").format(service.price) + " " + (service.currency || "EGP");
   const hours = service.estimated_hours ? "المدة التقديرية: " + service.estimated_hours + " ساعة" : "المدة تحدد بعد المراجعة";
@@ -204,9 +202,6 @@ function openServiceOrder(service) {
   $("orderSideTime").textContent = hours;
   $("orderModel").value = "";
   $("orderIdentifier").value = "";
-  if($("orderFullImei"))$("orderFullImei").value="";
-  if($("order3uToolsPhoto"))$("order3uToolsPhoto").value="";
-  if($("orderDevicePhoto"))$("orderDevicePhoto").value="";
   renderServiceRequestFields(service);
   $("orderNotes").value = service.requirements || "";
   $("orderError").textContent = "";
@@ -234,11 +229,7 @@ $("serviceOrderBackdrop")?.addEventListener("click", (event) => {
 $("orderContinueBtn")?.addEventListener("click",async()=>{
  if(!selectedOrderService)return;
  const brand=$("orderBrand").value,model=$("orderModel").value.trim(),name=$("orderCustomerName").value.trim(),contactPhone=$("orderCustomerPhone").value.trim();
- const payerPhone=$("orderPayerPhone").value.trim(),claimedAmount=Number($("orderPaymentAmount").value),proof=$("orderPaymentProof").files?.[0];
- const fullImei=($("orderFullImei")?.value||"").replace(/\s+/g,"").trim();
- const last4=fullImei.length===15?fullImei.slice(-4):$("orderIdentifier").value.trim();
- const reportPhoto=$("order3uToolsPhoto")?.files?.[0],devicePhoto=$("orderDevicePhoto")?.files?.[0];
- const isCheckSoldCase=/check\s*sold\s*case/i.test([selectedOrderService.name_ar,selectedOrderService.name_en,selectedOrderService.name].filter(Boolean).join(" "));
+ const payerPhone=$("orderPayerPhone").value.trim(),claimedAmount=Number($("orderPaymentAmount").value),proof=$("orderPaymentProof").files?.[0],last4=$("orderIdentifier").value.trim();
  const requestMode=selectedOrderService.request_form_config?.mode||"diagnostics";let requestFields={};
  try{requestFields=collectServiceRequestFields();}catch(e){$("orderError").textContent=e.message;return;}
  if(!name||!contactPhone||!payerPhone){$("orderError").textContent="أكمل الاسم ورقم التواصل ورقم الموبايل الذي حوّلت منه.";return;}
@@ -247,11 +238,6 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
  if(!proof){$("orderError").textContent="ارفع صورة أو ملف إثبات التحويل.";return;}
  if(proof.size>10*1024*1024){$("orderError").textContent="حجم الملف يجب ألا يتجاوز 10 ميجابايت.";return;}
  if(requestMode==="diagnostics"&&(!brand||!model)){$("orderError").textContent="أكمل نوع الجهاز والموديل.";return;}
- if(fullImei&&!/^\d{15}$/.test(fullImei)){$("orderError").textContent="رقم IMEI يجب أن يتكون من 15 رقمًا.";return;}
- if(isCheckSoldCase&&!/^\d{15}$/.test(fullImei)){$("orderError").textContent="أدخل رقم IMEI صحيحًا مكوّنًا من 15 رقمًا.";return;}
- if(isCheckSoldCase&&!$("orderNotes").value.trim()){$("orderError").textContent="أدخل بيانات Check Sold Case المطلوبة.";return;}
- if(isCheckSoldCase&&(!reportPhoto||!devicePhoto)){$("orderError").textContent="ارفع تقرير 3uTools وصورة الجهاز لإكمال طلب Check Sold Case.";return;}
- for(const file of [reportPhoto,devicePhoto]){if(file&&(file.size>5*1024*1024||!/^image\/(jpeg|png|webp)$/.test(file.type))){$("orderError").textContent="صور الجهاز يجب أن تكون JPG أو PNG أو WEBP وبحد أقصى 5 ميجابايت للصورة.";return;}}
  if(last4&&!/^\d{4}$/.test(last4)){$("orderError").textContent="اكتب آخر أربعة أرقام فقط أو اترك الحقل فارغًا.";return;}
  if(requestMode==="diagnostics"&&!$("orderOwnerConfirm").checked){$("orderError").textContent="يرجى تأكيد ملكية الجهاز أو التفويض.";return;}
  if(!Number(selectedOrderService.price)||Number(selectedOrderService.price)<=0){$("orderError").textContent="سعر الخدمة غير محدد. تواصل مع الدعم قبل التحويل.";return;}
@@ -262,18 +248,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
   const {error:uploadError}=await supabase.storage.from("manual-payment-proofs").upload(proofPath,proof,{contentType:proof.type||"application/octet-stream",upsert:false});
   if(uploadError)throw uploadError;
   orderStage="إنشاء الطلب";button.textContent="جاري إنشاء الطلب...";
-  const attachmentPaths=[];
-  for(const [file,label] of [[reportPhoto,"3uTools"],[devicePhoto,"صورة الجهاز"]]){
-   if(!file)continue;
-   orderStage="رفع "+label;button.textContent="جاري رفع "+label+"...";
-   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
-   const path="manual-payments/"+(currentUser?.id||"guest")+"/device-attachments/"+crypto.randomUUID()+"."+ext;
-   const {error:attachmentError}=await supabase.storage.from("manual-payment-proofs").upload(path,file,{contentType:file.type,upsert:false});
-   if(attachmentError)throw attachmentError;
-   attachmentPaths.push(label+": "+path);
-  }
-  orderStage="إنشاء الطلب";button.textContent="جاري إنشاء الطلب...";
-  const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nIMEI: "+(fullImei||"غير مقدم")+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nمرفقات الجهاز: "+attachmentPaths.join(" | ")+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
+  const notes="اسم العميل: "+name+"\nرقم التواصل: "+contactPhone+"\nطريقة الطلب: "+requestMode+"\nبيانات النموذج: "+JSON.stringify(requestFields)+"\nتفاصيل إضافية: "+$("orderNotes").value.trim();
   let orderId,orderNumber,guest=false,guestToken=null;
   if(currentUser){
    const couponCode=document.getElementById("unloclyCouponCode")?.value.trim()||"";

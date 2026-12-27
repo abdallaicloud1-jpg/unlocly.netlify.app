@@ -238,7 +238,7 @@ $("orderContinueBtn")?.addEventListener("click",async()=>{
  const fullImei=($("orderFullImei")?.value||"").replace(/\s+/g,"").trim();
  const last4=fullImei.length===15?fullImei.slice(-4):$("orderIdentifier").value.trim();
  const reportPhoto=$("order3uToolsPhoto")?.files?.[0],devicePhoto=$("orderDevicePhoto")?.files?.[0];
- const isCheckSoldCase=/check\s*sold\s*case/i.test(selectedOrderService.name_ar||selectedOrderService.name_en||selectedOrderService.name||"");
+ const isCheckSoldCase=/check\s*sold\s*case/i.test([selectedOrderService.name_ar,selectedOrderService.name_en,selectedOrderService.name].filter(Boolean).join(" "));
  const requestMode=selectedOrderService.request_form_config?.mode||"diagnostics";let requestFields={};
  try{requestFields=collectServiceRequestFields();}catch(e){$("orderError").textContent=e.message;return;}
  if(!name||!contactPhone||!payerPhone){$("orderError").textContent="أكمل الاسم ورقم التواصل ورقم الموبايل الذي حوّلت منه.";return;}
